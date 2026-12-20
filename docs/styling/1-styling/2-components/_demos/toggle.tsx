@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -23,12 +23,11 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 export default function Demo(): React.JSX.Element {
-  return (
-    <UI.Toggle aria-label="Bold" defaultPressed>
-      Bold
-    </UI.Toggle>
-  );
+	return (
+		<UI.Toggle aria-label='Bold' defaultPressed>
+			Bold
+		</UI.Toggle>
+	);
 }
 
-export const exampleCode =
-  "import { Toggle } from '@terra-symposium/styling/ui';\n\n<Toggle aria-label='Bold' defaultPressed>Bold</Toggle>";
+export const exampleCode = "import { Toggle } from '@terra-symposium/styling/ui';\n\n<Toggle aria-label='Bold' defaultPressed>Bold</Toggle>";

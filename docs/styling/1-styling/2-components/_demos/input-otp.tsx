@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -24,22 +24,18 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 function OtpDemo(): React.JSX.Element {
-  return (
-    <UI.InputOTP
-      maxLength={4}
-      defaultValue="2048"
-      aria-label="Verification code"
-    >
-      <UI.InputOTPGroup>
-        <UI.InputOTPSlot index={0} />
-        <UI.InputOTPSlot index={1} />
-        <UI.InputOTPSlot index={2} />
-        <UI.InputOTPSlot index={3} />
-      </UI.InputOTPGroup>
-    </UI.InputOTP>
-  );
+	return (
+		<UI.InputOTP maxLength={4} defaultValue='2048' aria-label='Verification code'>
+			<UI.InputOTPGroup>
+				<UI.InputOTPSlot index={0} />
+				<UI.InputOTPSlot index={1} />
+				<UI.InputOTPSlot index={2} />
+				<UI.InputOTPSlot index={3} />
+			</UI.InputOTPGroup>
+		</UI.InputOTP>
+	);
 }
 export default OtpDemo;
 
 export const exampleCode =
-  "import { InputOTP, InputOTPGroup, InputOTPSlot } from '@terra-symposium/styling/ui';\n\n<InputOTP maxLength={4} defaultValue='2048' aria-label='Verification code'><InputOTPGroup><InputOTPSlot index={0} /><InputOTPSlot index={1} /><InputOTPSlot index={2} /><InputOTPSlot index={3} /></InputOTPGroup></InputOTP>";
+	"import { InputOTP, InputOTPGroup, InputOTPSlot } from '@terra-symposium/styling/ui';\n\n<InputOTP maxLength={4} defaultValue='2048' aria-label='Verification code'><InputOTPGroup><InputOTPSlot index={0} /><InputOTPSlot index={1} /><InputOTPSlot index={2} /><InputOTPSlot index={3} /></InputOTPGroup></InputOTP>";

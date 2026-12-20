@@ -8,17 +8,17 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { cn } from "../../lib/cn.js";
-import { cva } from "class-variance-authority";
+import { cn } from '../../lib/cn.js';
+import { cva } from 'class-variance-authority';
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import { SURFACE_VARIANTS } from "./variants.js";
+import { SURFACE_VARIANTS } from './variants.js';
 
 // TYPES
-import type { VariantProps } from "class-variance-authority";
+import type { VariantProps } from 'class-variance-authority';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -29,13 +29,12 @@ TYPES
  * Content and accessibility properties accepted by each status alert.
  */
 type AlertStatusProps = {
-  children?: React.ReactNode;
-  className?: string;
-  description?: React.ReactNode;
-  id?: string;
-  title?: React.ReactNode;
+	children?: React.ReactNode;
+	className?: string;
+	description?: React.ReactNode;
+	id?: string;
+	title?: React.ReactNode;
 };
-
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -53,31 +52,28 @@ COMPONENTS
  */
 // @terra-test-source styling.components.ui.alert.render
 function renderAlert(
-  alertProps: React.HTMLAttributes<HTMLDivElement> & {
-    variant?: VariantProps<typeof SURFACE_VARIANTS>["variant"] | "default";
-  },
-  ref: React.ForwardedRef<HTMLDivElement>,
+	alertProps: React.HTMLAttributes<HTMLDivElement> & {
+		variant?: VariantProps<typeof SURFACE_VARIANTS>['variant'] | 'default';
+	},
+	ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
-  const { className, variant = "default", ...elementProps } = alertProps;
-  return (
-    <div
-      ref={ref}
-      role="alert"
-      className={cn(
-        cva(
-          "relative mb-6 w-full rounded-lg border p-4 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg~*]:pl-7",
-        )(),
-        SURFACE_VARIANTS({
-          variant: variant === "default" ? "gray-outline" : variant,
-        }),
-        className,
-      )}
-      {...elementProps}
-    />
-  );
+	const { className, variant = 'default', ...elementProps } = alertProps;
+	return (
+		<div
+			ref={ref}
+			role='alert'
+			className={cn(
+				cva('relative mb-6 w-full rounded-lg border p-4 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg~*]:pl-7')(),
+				SURFACE_VARIANTS({
+					variant: variant === 'default' ? 'gray-outline' : variant,
+				}),
+				className,
+			)}
+			{...elementProps}
+		/>
+	);
 }
 const Alert = React.forwardRef(renderAlert);
-
 
 // hygiene-ignore single-use -- Keep renderAlertTitle as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the alert heading with its shared text treatment.
 /**
@@ -89,21 +85,11 @@ const Alert = React.forwardRef(renderAlert);
  * @return A styled alert heading element.
  */
 // @terra-test-source styling.components.ui.alert.title
-function renderAlertTitle(
-  titleProps: React.HTMLAttributes<HTMLHeadingElement>,
-  ref: React.ForwardedRef<HTMLParagraphElement>,
-): React.JSX.Element {
-  const { className, ...elementProps } = titleProps;
-  return (
-    <h5
-      ref={ref}
-      className={cn("mb-1 font-medium leading-none tracking-tight", className)}
-      {...elementProps}
-    />
-  );
+function renderAlertTitle(titleProps: React.HTMLAttributes<HTMLHeadingElement>, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
+	const { className, ...elementProps } = titleProps;
+	return <h5 ref={ref} className={cn('mb-1 font-medium leading-none tracking-tight', className)} {...elementProps} />;
 }
 const AlertTitle = React.forwardRef(renderAlertTitle);
-
 
 // hygiene-ignore single-use -- Keep renderAlertDescription as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the supporting text beneath an alert title.
 /**
@@ -115,21 +101,11 @@ const AlertTitle = React.forwardRef(renderAlertTitle);
  * @return A styled alert-description div.
  */
 // @terra-test-source styling.components.ui.alert.description
-function renderAlertDescription(
-  descriptionProps: React.HTMLAttributes<HTMLParagraphElement>,
-  ref: React.ForwardedRef<HTMLParagraphElement>,
-): React.JSX.Element {
-  const { className, ...elementProps } = descriptionProps;
-  return (
-    <div
-      ref={ref}
-      className={cn("text-sm [&_p]:leading-relaxed", className)}
-      {...elementProps}
-    />
-  );
+function renderAlertDescription(descriptionProps: React.HTMLAttributes<HTMLParagraphElement>, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
+	const { className, ...elementProps } = descriptionProps;
+	return <div ref={ref} className={cn('text-sm [&_p]:leading-relaxed', className)} {...elementProps} />;
 }
 const AlertDescription = React.forwardRef(renderAlertDescription);
-
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -150,28 +126,17 @@ HELPERS
  */
 // @terra-test-source styling.components.ui.alert.status-helper
 function statusAlert(
-  variant: NonNullable<VariantProps<typeof SURFACE_VARIANTS>["variant"]>,
-  defaultTitle: string,
-  {
-    className,
-    children,
-    description,
-    id,
-    title = defaultTitle,
-  }: AlertStatusProps,
+	variant: NonNullable<VariantProps<typeof SURFACE_VARIANTS>['variant']>,
+	defaultTitle: string,
+	{ className, children, description, id, title = defaultTitle }: AlertStatusProps,
 ): React.JSX.Element {
-  return (
-    <Alert
-      id={id}
-      variant={variant}
-      className={cn("block my-0 mb-2 flow-root", className)}
-    >
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{description ?? children}</AlertDescription>
-    </Alert>
-  );
+	return (
+		<Alert id={id} variant={variant} className={cn('block my-0 mb-2 flow-root', className)}>
+			<AlertTitle>{title}</AlertTitle>
+			<AlertDescription>{description ?? children}</AlertDescription>
+		</Alert>
+	);
 }
-
 
 /**
  * Renders an alert for destructive error feedback.
@@ -182,9 +147,8 @@ function statusAlert(
  */
 // @terra-test-source styling.components.ui.alert.error
 export function AlertError(alertProps: AlertStatusProps): React.JSX.Element {
-  return statusAlert("destructive-tonal", "Error", alertProps);
+	return statusAlert('destructive-tonal', 'Error', alertProps);
 }
-
 
 /**
  * Renders an alert for successful completion feedback.
@@ -195,9 +159,8 @@ export function AlertError(alertProps: AlertStatusProps): React.JSX.Element {
  */
 // @terra-test-source styling.components.ui.alert.success
 export function AlertSuccess(alertProps: AlertStatusProps): React.JSX.Element {
-  return statusAlert("success-tonal", "Success", alertProps);
+	return statusAlert('success-tonal', 'Success', alertProps);
 }
-
 
 /**
  * Renders an alert for warnings that need attention.
@@ -208,9 +171,8 @@ export function AlertSuccess(alertProps: AlertStatusProps): React.JSX.Element {
  */
 // @terra-test-source styling.components.ui.alert.warning
 export function AlertWarning(alertProps: AlertStatusProps): React.JSX.Element {
-  return statusAlert("caution-tonal", "Warning", alertProps);
+	return statusAlert('caution-tonal', 'Warning', alertProps);
 }
-
 
 /**
  * Renders an informational alert.
@@ -224,10 +186,10 @@ export function AlertWarning(alertProps: AlertStatusProps): React.JSX.Element {
  */
 // @terra-test-source styling.components.ui.alert.info
 export function AlertInfo(alertProps: AlertStatusProps): React.JSX.Element {
-  return statusAlert("secondary-tonal", "Information", alertProps);
+	return statusAlert('secondary-tonal', 'Information', alertProps);
 }
-Alert.displayName = "Alert";
-AlertTitle.displayName = "AlertTitle";
-AlertDescription.displayName = "AlertDescription";
-AlertError.displayName = "AlertError";
+Alert.displayName = 'Alert';
+AlertTitle.displayName = 'AlertTitle';
+AlertDescription.displayName = 'AlertDescription';
+AlertError.displayName = 'AlertError';
 export { Alert, AlertTitle, AlertDescription };

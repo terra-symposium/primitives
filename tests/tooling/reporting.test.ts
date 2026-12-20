@@ -7,14 +7,19 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { filesForDomain, hasTestDomain, mergeTestResults, parseJUnit, writeReports } from '../../scripts/test-report.mjs';
+
+// COMPONENTS
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
-import { filesForDomain, hasTestDomain, mergeTestResults, parseJUnit, writeReports } from '../../scripts/test-report.mjs';
+
+// TYPES
 import type { TestResult } from '../../scripts/test-report.mjs';
 
 describe('styling.reporting', () => {
@@ -218,7 +223,7 @@ describe('styling.reporting', () => {
 					.getWorksheet('_TestState')!
 					.getColumn(1)
 					.values.slice(2)
-					.map(value => JSON.parse(String(value)) as Pick<TestResult, 'id'>)
+					.map(val => JSON.parse(String(val)) as Pick<TestResult, 'id'>)
 					.map(row => row.id),
 				['theme/a', 'theme/another-unit', 'theme/browser', 'ui/a'],
 			);

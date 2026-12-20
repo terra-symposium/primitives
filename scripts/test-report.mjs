@@ -7,13 +7,17 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import ExcelJS from 'exceljs';
 import pptxgen from 'pptxgenjs';
+
+// COMPONENTS
+import ExcelJS from 'exceljs';
+const GU_REGEX = () => /[|\\{}()[\]^$+?.]/gu;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const testPlan = JSON.parse(fs.readFileSync(path.join(root, 'config/tests.json'), 'utf8'));
@@ -31,10 +35,10 @@ export function filesForDomain(domain) {
 		pattern => {
 			const dir = path.dirname(pattern);
 			const files = [];
-		// @terra-test-source styling.scripts.test-report.visit-owned-tree
-		const visit = currentDir => {
-				for (const entry of fs.readdirSync(path.join(root, currentDir), { withFileTypes: true })) {
-					const file = `${currentDir}/${entry.name}`;
+			// @terra-test-source styling.scripts.test-report.visit-owned-tree
+			const visit = currDir => {
+				for (const entry of fs.readdirSync(path.join(root, currDir), { withFileTypes: true })) {
+					const file = `${currDir}/${entry.name}`;
 					if (entry.isDirectory()) visit(file);
 					else if (entry.isFile()) files.push(file);
 				}
@@ -56,16 +60,16 @@ export function filesForDomain(domain) {
 /** Matches a repository-relative test path against the plan's supported globs. */
 // @terra-test-source styling.scripts.test-report.matches-owner
 function matchesOwner(file, pattern) {
-	let expression = '^';
+	let expr = '^';
 	for (let index = 0; index < pattern.length; index++) {
 		if (pattern[index] === '*') {
 			if (pattern[index + 1] === '*') {
 				index++;
-				expression += '.*';
-			} else expression += '[^/]*';
-		} else expression += pattern[index].replace(/[|\\{}()[\]^$+?.]/gu, '\\$&');
+				expr += '.*';
+			} else expr += '[^/]*';
+		} else expr += pattern[index].replace(GU_REGEX(), '\\$&');
 	}
-	return new RegExp(`${expression}$`, 'u').test(file);
+	return new RegExp(`${expr}$`, 'u').test(file);
 }
 
 /** Resolves the reporting domain from the suite that owns a test file. */
@@ -91,8 +95,7 @@ function inferOwnedFile(className, suiteName) {
 	);
 	for (const pattern of suite?.owns ?? []) {
 		const basenamePattern = pattern.split('/').at(-1) ?? '';
-		const basenameRegex = new RegExp(`^${basenamePattern.replace(/[|\\{}()[\]^$+?.]/gu, '\\$&').replaceAll('*', '.*')}$`, 'u');
-		if (basenameRegex.test(className)) return pattern.replace(basenamePattern, className);
+		if (new RegExp(`^${basenamePattern.replace(GU_REGEX(), '\\$&').replaceAll('*', '.*')}$`, 'u').test(className)) return pattern.replace(basenamePattern, className);
 	}
 	return className;
 }
@@ -105,7 +108,7 @@ function inferOwnedFile(className, suiteName) {
  * @return The decoded text.
  */
 // @terra-test-source styling.scripts.test-report.decode
-const decode = (value = '') => value.replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+const decode = (val = '') => val.replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 /**
  * Reads and decodes one named attribute from an XML element.
  *
@@ -168,22 +171,22 @@ export const parseJUnit = (xml, suiteName) => {
  * @return Merged and stably sorted result records.
  */
 // @terra-test-source styling.scripts.test-report.merge
-export const mergeTestResults = (prior, next, options = {}) => {
+export const mergeTestResults = (prior, next, opts = {}) => {
 	const identities = new Set(
 		next.map(
 			// @terra-test-source styling.scripts.test-report.next-identity
 			row => row.id,
 		),
 	);
-	const replacedPaths = new Set(options.replaceFiles ?? []);
-	const removedPaths = new Set(options.removeFiles ?? []);
+	const replacedPaths = new Set(opts.replaceFiles ?? []);
+	const removedPaths = new Set(opts.removeFiles ?? []);
 	return [
 		...prior.filter(
 			// @terra-test-source styling.scripts.test-report.prior-filter
 			row => {
 				const relativeFile = path.relative(root, path.resolve(root, row.file)).replaceAll('\\', '/');
-				const normalizedFile = relativeFile.startsWith('tests/') ? relativeFile : `tests/${relativeFile}`;
-				return !identities.has(row.id) && !replacedPaths.has(row.file) && !replacedPaths.has(normalizedFile) && !removedPaths.has(row.file) && !removedPaths.has(normalizedFile);
+				const normFile = relativeFile.startsWith('tests/') ? relativeFile : `tests/${relativeFile}`;
+				return !identities.has(row.id) && !replacedPaths.has(row.file) && !replacedPaths.has(normFile) && !removedPaths.has(row.file) && !removedPaths.has(normFile);
 			},
 		),
 		...next,
@@ -212,11 +215,11 @@ export function hasTestDomain(domain) {
  * @return Resolves after all artifacts are written.
  */
 // @terra-test-source styling.scripts.test-report.write-reports
-export const writeReports = async (records, outputDir = path.join(root, 'tests/results'), options = {}) => {
+export const writeReports = async (records, outputDir = path.join(root, 'tests/results'), opts = {}) => {
 	fs.mkdirSync(outputDir, { recursive: true });
 	let prior = [];
 	const visualCaptures = new Map();
-	const visualCapturesInput = options.screenshotsByFile ?? {};
+	const visualCapturesInput = opts.screenshotsByFile ?? {};
 	for (const [file, capture] of Object.entries(visualCapturesInput)) visualCaptures.set(file, capture);
 	const workbookPath = path.join(outputDir, 'report.xlsx');
 	if (fs.existsSync(workbookPath)) {
@@ -237,32 +240,32 @@ export const writeReports = async (records, outputDir = path.join(root, 'tests/r
 		}
 		if (stateSheet) {
 			for (let index = 2; index <= stateSheet.rowCount; index++) {
-				const value = stateSheet.getCell(index, 1).value;
-				if (typeof value !== 'string') throw new TypeError('Invalid Styling report state row');
-				prior.push(JSON.parse(value));
+				const val = stateSheet.getCell(index, 1).value;
+				if (typeof val !== 'string') throw new TypeError('Invalid Styling report state row');
+				prior.push(JSON.parse(val));
 			}
 		} else {
 			// Import the previous visible workbook once; legacy screenshot data cannot be recovered from it.
 			for (const sheet of oldWorkbook.worksheets) {
 				if (sheet.name === 'Summary') continue;
 				for (let index = 2; index <= sheet.rowCount; index++) {
-					const values = sheet.getRow(index).values;
-					if (!values[1]) continue;
+					const vals = sheet.getRow(index).values;
+					if (!vals[1]) continue;
 					prior.push({
-						id: values[1],
+						id: vals[1],
 						domain: sheet.name,
-						file: values[2],
-						title: values[3],
-						status: values[4],
-						durationMs: values[5],
-						error: values[6] ?? '',
+						file: vals[2],
+						title: vals[3],
+						status: vals[4],
+						durationMs: vals[5],
+						error: vals[6] ?? '',
 					});
 				}
 			}
 		}
 	}
 	for (const [file, capture] of Object.entries(visualCapturesInput)) visualCaptures.set(file, capture);
-	const merged = mergeTestResults(prior, records, options);
+	const merged = mergeTestResults(prior, records, opts);
 	const wb = new ExcelJS.Workbook();
 	const summary = wb.addWorksheet('Summary');
 	summary.addRow(['Domain', 'Passed', 'Failed', 'Skipped', 'Total']);
@@ -305,12 +308,12 @@ export const writeReports = async (records, outputDir = path.join(root, 'tests/r
 			const width = image.readUInt32BE(16);
 			const height = image.readUInt32BE(20);
 			const scale = Math.min(160 / width, 90 / height);
-			const imageSize = {
+			const imgSize = {
 				width: Math.round(width * scale),
 				height: Math.round(height * scale),
 			};
 			const worksheetRow = index + 2;
-			sheet.getRow(worksheetRow).height = Math.ceil(imageSize.height * 0.75) + 6;
+			sheet.getRow(worksheetRow).height = Math.ceil(imgSize.height * 0.75) + 6;
 			sheet.addImage(
 				wb.addImage({
 					buffer: image,
@@ -318,7 +321,7 @@ export const writeReports = async (records, outputDir = path.join(root, 'tests/r
 				}),
 				{
 					editAs: 'oneCell',
-					ext: imageSize,
+					ext: imgSize,
 					tl: { col: 6, row: worksheetRow - 1 },
 				},
 			);

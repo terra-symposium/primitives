@@ -9,12 +9,15 @@ IMPORTS
 
 // API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+import { actionResultFailed, decodeMappedFormHiddenValue } from '../../src/components/mapped-form.tsx';
 
-// COMPONENT
-import { actionResultFailed, decodeMappedFormHiddenValue, MappedForm } from '../../src/components/mapped-form.tsx';
+// COMPONENTS
+import React from 'react';
+import { MappedForm } from '../../src/components/mapped-form.tsx';
+
+// TYPES
 import type { MappedFormSchema } from '../../src/components/mapped-form.tsx';
 
 /*//////////////////////////////////////////////////
@@ -23,9 +26,9 @@ CONFIG
 
 type FormInput = { name: string };
 const schema: MappedFormSchema<FormInput> = {
-	safeParseAsync: async value => ({
+	safeParseAsync: async val => ({
 		success: true,
-		data: value as FormInput,
+		data: val as FormInput,
 	}),
 };
 
@@ -68,7 +71,7 @@ test('MappedForm derives dynamic field definitions from typed form state', () =>
 			schema,
 			action: async input => input,
 			defaultValues: { name: 'Existing value' },
-			data: form => [{ type: 'input', name: 'name', label: 'Name', value: form.watch('name'), onValueChange: value => form.setValue('name', value) }],
+			data: form => [{ type: 'input', name: 'name', label: 'Name', value: form.watch('name'), onValueChange: val => form.setValue('name', val) }],
 		}),
 	);
 	assert.match(html, /value="Existing value"/);
@@ -76,8 +79,8 @@ test('MappedForm derives dynamic field definitions from typed form state', () =>
 });
 
 test('MappedForm result helpers preserve typed values and handled failures', () => {
-	const value = { id: 'record-123', enabled: true };
-	assert.deepEqual(decodeMappedFormHiddenValue(value, JSON.stringify(value)), value);
+	const val = { id: 'record-123', enabled: true };
+	assert.deepEqual(decodeMappedFormHiddenValue(val, JSON.stringify(val)), val);
 	assert.equal(decodeMappedFormHiddenValue('literal', 'literal'), 'literal');
 	assert.equal(decodeMappedFormHiddenValue(false, 'false'), false);
 	assert.equal(actionResultFailed({ ok: false }), true);

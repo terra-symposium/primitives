@@ -30,8 +30,6 @@ test('configured table renders typed readonly values and inactive save', () => {
 });
 
 test('configured table supplies a shared empty state', () => {
-	const markup = renderToStaticMarkup(
-		<ConfiguredDataTable title='Records' rows={[]} rowKey={(row: Row) => row.id} columns={[{ key: 'name', label: 'Name', kind: 'text' }]} />,
-	);
+	const markup = renderToStaticMarkup(<ConfiguredDataTable title='Records' rows={[]} rowKey={(row: Row) => row.id} columns={[{ key: 'name', label: 'Name', kind: 'text' }]} />);
 	assert.match(markup, /No records yet/);
 });

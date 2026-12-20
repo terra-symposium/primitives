@@ -9,11 +9,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
+import * as CollapsiblePrimitive from '@radix-ui/react-collapsible';
 
 // TYPES
-import type * as React from "react";
-
+import type * as React from 'react';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -27,12 +26,9 @@ COMPONENTS
  * @return The collapsible root with the shared data slot.
  */
 // @terra-test-source styling.components.ui.collapsible.root
-function Collapsible(
-  rootProps: React.ComponentProps<typeof CollapsiblePrimitive.Root>,
-): React.JSX.Element {
-  return <CollapsiblePrimitive.Root data-slot="collapsible" {...rootProps} />;
+function Collapsible(rootProps: React.ComponentProps<typeof CollapsiblePrimitive.Root>): React.JSX.Element {
+	return <CollapsiblePrimitive.Root data-slot='collapsible' {...rootProps} />;
 }
-
 
 /**
  * Control that toggles the collapsible content.
@@ -42,19 +38,9 @@ function Collapsible(
  * @return The collapsible trigger with the shared data slot.
  */
 // @terra-test-source styling.components.ui.collapsible.trigger
-function CollapsibleTrigger(
-  triggerProps: React.ComponentProps<
-    typeof CollapsiblePrimitive.CollapsibleTrigger
-  >,
-): React.JSX.Element {
-  return (
-    <CollapsiblePrimitive.CollapsibleTrigger
-      data-slot="collapsible-trigger"
-      {...triggerProps}
-    />
-  );
+function CollapsibleTrigger(triggerProps: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>): React.JSX.Element {
+	return <CollapsiblePrimitive.CollapsibleTrigger data-slot='collapsible-trigger' {...triggerProps} />;
 }
-
 
 /**
  * Content region shown according to the collapsible's open state.
@@ -64,17 +50,8 @@ function CollapsibleTrigger(
  * @return The collapsible content with the shared data slot.
  */
 // @terra-test-source styling.components.ui.collapsible.content
-function CollapsibleContent(
-  contentProps: React.ComponentProps<
-    typeof CollapsiblePrimitive.CollapsibleContent
-  >,
-): React.JSX.Element {
-  return (
-    <CollapsiblePrimitive.CollapsibleContent
-      data-slot="collapsible-content"
-      {...contentProps}
-    />
-  );
+function CollapsibleContent(contentProps: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>): React.JSX.Element {
+	return <CollapsiblePrimitive.CollapsibleContent data-slot='collapsible-content' {...contentProps} />;
 }
 /**
  * @docsId collapsible

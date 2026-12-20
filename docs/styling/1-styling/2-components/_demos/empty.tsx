@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -23,14 +23,7 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 export default function Demo(): React.JSX.Element {
-  return (
-    <UI.Empty
-      title="No items yet"
-      description="Create an item to get started."
-      variant="panel"
-    />
-  );
+	return <UI.Empty title='No items yet' description='Create an item to get started.' variant='panel' />;
 }
 
-export const exampleCode =
-  "import { Empty } from '@terra-symposium/styling/ui';\n\n<Empty title='No items yet' description='Create an item to get started.' variant='panel' />";
+export const exampleCode = "import { Empty } from '@terra-symposium/styling/ui';\n\n<Empty title='No items yet' description='Create an item to get started.' variant='panel' />";

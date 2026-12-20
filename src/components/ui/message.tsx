@@ -8,11 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { cn } from "../../lib/cn.js";
+import { cn } from '../../lib/cn.js';
 
 // COMPONENTS
-import * as React from "react";
-
+import * as React from 'react';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -27,19 +26,9 @@ COMPONENTS
  * @return A vertical container for related messages.
  */
 // @terra-test-source styling.components.ui.message.group
-function MessageGroup({
-  className,
-  ...attrs
-}: React.ComponentProps<"div">): React.JSX.Element {
-  return (
-    <div
-      data-slot="message-group"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
-      {...attrs}
-    />
-  );
+function MessageGroup({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
+	return <div data-slot='message-group' className={cn('flex min-w-0 flex-col gap-2', className)} {...attrs} />;
 }
-
 
 /**
  * Message row; `align="end"` reverses its flex direction.
@@ -52,25 +41,14 @@ function MessageGroup({
  */
 // @terra-test-source styling.components.ui.message.row
 function Message({
-  className,
-  align = "start",
-  ...attrs
-}: React.ComponentProps<"div"> & {
-  align?: "start" | "end";
+	className,
+	align = 'start',
+	...attrs
+}: React.ComponentProps<'div'> & {
+	align?: 'start' | 'end';
 }): React.JSX.Element {
-  return (
-    <div
-      data-slot="message"
-      data-align={align}
-      className={cn(
-        "group/message relative flex w-full min-w-0 gap-2 data-[align=end]:flex-row-reverse",
-        className,
-      )}
-      {...attrs}
-    />
-  );
+	return <div data-slot='message' data-align={align} className={cn('group/message relative flex w-full min-w-0 gap-2 data-[align=end]:flex-row-reverse', className)} {...attrs} />;
 }
-
 
 /**
  * Flexible body container for message text and other content.
@@ -81,22 +59,9 @@ function Message({
  * @return A flexible body container for message content.
  */
 // @terra-test-source styling.components.ui.message.content
-function MessageContent({
-  className,
-  ...attrs
-}: React.ComponentProps<"div">): React.JSX.Element {
-  return (
-    <div
-      data-slot="message-content"
-      className={cn(
-        "flex w-full min-w-0 flex-col gap-1.5 break-words",
-        className,
-      )}
-      {...attrs}
-    />
-  );
+function MessageContent({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
+	return <div data-slot='message-content' className={cn('flex w-full min-w-0 flex-col gap-1.5 break-words', className)} {...attrs} />;
 }
-
 
 /**
  * Compact, muted header line for message metadata.
@@ -107,25 +72,13 @@ function MessageContent({
  * @return A compact, muted metadata line.
  */
 // @terra-test-source styling.components.ui.message.header
-function MessageHeader({
-  className,
-  ...attrs
-}: React.ComponentProps<"div">): React.JSX.Element {
-  return (
-    <div
-      data-slot="message-header"
-      className={cn(
-        "flex min-w-0 max-w-full items-center px-3 text-xs text-primary-11",
-        className,
-      )}
-      {...attrs}
-    />
-  );
+function MessageHeader({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
+	return <div data-slot='message-header' className={cn('flex min-w-0 max-w-full items-center px-3 text-xs text-primary-11', className)} {...attrs} />;
 }
-MessageGroup.displayName = "MessageGroup";
-Message.displayName = "Message";
-MessageContent.displayName = "MessageContent";
-MessageHeader.displayName = "MessageHeader";
+MessageGroup.displayName = 'MessageGroup';
+Message.displayName = 'Message';
+MessageContent.displayName = 'MessageContent';
+MessageHeader.displayName = 'MessageHeader';
 /**
  * @docsId message
  * @docsUseWhen Keep incoming and outgoing messages in a logical reading order.

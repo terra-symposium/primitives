@@ -34,7 +34,7 @@ ACTIONS
 /**
  * Content and accessibility properties accepted by each status alert.
  */
-export type AlertStatusProps = {
+type AlertStatusProps = {
 	children?: React.ReactNode;
 	className?: string;
 	description?: React.ReactNode;
@@ -45,7 +45,7 @@ export type AlertStatusProps = {
  * Attributes and variant choices for an anchor styled to match buttons.
  * The anchor defaults to the underline treatment.
  */
-export type ButtonLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+type ButtonLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
 	variant?: ButtonVariant;
 	size?: ButtonSize;
 	controlEnvironment?: 'selected' | 'available';
@@ -53,7 +53,7 @@ export type ButtonLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
 /**
  * Button dimensions, including icon-only sizes beyond the shared scale.
  */
-export type ButtonSize = UiSize | 'default' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
+type ButtonSize = UiSize | 'default' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
 /**
  * Action styles, including color treatments and named navigation or specialized-control variants.
  */
@@ -74,9 +74,9 @@ export type ButtonVariant =
 	| 'connection'
 	| 'drawer';
 /** Button action variants used by tab triggers. */
-export type TabActionVariant = ButtonVariant;
+type TabActionVariant = ButtonVariant;
 /** Alias for the shared button contract used by button-adjacent controls. */
-export type UiButtonButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
+type UiButtonButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
 	Omit<VariantProps<typeof ACTION_VARIANTS>, 'variant'> & {
 		variant?: ButtonVariant;
 		asChild?: boolean;
@@ -91,9 +91,9 @@ BRANDING
 
 // MEDIA KIT
 /** Identifies a family of brand logo assets. */
-export type BrandLogoKind = 'wordmarks' | 'favicons' | 'socials';
+type BrandLogoKind = 'wordmarks' | 'favicons' | 'socials';
 /** Describes an action shown beside a shared brand asset. */
-export type MediaKitAction = {
+type MediaKitAction = {
 	ariaLabel?: string;
 	download?: string;
 	href: string;
@@ -104,7 +104,7 @@ export type MediaKitAction = {
 	variant?: 'ghost' | 'underline';
 };
 /** Describes a logo variant and the files available for download. */
-export type MediaKitLogo = {
+type MediaKitLogo = {
 	alt: string;
 	className?: string;
 	downloads: readonly { filename: string; format: string; href: string }[];
@@ -122,9 +122,9 @@ CARDS
 
 // CARD CONTRACTS
 /** Props for a card rendered as a link; `href` is required. */
-export type AnchorCardProps = CardAppearanceProps & CardBehaviorProps & React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
+type AnchorCardProps = CardAppearanceProps & CardBehaviorProps & React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
 /** Appearance options shared by link and non-link cards. */
-export type CardAppearanceProps = {
+type CardAppearanceProps = {
 	variant?: CardVariant;
 	size?: UiSize;
 	inverse?: boolean;
@@ -133,7 +133,7 @@ export type CardAppearanceProps = {
 	disabled?: boolean;
 };
 /** Shared disclosure and composition options for card surfaces. */
-export type CardBehaviorProps = {
+type CardBehaviorProps = {
 	asChild?: boolean;
 	collapsible?: boolean;
 	disclosureVariant?: 'card' | 'section';
@@ -142,15 +142,15 @@ export type CardBehaviorProps = {
 	onOpenChange?: (open: boolean) => void;
 };
 /** Props for cards that render as a div or, when `href` is present, as an anchor. */
-export type CardProps = (CardAppearanceProps & CardBehaviorProps & React.HTMLAttributes<HTMLDivElement> & { href?: never }) | AnchorCardProps;
+type CardProps = (CardAppearanceProps & CardBehaviorProps & React.HTMLAttributes<HTMLDivElement> & { href?: never }) | AnchorCardProps;
 /** Props for the summary disclosure trigger inside a collapsible card. */
-export type CardSummaryProps = Omit<React.ComponentProps<'button'>, 'size'> & {
+type CardSummaryProps = Omit<React.ComponentProps<'button'>, 'size'> & {
 	variant?: 'default' | 'surface' | 'bordered' | 'section' | 'card' | 'compact' | 'accordion' | 'accordionMuted' | 'pill' | 'tiny';
 	buttonVariant?: ButtonVariant;
 	size?: ButtonSize;
 };
 /** Card color/treatment combinations exclude a default treatment; cards default to primary-tonal. */
-export type CardVariant = `${UiColor}-${Exclude<UiType, 'default' | 'underline'>}` | 'transparent' | 'dark' | 'error' | 'correct' | 'info' | 'success' | 'warning';
+type CardVariant = `${UiColor}-${Exclude<UiType, 'default' | 'underline'>}` | 'transparent' | 'dark' | 'error' | 'correct' | 'info' | 'success' | 'warning';
 
 /*//////////////////////////////////////////////////
 CODE
@@ -168,11 +168,13 @@ export type CodeBlockCopyButtonProps = Omit<React.ComponentPropsWithoutRef<typeo
 /** Props for a highlighted or diff code line. */
 export type CodeBlockLineProps = React.ComponentPropsWithoutRef<'span'> & { variant?: 'default' | 'highlighted' | 'added' | 'removed' };
 /** Props for the outer code block container. */
-export type CodeBlockProps = React.ComponentPropsWithoutRef<'div'> &
-		{ variant?: 'default' | 'primary' | 'secondary' | 'gray' | 'destructive' | 'success' | 'caution' | `${UiColor}-${Exclude<UiType, 'default'>}`; size?: 'default' | 'sm' } & {
-		editor?: boolean;
-		fullHeight?: boolean;
-	};
+export type CodeBlockProps = React.ComponentPropsWithoutRef<'div'> & {
+	variant?: 'default' | 'primary' | 'secondary' | 'gray' | 'destructive' | 'success' | 'caution' | `${UiColor}-${Exclude<UiType, 'default'>}`;
+	size?: 'default' | 'sm';
+} & {
+	editor?: boolean;
+	fullHeight?: boolean;
+};
 /** Props shared by code-block header, actions, and footer containers. */
 export type CodeBlockSectionProps = React.ComponentPropsWithoutRef<'div'>;
 export type CodeBlockHeaderProps = CodeBlockSectionProps;
@@ -187,20 +189,20 @@ DATA
 
 // DATA COMPONENTS
 /** Models a table cell's static content or mapped control and its presentation. */
-export type DataTableCell = DataTablePresentationProps & {
+type DataTableCell = DataTablePresentationProps & {
 	key: string;
 	content?: ReactNode;
 	field?: MappedFormField;
 };
 /** Defines a data-driven table column backed by a row property or custom content. */
-export type DataTableColumn<Row extends object> = DataTablePresentationProps & {
+type DataTableCol<Row extends object> = DataTablePresentationProps & {
 	key: string;
 	label: ReactNode;
 	render?: (row: Row, index: number) => ReactNode;
 	field?: (row: Row, index: number) => MappedFormField | undefined;
 };
 /** Table cell and column alignment, sizing, and text treatments. */
-export type DataTablePresentationProps = {
+type DataTablePresentationProps = {
 	align?: 'left' | 'center' | 'right';
 	width?: 'compact' | 'icon' | 'actions' | 'wide' | 'wide-wrapped' | 'wider-wrapped';
 	rowHeader?: boolean;
@@ -218,7 +220,7 @@ export type MetricGridItem = {
 	valueClassName?: string;
 };
 /** Search option with a string key, displayable label, and optional caller data. */
-export type UiComboboxOption = {
+type UiComboboxOpt = {
 	value: string;
 	label: React.ReactNode;
 	[key: string]: string | number | React.ReactNode;
@@ -230,7 +232,7 @@ DOCUMENTS
 
 // COLOR SYSTEM
 /** Public colors intentionally name the same roles used by Styling's UI palette. */
-export type DocumentColors = {
+type DocumentColors = {
 	primary: string;
 	primaryStrong: string;
 	primarySoft: string;
@@ -246,14 +248,14 @@ export type DocumentColors = {
 	accentSoft: string;
 };
 /** Light/dark color scales applied to shared template roles. */
-export type DocumentColorScales = { primary: ColorScales; secondary: ColorScales; gray: ColorScales };
+type DocumentColorScales = { primary: ColorScales; secondary: ColorScales; gray: ColorScales };
 
 /** Required display and body fonts used by generated documents. */
-export type TerraDocumentFonts = { display: string; body: string };
+type TerraDocumentFonts = { display: string; body: string };
 
 // DOCUMENT TEMPLATES
 /** Resolved palette, fonts, and logo assets consumed by document templates. */
-export type TerraDocumentBrand = {
+type TerraDocumentBrand = {
 	logo: false | string;
 	logoOnDark: false | string;
 	hue: number | null;
@@ -262,7 +264,7 @@ export type TerraDocumentBrand = {
 	fonts: TerraDocumentFonts;
 };
 /** Optional consumer settings for document branding and palette generation. */
-export type TerraDocumentBrandOptions = {
+type TerraDocumentBrandOpts = {
 	/**  `false` removes the Terra wordmark; a path supplies a consumer logo.  */
 	logo?: false | string;
 	/**  Optional alternate logo for saturated backgrounds.  */
@@ -273,17 +275,14 @@ export type TerraDocumentBrandOptions = {
 	fonts?: Partial<TerraDocumentFonts>;
 };
 /** Shared title, subtitle, brand, and showcase options for document templates. */
-export type TerraDocumentTemplateOptions = {
+type TerraDocumentTemplateOpts = {
 	title?: string;
 	/** Subtitle displayed below a template title when supported. */
 	subtitle?: string;
-	brand?: TerraDocumentBrandOptions;
+	brand?: TerraDocumentBrandOpts;
 	/** Whether to include optional showcase content in the generated document. */
 	showcase?: boolean;
 };
-
-/** Title, brand, and optional style-guide showcase for the Word template. */
-export type WordTemplateOptions = TerraDocumentTemplateOptions;
 
 /*//////////////////////////////////////////////////
 FORM CONTROLS
@@ -293,15 +292,15 @@ FORM CONTROLS
 /** Supported field group layouts, including container-responsive orientation. */
 export type FieldOrientation = 'vertical' | 'horizontal' | 'responsive';
 /** Field name stored in the React Hook Form context for a rendered control. */
-export type FormFieldCtxVal<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>> = { name: TName };
+type FormFieldCtxVal<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>> = { name: TName };
 /** Generated identifier used to associate a form item with its control and messages. */
-export type IdArgs = { id: string };
+type IdArgs = { id: string };
 
 // INPUTS
 /** OTP input props with an optional class hook for its container. */
 export type InputOTPProps = React.ComponentPropsWithoutRef<typeof OTPInput> & { containerClassName?: string };
 /** Shared input attributes with optional adornments, clearing, value conversion, and control styling. */
-export type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'> & {
+type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'> & {
 	icon?: React.ReactNode;
 	prefix?: React.ReactNode;
 	suffix?: React.ReactNode;
@@ -311,23 +310,23 @@ export type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size
 	size?: UiSize;
 };
 /** Native input props accepted by the password field, excluding its fixed type. */
-export type PasswordInputProps = Omit<InputProps, 'type'>;
+type PasswordInputProps = Omit<InputProps, 'type'>;
 /** Multiline input attributes with Terra control sizing and optional form conversion. */
-export type TextareaProps = React.ComponentProps<'textarea'> & { variant?: FormControlVariant; size?: UiSize; setValueAs?: (val: string) => unknown };
+type TextareaProps = React.ComponentProps<'textarea'> & { variant?: FormControlVariant; size?: UiSize; setValueAs?: (val: string) => unknown };
 
 // SELECTORS
 /** Radix checkbox attributes with an optional react-hook-form field name. */
-export type CheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> & { name?: string };
+type CheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> & { name?: string };
 /** DayPicker's component override map with optional entries made concrete. */
-export type DayPickerComponents = NonNullable<React.ComponentProps<typeof DayPicker>['components']>;
+type DayPickerComponents = NonNullable<React.ComponentProps<typeof DayPicker>['components']>;
 /** Bare colors and color variants supported by form controls. */
 export type FormControlVariant = UiColor | `${UiColor}-${Extract<UiType, 'outline' | 'ghost' | 'tonal'>}`;
 /** Selectable value and disabled state shared by form option types. */
-export type FormOptionBase = { value: string; disabled?: boolean };
+type FormOptBase = { value: string; disabled?: boolean };
 /** Option data accepted by `FormSelect` and `FormSelectOpts`. */
-export type FormSelectOptProps = FormOptionBase & Partial<Pick<MappedSelectOption, 'label'>> & { children?: React.ReactNode };
+type FormSelectOptProps = FormOptBase & Partial<Pick<MappedSelectOption, 'label'>> & { children?: React.ReactNode };
 /** Select sizing; `default` inherits the size provided by the root select. */
-export type SelectSize = 'default' | UiSize;
+type SelectSize = 'default' | UiSize;
 
 /*//////////////////////////////////////////////////
 FORM MODELS
@@ -368,7 +367,7 @@ export type MappedFormField =
 	| (MappedFormFieldBase & Pick<MappedFormFieldControlProps, 'name'> & { control: ReactNode; type?: MappedFormFieldInputType; autoComplete?: string } & MappedFormFieldPlaceholderProps)
 	| (MappedFormFieldBase &
 			MappedFormFieldControlProps &
-			MappedFormFieldValueProps<string> &
+			MappedFormFieldValProps<string> &
 			MappedFormFieldTextProps & {
 				type: 'input';
 				inputType?: MappedFormFieldInputType;
@@ -383,16 +382,20 @@ export type MappedFormField =
 				suffixInteractive?: boolean;
 				onInputChange?: ComponentProps<'input'>['onChange'];
 			} & MappedFormFieldBoundsProps<string>)
-	| (MappedFormFieldBase & MappedFormFieldControlProps & MappedFormFieldValueProps<string> & MappedFormFieldOptionsProps & MappedFormFieldPlaceholderProps & { type: 'select'; variant?: FormControlVariant | 'ghost'; size?: UiSize })
-	| (MappedFormFieldBase & MappedFormFieldControlProps & MappedFormFieldValueProps<string> & MappedFormFieldTextProps & { type: 'textarea'; rows?: number })
-	| (MappedFormFieldBase & MappedFormFieldControlProps & MappedFormFieldValueProps<number> & MappedFormFieldBoundsProps<number> & { type: 'slider' })
+	| (MappedFormFieldBase &
+			MappedFormFieldControlProps &
+			MappedFormFieldValProps<string> &
+			MappedFormFieldOptsProps &
+			MappedFormFieldPlaceholderProps & { type: 'select'; variant?: FormControlVariant | 'ghost'; size?: UiSize })
+	| (MappedFormFieldBase & MappedFormFieldControlProps & MappedFormFieldValProps<string> & MappedFormFieldTextProps & { type: 'textarea'; rows?: number })
+	| (MappedFormFieldBase & MappedFormFieldControlProps & MappedFormFieldValProps<number> & MappedFormFieldBoundsProps<number> & { type: 'slider' })
 	| MappedCheckboxFormField
-	| (MappedFormFieldBase & MappedFormFieldControlProps & MappedFormFieldValueProps<string> & MappedFormFieldOptionsProps & { type: 'radio' })
+	| (MappedFormFieldBase & MappedFormFieldControlProps & MappedFormFieldValProps<string> & MappedFormFieldOptsProps & { type: 'radio' })
 	| (MappedFormFieldBase & { type: 'display'; value: string; inputType?: MappedFormFieldInputType; readOnly?: boolean; disabled?: boolean; control?: never });
 
 // MAPPED FIELD SHAPES
 /** Shared label, validation, and styling properties for mapped field variants. */
-export type MappedFormFieldBase = {
+type MappedFormFieldBase = {
 	key?: string;
 	id?: string;
 	label: ReactNode;
@@ -407,21 +410,21 @@ export type MappedFormFieldBase = {
 	error?: ReactNode;
 };
 /** Minimum, maximum, and step values for range-like field variants. */
-export type MappedFormFieldBoundsProps<Value> = Partial<{ min: Value; max: Value; step: Value }>;
+type MappedFormFieldBoundsProps<Value> = Partial<{ min: Value; max: Value; step: Value }>;
 /** Shared name, disabled state, and controlled-slot constraint for field variants. */
-export type MappedFormFieldControlProps = Partial<{ name: string; disabled: boolean; control: never }>;
+type MappedFormFieldControlProps = Partial<{ name: string; disabled: boolean; control: never }>;
 /** Native input types accepted by mapped input controls. */
-export type MappedFormFieldInputType = ComponentProps<'input'>['type'];
+type MappedFormFieldInputType = ComponentProps<'input'>['type'];
 /** Shared options list used by select and radio fields. */
-export type MappedFormFieldOptionsProps = { options: readonly MappedSelectOption[] };
+type MappedFormFieldOptsProps = { options: readonly MappedSelectOption[] };
 /** Placeholder text shared by editable field variants. */
-export type MappedFormFieldPlaceholderProps = Partial<{ placeholder: string }>;
+type MappedFormFieldPlaceholderProps = Partial<{ placeholder: string }>;
 /** Shared placeholder and length constraints for text fields. */
-export type MappedFormFieldTextProps = MappedFormFieldPlaceholderProps & Partial<{ minLength: number; maxLength: number }>;
+type MappedFormFieldTextProps = MappedFormFieldPlaceholderProps & Partial<{ minLength: number; maxLength: number }>;
 /** Shared initial value, current value, and change handler for value-based fields. */
-export type MappedFormFieldValueProps<Value> = Partial<{ defaultValue: Value; value: Value; onValueChange: (value: Value) => void }>;
+type MappedFormFieldValProps<Value> = Partial<{ defaultValue: Value; value: Value; onValueChange: (val: Value) => void }>;
 /** Defines a selectable value and its label for mapped select and radio fields. */
-export type MappedSelectOption = FormOptionBase & { label: ReactNode };
+export type MappedSelectOption = FormOptBase & { label: ReactNode };
 
 /*//////////////////////////////////////////////////
 LAYOUT
@@ -429,9 +432,9 @@ LAYOUT
 
 // CAROUSELS
 /** Embla API exposed by the carousel hook. */
-export type CarouselApi = EmblaCarouselReact.UseEmblaCarouselType[1];
+type CarouselApi = EmblaCarouselReact.UseEmblaCarouselType[1];
 /** State and navigation helpers shared with carousel descendants. */
-export type CarouselCtxProps = {
+type CarouselCtxProps = {
 	carouselRef: ReturnType<typeof EmblaCarouselReact.default>[0];
 	api: ReturnType<typeof EmblaCarouselReact.default>[1];
 	scrollPrev: () => void;
@@ -440,14 +443,14 @@ export type CarouselCtxProps = {
 	canScrollNext: boolean;
 } & CarouselProps;
 /** Embla options, axis choice, plugins, and API callback accepted by the carousel root. */
-export type CarouselProps = {
+type CarouselProps = {
 	opts?: UseCarouselParams[0];
 	plugins?: UseCarouselParams[1];
 	orientation?: 'horizontal' | 'vertical';
 	setApi?: (api: CarouselApi) => void;
 };
 /** Parameter tuple accepted by Embla's React hook. */
-export type UseCarouselParams = Parameters<typeof EmblaCarouselReact.default>;
+type UseCarouselParams = Parameters<typeof EmblaCarouselReact.default>;
 
 // SCROLLING
 /** Configuration for repeated text, animation, interaction, and responsive row layout. */
@@ -483,7 +486,7 @@ NAVIGATION
 
 // SIDEBARS
 /** Desktop sidebar state and controls, including the separate mobile-open state. */
-export type SidebarCtxProps = {
+type SidebarCtxProps = {
 	state: 'expanded' | 'collapsed';
 	open: boolean;
 	setOpen: (open: boolean) => void;
@@ -493,22 +496,22 @@ export type SidebarCtxProps = {
 	toggleSidebar: () => void;
 };
 /** Props for a secondary action button or slotted action in a sidebar group header. */
-export type SidebarGroupActionProps = React.ComponentProps<'button'> & SidebarSlotProps;
+type SidebarGroupActionProps = React.ComponentProps<'button'> & SidebarSlotProps;
 /** Props for a sidebar group text label that can render as a slotted child. */
-export type SidebarGroupLabelProps = React.ComponentProps<'div'> & SidebarSlotProps;
+type SidebarGroupLabelProps = React.ComponentProps<'div'> & SidebarSlotProps;
 /** Props for an action displayed beside a sidebar menu button. */
-export type SidebarMenuActionProps = React.ComponentProps<'button'> &
+type SidebarMenuActionProps = React.ComponentProps<'button'> &
 	SidebarSlotProps & {
 		showOnHover?: boolean;
 	};
 /** Props for the primary sidebar link, including its collapsed tooltip. */
-	export type SidebarMenuButtonProps = React.ComponentProps<'button'> &
+type SidebarMenuButtonProps = React.ComponentProps<'button'> &
 	SidebarSlotProps & {
 		isActive?: boolean;
 		tooltip?: string | React.ComponentProps<typeof TooltipContent>;
 	} & { variant?: 'default' | 'outline'; size?: 'default' | 'sm' | 'lg' };
 /** Props that configure sidebar placement, collapse behavior, and DOM attributes. */
-export type SidebarProps = React.ComponentProps<'div'> & {
+type SidebarProps = React.ComponentProps<'div'> & {
 	side?: 'left' | 'right';
 	sticky?: boolean;
 	variant?: 'sidebar' | 'floating' | 'inset';
@@ -517,11 +520,11 @@ export type SidebarProps = React.ComponentProps<'div'> & {
 
 // TABS
 /** Radix tab-list container attributes plus the supported layout variants. */
-export type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & {
+type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & {
 	variant?: 'default' | 'line' | 'dashboard-nav';
 };
 /** Radix tab-trigger attributes plus action and selection variants. */
-export type TabsTriggerProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
+type TabsTriggerProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
 	variant?: ButtonVariant | 'dashboard-nav';
 	selection?: 'none' | 'surface' | 'line';
 };
@@ -532,16 +535,16 @@ OVERLAYS
 
 // COMMANDS
 /** Dialog state and attributes accepted by the command dialog, plus its size and content class. */
-export type CommandDialogProps = DialogPrimitive.DialogProps & {
+type CmdDialogProps = DialogPrimitive.DialogProps & {
 	size?: UiSize;
 	className?: string;
 };
 /** Optional child-slot behavior shared by sidebar controls. */
-export type SidebarSlotProps = {
+type SidebarSlotProps = {
 	asChild?: boolean;
 };
 /** Cmd input attributes with controlled value, change, and clear handlers. */
-export type CommandInputProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive.Command.Input> & {
+type CmdInputProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive.Command.Input> & {
 	value?: string;
 	onValueChange?: ((val: string) => void) | undefined;
 	onClear?: (() => void) | undefined;
@@ -552,16 +555,8 @@ export type CommandInputProps = React.ComponentPropsWithoutRef<typeof CommandPri
 export type PopoverContentProps = React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>;
 /** Radix tooltip content props with the shared visual size variant. */
 export type TooltipContentProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content> & { size?: UiSize | 'default' };
-
-/*//////////////////////////////////////////////////
-PRESENTATIONS
-//////////////////////////////////////////////////*/
-
-// SLIDE DECKS
-/** Title, brand, and optional narrative slides for the presentation template. */
-export type PresentationTemplateOptions = TerraDocumentTemplateOptions;
 /** Minimal PptxGenJS API surface used by the presentation builder. */
-export type TerraPresentation = {
+type TerraPresentation = {
 	layout: string;
 	author: string;
 	company: string;
@@ -575,7 +570,7 @@ export type TerraPresentation = {
 	writeFile: (opts: { fileName: string }) => Promise<string>;
 };
 /** Minimal slide surface consumed by the Terra presentation builder. */
-export type TerraSlide = {
+type TerraSlide = {
 	background: { color: string };
 	addText: (val: string | { text: string; options?: Record<string, unknown> }[], opts: Record<string, unknown>) => void;
 	addShape: (shape: string, opts: Record<string, unknown>) => void;
@@ -590,9 +585,9 @@ SPREADSHEETS
 
 // WORKBOOKS
 /** Cell values keyed by worksheet name and address for template customization. */
-export type SpreadsheetCellEdits = Record<string, Record<string, string | number | boolean | Date | null>>;
+type SpreadsheetCellEdits = Record<string, Record<string, string | number | boolean | Date | null>>;
 /** Workbook title and Terra brand settings for a generated spreadsheet. */
-export type SpreadsheetTemplateOptions = Pick<TerraDocumentTemplateOptions, 'title' | 'brand'>;
+type SpreadsheetTemplateOpts = Pick<TerraDocumentTemplateOpts, 'title' | 'brand'>;
 
 /*//////////////////////////////////////////////////
 THEME
@@ -606,11 +601,11 @@ export type ArrayOf12<T> = [T, T, T, T, T, T, T, T, T, T, T, T];
  * Optional numeric settings accepted by the `colors` palette generator.
  */
 export type ColorGenOpts = {
-  accentLightness?: number;
-  accentChroma?: number;
-  hueAvoidanceShift?: number;
-  hoverLightnessShift?: number;
-  hoverChromaMultiplier?: number;
+	accentLightness?: number;
+	accentChroma?: number;
+	hueAvoidanceShift?: number;
+	hoverLightnessShift?: number;
+	hoverChromaMultiplier?: number;
 };
 
 /**
@@ -641,7 +636,7 @@ export type HueDemoProps = {
 // PALETTE CONFIGURATION
 /** Optional numeric settings accepted by the `colors` palette generator. */
 /** Theme resolver passed to computed min-width and typography extensions. */
-export type ThemeExtOpts = { theme: (path: string) => unknown };
+type ThemeExtOpts = { theme: (path: string) => unknown };
 
 /*//////////////////////////////////////////////////
 VARIANTS
@@ -649,20 +644,20 @@ VARIANTS
 
 // SIZING
 /** Shared size scale without the extra-large preset. */
-export type CompactSize = Exclude<UiSize, 'xl'>;
+type CompactSize = Exclude<UiSize, 'xl'>;
 /** Shared size presets for UI components. */
 export type UiSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /** Accordion density presets shared by its root, item, trigger, and content. */
-export type Variant = 'default' | 'sm' | 'xs';
+type Variant = 'default' | 'sm' | 'xs';
 
 // SURFACES
 /** Surface and solid-color variants accepted by the shared Badge component. */
-export type BadgeVariant = SurfaceMatrixVariant | `${UiColor}-default`;
+type BadgeVariant = SurfaceMatrixVariant | `${UiColor}-default`;
 /** Surface color/treatment combinations, excluding underline treatments. */
-export type SurfaceMatrixVariant = `${UiColor}-${Exclude<UiType, 'underline'>}`;
+type SurfaceMatrixVariant = `${UiColor}-${Exclude<UiType, 'underline'>}`;
 /** Surface choices including matrix variants and named semantic treatments. */
-export type SurfaceVariant = UiColor | SurfaceMatrixVariant | 'transparent' | 'dark' | 'error' | 'correct' | 'info' | 'success' | 'warning';
+type SurfaceVariant = UiColor | SurfaceMatrixVariant | 'transparent' | 'dark' | 'error' | 'correct' | 'info' | 'success' | 'warning';
 /** Palette colors available to the shared UI style matrices. */
-export type UiColor = 'primary' | 'secondary' | 'gray' | 'destructive' | 'success' | 'caution';
+type UiColor = 'primary' | 'secondary' | 'gray' | 'destructive' | 'success' | 'caution';
 /** Visual treatments used to build the shared color variant families. */
-export type UiType = 'default' | 'outline' | 'ghost' | 'tonal' | 'saturated' | 'underline' | 'glass';
+type UiType = 'default' | 'outline' | 'ghost' | 'tonal' | 'saturated' | 'underline' | 'glass';

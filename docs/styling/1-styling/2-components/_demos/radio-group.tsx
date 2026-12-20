@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -24,36 +24,20 @@ COMPONENTS
  *
  * @return Renders the example and returns its React element.
  */
-export default function Demo({
-  variant,
-}: {
-  variant?: string;
-}): React.JSX.Element {
-  return (
-    <UI.RadioGroup defaultValue="one">
-      <UI.Label htmlFor="radio-demo-one" className="flex gap-2">
-        <UI.RadioGroupItem
-          variant={
-            variant as React.ComponentProps<typeof UI.RadioGroupItem>["variant"]
-          }
-          id="radio-demo-one"
-          value="one"
-        />
-        First
-      </UI.Label>
-      <UI.Label htmlFor="radio-demo-two" className="flex gap-2">
-        <UI.RadioGroupItem
-          variant={
-            variant as React.ComponentProps<typeof UI.RadioGroupItem>["variant"]
-          }
-          id="radio-demo-two"
-          value="two"
-        />
-        Second
-      </UI.Label>
-    </UI.RadioGroup>
-  );
+export default function Demo({ variant }: { variant?: string }): React.JSX.Element {
+	return (
+		<UI.RadioGroup defaultValue='one'>
+			<UI.Label htmlFor='radio-demo-one' className='flex gap-2'>
+				<UI.RadioGroupItem variant={variant as React.ComponentProps<typeof UI.RadioGroupItem>['variant']} id='radio-demo-one' value='one' />
+				First
+			</UI.Label>
+			<UI.Label htmlFor='radio-demo-two' className='flex gap-2'>
+				<UI.RadioGroupItem variant={variant as React.ComponentProps<typeof UI.RadioGroupItem>['variant']} id='radio-demo-two' value='two' />
+				Second
+			</UI.Label>
+		</UI.RadioGroup>
+	);
 }
 
 export const exampleCode =
-  "import { Label, RadioGroup, RadioGroupItem } from '@terra-symposium/styling/ui';\n\n<RadioGroup defaultValue='one'><Label htmlFor='one' className='flex gap-2'><RadioGroupItem id='one' value='one' />First</Label><Label htmlFor='two' className='flex gap-2'><RadioGroupItem id='two' value='two' />Second</Label></RadioGroup>";
+	"import { Label, RadioGroup, RadioGroupItem } from '@terra-symposium/styling/ui';\n\n<RadioGroup defaultValue='one'><Label htmlFor='one' className='flex gap-2'><RadioGroupItem id='one' value='one' />First</Label><Label htmlFor='two' className='flex gap-2'><RadioGroupItem id='two' value='two' />Second</Label></RadioGroup>";

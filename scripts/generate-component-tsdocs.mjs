@@ -81,10 +81,7 @@ for (const srcFileName of await readdir(srcDir)) {
 	if (!srcFileName.endsWith('.tsx') || nonComps.has(srcFileName.slice(0, -4))) continue;
 	const fileSlug = srcFileName.slice(0, -4);
 	const slug = fileSlug === 'sonner' ? 'toaster' : fileSlug;
-	srcFiles.push({
-		slug,
-		sourcePath: srcAliases[slug] ?? join(srcDir, srcFileName),
-	});
+	srcFiles.push({ slug, sourcePath: srcAliases[slug] ?? join(srcDir, srcFileName) });
 }
 const discoveredSlugs = new Set();
 for (const entry of srcFiles) discoveredSlugs.add(entry.slug);

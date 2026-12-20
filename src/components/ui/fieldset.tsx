@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { cn } from "../../lib/cn.js";
+import { cn } from '../../lib/cn.js';
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -25,31 +25,21 @@ COMPONENTS
  *
  * @return A styled semantic fieldset.
  */
-const Fieldset = React.forwardRef<
-  HTMLFieldSetElement,
-  React.FieldsetHTMLAttributes<HTMLFieldSetElement>
->(
-  /**
-   * Renders a fieldset with its optional class and native attributes.
-   *
-   * @param className Optional classes added to the fieldset.
-   * @param props Remaining native fieldset attributes.
-   * @param ref Forwarded reference to the fieldset element.
-   *
-   * @return The styled fieldset element.
-   */
-  function FieldsetRender({ className, ...props }, ref): React.JSX.Element {
-    return (
-      <fieldset
-        data-slot="fieldset"
-        className={cn("min-w-0", className)}
-        ref={ref}
-        {...props}
-      />
-    );
-  },
+const Fieldset = React.forwardRef<HTMLFieldSetElement, React.FieldsetHTMLAttributes<HTMLFieldSetElement>>(
+	/**
+	 * Renders a fieldset with its optional class and native attributes.
+	 *
+	 * @param className Optional classes added to the fieldset.
+	 * @param props Remaining native fieldset attributes.
+	 * @param ref Forwarded reference to the fieldset element.
+	 *
+	 * @return The styled fieldset element.
+	 */
+	function FieldsetRender({ className, ...props }, ref): React.JSX.Element {
+		return <fieldset data-slot='fieldset' className={cn('min-w-0', className)} ref={ref} {...props} />;
+	},
 );
-Fieldset.displayName = "Fieldset";
+Fieldset.displayName = 'Fieldset';
 
 /**
  * Labels a fieldset with the shared legend treatment.
@@ -59,31 +49,21 @@ Fieldset.displayName = "Fieldset";
  *
  * @return A styled semantic legend.
  */
-const Legend = React.forwardRef<
-  HTMLLegendElement,
-  React.HTMLAttributes<HTMLLegendElement>
->(
-  /**
-   * Renders a legend with its optional class and native attributes.
-   *
-   * @param className Optional classes added to the legend.
-   * @param props Remaining native legend attributes.
-   * @param ref Forwarded reference to the legend element.
-   *
-   * @return The styled legend element.
-   */
-  function LegendRender({ className, ...props }, ref): React.JSX.Element {
-    return (
-      <legend
-        data-slot="legend"
-        className={cn("font-medium", className)}
-        ref={ref}
-        {...props}
-      />
-    );
-  },
+const Legend = React.forwardRef<HTMLLegendElement, React.HTMLAttributes<HTMLLegendElement>>(
+	/**
+	 * Renders a legend with its optional class and native attributes.
+	 *
+	 * @param className Optional classes added to the legend.
+	 * @param props Remaining native legend attributes.
+	 * @param ref Forwarded reference to the legend element.
+	 *
+	 * @return The styled legend element.
+	 */
+	function LegendRender({ className, ...props }, ref): React.JSX.Element {
+		return <legend data-slot='legend' className={cn('font-medium', className)} ref={ref} {...props} />;
+	},
 );
-Legend.displayName = "Legend";
+Legend.displayName = 'Legend';
 
 /**
  * @docsId fieldset

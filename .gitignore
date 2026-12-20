@@ -20,10 +20,12 @@ error.log
 
 # Generated test output
 **/tests/results/
+**/test-results/
 
 # Local generated caches and dependency links
 .astro
 artifacts/*
 
-# Generated agent skills
-/.agents/skills/
+# Generated agent skills, except the canonical Docs mailer workflow
+/.agents/skills/*
+!/.agents/skills/docs-auth-mailer/

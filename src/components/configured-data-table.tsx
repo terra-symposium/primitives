@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu.js';
 import { DataTableCard } from './data-table.js';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card.js';
+const FLEX_ITEMS_CENTER_GAP_2_CLASS = 'flex items-center gap-2';
 
 type RowKey = string | number;
 export type TableColumn<Row extends object, Field extends keyof Row = keyof Row> = {
@@ -21,10 +22,10 @@ export type TableColumn<Row extends object, Field extends keyof Row = keyof Row>
 	mono?: boolean;
 	editable?: boolean | ((row: Row) => boolean);
 	options?: readonly { value: string; label: string; content?: React.ReactNode }[];
-	format?: (value: Row[Field], row: Row) => string;
+	format?: (val: Row[Field], row: Row) => string;
 	parse?: (raw: string, row: Row) => Row[Field];
 	render?: (row: Row) => React.ReactNode;
-	validate?: (value: Row[Field], row: Row) => string | undefined;
+	validate?: (val: Row[Field], row: Row) => string | undefined;
 };
 export type TableErrors<Row extends object> = {
 	table?: string;
@@ -91,7 +92,7 @@ export function ConfiguredDataTable<Row extends object>({
 	detail,
 	rows,
 	rowKey,
-	columns,
+	columns: cols,
 	create,
 	createDialog,
 	header,
@@ -109,7 +110,7 @@ export function ConfiguredDataTable<Row extends object>({
 	const [removedIds, setRemovedIds] = React.useState<readonly RowKey[]>([]);
 	const [query, setQuery] = React.useState('');
 	const [page, setPage] = React.useState(0);
-	const [errors, setErrors] = React.useState<TableErrors<Row>>({});
+	const [errs, setErrs] = React.useState<TableErrors<Row>>({});
 	const [saving, setSaving] = React.useState(false);
 	const [focusId, setFocusId] = React.useState<RowKey | null>(null);
 	const [history, setHistory] = React.useState<{ rows: readonly Row[]; removed: readonly RowKey[] }[]>([]);
@@ -121,75 +122,71 @@ export function ConfiguredDataTable<Row extends object>({
 	}, [focusId]);
 	React.useEffect(() => {
 		if (!serverPagination) return;
-		setBaseline(previous => {
-			const known = new Set(previous.map(rowKey));
+		setBaseline(prev => {
+			const known = new Set(prev.map(rowKey));
 			const unseen = serverPagination.rows.filter(row => !known.has(rowKey(row)));
-			return unseen.length ? [...previous, ...unseen] : previous;
+			return unseen.length ? [...prev, ...unseen] : prev;
 		});
-		setDraft(previous => {
-			const known = new Set(previous.map(rowKey));
+		setDraft(prev => {
+			const known = new Set(prev.map(rowKey));
 			const unseen = serverPagination.rows.filter(row => !known.has(rowKey(row)));
-			return unseen.length ? [...previous, ...unseen] : previous;
+			return unseen.length ? [...prev, ...unseen] : prev;
 		});
 	}, [serverPagination?.rows]);
 	const baselineById = new Map(baseline.map(row => [rowKey(row), row]));
 	const dirty =
 		removedIds.length > 0 ||
 		draft.length !== baseline.length ||
-		draft.some((row, index) => rowKey(row) !== rowKey(baseline[index]!) || Object.keys(row).some(key => !Object.is(row[key as keyof Row], baselineById.get(rowKey(row))?.[key as keyof Row])));
-	const snapshot = () => setHistory(previous => [...previous, { rows: draft, removed: removedIds }]);
-	const change = (id: RowKey, key: keyof Row, value: Row[keyof Row]) => {
+		draft.some((row, i) => rowKey(row) !== rowKey(baseline[i]!) || Object.keys(row).some(key => !Object.is(row[key as keyof Row], baselineById.get(rowKey(row))?.[key as keyof Row])));
+	const snapshot = () => setHistory(prev => [...prev, { rows: draft, removed: removedIds }]);
+	const change = (id: RowKey, key: keyof Row, val: Row[keyof Row]) => {
 		snapshot();
-		setDraft(previous => previous.map(row => (rowKey(row) === id ? { ...row, [key]: value } : row)));
+		setDraft(prev => prev.map(row => (rowKey(row) === id ? { ...row, [key]: val } : row)));
 		setFuture([]);
-		setErrors(previous => ({ ...previous, fields: { ...previous.fields, [id]: { ...previous.fields?.[id], [key]: undefined } } }));
+		setErrs(prev => ({ ...prev, fields: { ...prev.fields, [id]: { ...prev.fields?.[id], [key]: undefined } } }));
 	};
 	const draftById = new Map(draft.map(row => [rowKey(row), row]));
 	const filtered = serverPagination
 		? serverPagination.rows.filter(row => !removedIds.includes(rowKey(row))).map(row => draftById.get(rowKey(row)) ?? row)
 		: draft.filter(row => (searchText?.(row) ?? Object.values(row).join(' ')).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-	const currentPage = serverPagination?.page ?? page;
+	const currPage = serverPagination?.page ?? page;
 	const total = serverPagination?.total ?? filtered.length;
 	const pages = Math.max(1, Math.ceil(total / 10));
 	const serverDraftRow = focusId === null ? undefined : draft.find(row => rowKey(row) === focusId && !serverPagination?.rows.some(item => rowKey(item) === focusId));
-	const visible = serverPagination ? (serverDraftRow ? [serverDraftRow, ...filtered] : filtered) : filtered.slice(currentPage * 10, currentPage * 10 + 10);
+	const visible = serverPagination ? (serverDraftRow ? [serverDraftRow, ...filtered] : filtered) : filtered.slice(currPage * 10, currPage * 10 + 10);
 	const resolvedEmptyState = query.trim()
 		? { title: 'No matching results', description: 'Try a different search.' }
 		: (emptyState ?? { title: 'No records yet', description: 'Records will appear here when available.' });
-	const tableColumns: DataTableColumn<Row>[] = columns.map(column => ({
-		key: String(column.key),
-		label: column.label,
-		align: column.align ?? (column.kind === 'number' ? 'right' : 'left'),
-		width: column.width ?? (column.kind === 'number' ? 'numeric' : column.kind === 'select' ? 'select' : undefined),
+	const tableCols: DataTableColumn<Row>[] = cols.map(col => ({
+		key: String(col.key),
+		label: col.label,
+		align: col.align ?? (col.kind === 'number' ? 'right' : 'left'),
+		width: col.width ?? (col.kind === 'number' ? 'numeric' : col.kind === 'select' ? 'select' : undefined),
 		render: row => {
 			const id = rowKey(row);
-			const value = row[column.key];
-			const selectedOption = column.kind === 'select' ? column.options?.find(option => option.value === String(value)) : undefined;
-			const editable = save && (typeof column.editable === 'function' ? column.editable(row) : column.editable);
-			const error = errors.fields?.[id]?.[column.key];
-			if (editable && column.kind !== 'custom')
+			const val = row[col.key];
+			const selectedOpt = col.kind === 'select' ? col.options?.find(opt => opt.value === String(val)) : undefined;
+			const editable = save && (typeof col.editable === 'function' ? col.editable(row) : col.editable);
+			const err = errs.fields?.[id]?.[col.key];
+			if (editable && col.kind !== 'custom')
 				return (
 					<div className='min-w-0 max-w-full'>
-						{column.kind === 'select' ? (
-							<Select
-								value={String(value ?? column.options?.[0]?.value ?? '')}
-								onValueChange={raw => change(id, column.key, column.parse ? column.parse(raw, row) : (raw as Row[keyof Row]))}
-								size='sm'
-							>
+						{col.kind === 'select' ? (
+							<Select value={String(val ?? col.options?.[0]?.value ?? '')} onValueChange={raw => change(id, col.key, col.parse ? col.parse(raw, row) : (raw as Row[keyof Row]))} size='sm'>
 								<SelectTrigger
-									ref={focusId === id && column.key === columns.find(item => item.editable && item.kind !== 'custom')?.key ? selectRef : undefined}
+									ref={focusId === id && col.key === cols.find(item => item.editable && item.kind !== 'custom')?.key ? selectRef : undefined}
 									variant='ghost'
 									width='full'
 									className='min-w-0 truncate'
-									aria-label={column.label}
-									title={String(column.options?.find(option => option.value === value)?.label ?? value ?? '')}
+									aria-label={col.label}
+									title={String(col.options?.find(opt => opt.value === val)?.label ?? val ?? '')}
 								>
-									<SelectValue>{selectedOption?.content ?? selectedOption?.label}</SelectValue>
+									<SelectValue>{selectedOpt?.content ?? selectedOpt?.label}</SelectValue>
 								</SelectTrigger>
 								<SelectContent>
-									{column.options?.map(option => (
-										<SelectItem key={option.value} value={option.value}>
-											{option.content ?? option.label}
+									{col.options?.map(opt => (
+										<SelectItem key={opt.value} value={opt.value}>
+											{opt.content ?? opt.label}
 										</SelectItem>
 									))}
 								</SelectContent>
@@ -199,53 +196,47 @@ export function ConfiguredDataTable<Row extends object>({
 								variant='primary-ghost'
 								size='sm'
 								className='truncate'
-								ref={focusId === id && column.key === columns.find(item => item.editable && item.kind !== 'custom')?.key ? inputRef : undefined}
-								aria-label={column.label}
-								type={column.kind === 'number' ? 'number' : column.kind === 'date' ? 'date' : 'text'}
-								value={value == null ? '' : String(value)}
+								ref={focusId === id && col.key === cols.find(item => item.editable && item.kind !== 'custom')?.key ? inputRef : undefined}
+								aria-label={col.label}
+								type={col.kind === 'number' ? 'number' : col.kind === 'date' ? 'date' : 'text'}
+								value={val == null ? '' : String(val)}
 								onChange={event =>
 									change(
 										id,
-										column.key,
-										(column.parse
-											? column.parse(event.target.value, row)
-											: column.kind === 'number'
-												? event.target.value === ''
-													? null
-													: Number(event.target.value)
-												: event.target.value) as Row[keyof Row],
+										col.key,
+										(col.parse ? col.parse(event.target.value, row) : col.kind === 'number' ? (event.target.value === '' ? null : Number(event.target.value)) : event.target.value) as Row[keyof Row],
 									)
 								}
 							/>
 						)}
-						{error && (
+						{err && (
 							<span role='alert' className='text-destructive'>
-								{error}
+								{err}
 							</span>
 						)}
 					</div>
 				);
-			if (column.render) return column.render(row);
+			if (col.render) return col.render(row);
 			const label =
-				column.format?.(value, row) ??
-				(value == null
+				col.format?.(val, row) ??
+				(val == null
 					? '—'
-					: column.kind === 'date'
-						? new Date(String(value)).toLocaleDateString()
-						: column.kind === 'number'
-							? new Intl.NumberFormat().format(Number(value))
-							: column.kind === 'select'
-								? (column.options?.find(option => option.value === value)?.label ?? String(value))
-								: String(value));
+					: col.kind === 'date'
+						? new Date(String(val)).toLocaleDateString()
+						: col.kind === 'number'
+							? new Intl.NumberFormat().format(Number(val))
+							: col.kind === 'select'
+								? (col.options?.find(opt => opt.value === val)?.label ?? String(val))
+								: String(val));
 			return (
-				<span className={cn('block min-w-0 truncate text-primary-11', (column.mono || column.kind === 'date' || column.kind === 'number') && 'font-mono')} title={label}>
+				<span className={cn('block min-w-0 truncate text-primary-11', (col.mono || col.kind === 'date' || col.kind === 'number') && 'font-mono')} title={label}>
 					{label}
 				</span>
 			);
 		},
 	}));
 	if (save && canReorder)
-		tableColumns.unshift({
+		tableCols.unshift({
 			key: '__reorder',
 			label: 'Order',
 			width: 'icon',
@@ -260,12 +251,12 @@ export function ConfiguredDataTable<Row extends object>({
 						if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
 						event.preventDefault();
 						const index = draft.findIndex(item => rowKey(item) === rowKey(row));
-						const target = index + (event.key === 'ArrowUp' ? -1 : 1);
-						if (target < 0 || target >= draft.length) return;
+						const tgt = index + (event.key === 'ArrowUp' ? -1 : 1);
+						if (tgt < 0 || tgt >= draft.length) return;
 						snapshot();
-						setDraft(previous => {
-							const next = [...previous];
-							[next[index], next[target]] = [next[target]!, next[index]!];
+						setDraft(prev => {
+							const next = [...prev];
+							[next[index], next[tgt]] = [next[tgt]!, next[index]!];
 							return next;
 						});
 					}}
@@ -275,7 +266,7 @@ export function ConfiguredDataTable<Row extends object>({
 			),
 		});
 	if (rowActions || rowDelete || canRemove)
-		tableColumns.push({
+		tableCols.push({
 			key: '__actions',
 			label: 'Actions',
 			width: rowActions ? 'actions' : 'icon',
@@ -296,8 +287,8 @@ export function ConfiguredDataTable<Row extends object>({
 								onClick={async () => {
 									if (confirmRemove && !(await confirmRemove(row))) return;
 									snapshot();
-									setDraft(previous => previous.filter(item => rowKey(item) !== rowKey(row)));
-									if (baselineById.has(rowKey(row))) setRemovedIds(previous => [...previous, rowKey(row)]);
+									setDraft(prev => prev.filter(item => rowKey(item) !== rowKey(row)));
+									if (baselineById.has(rowKey(row))) setRemovedIds(prev => [...prev, rowKey(row)]);
 								}}
 							>
 								<TrashCan aria-hidden='true' />
@@ -312,29 +303,29 @@ export function ConfiguredDataTable<Row extends object>({
 		if (!save || !dirty || saving) return;
 		const fields: TableErrors<Row>['fields'] = {};
 		for (const row of draft)
-			for (const column of columns) {
-				const error = column.validate?.(row[column.key], row);
-				if (error) fields[rowKey(row)] = { ...fields[rowKey(row)], [column.key]: error };
+			for (const col of cols) {
+				const error = col.validate?.(row[col.key], row);
+				if (error) fields[rowKey(row)] = { ...fields[rowKey(row)], [col.key]: error };
 			}
 		if (Object.keys(fields).length) {
-			setErrors({ table: 'Correct the marked fields.', fields });
+			setErrs({ table: 'Correct the marked fields.', fields });
 			return;
 		}
 		setSaving(true);
 		try {
 			const result = await save({ rows: draft, removedIds, baseline });
 			if (!('rows' in result)) {
-				setErrors(result);
+				setErrs(result);
 				return;
 			}
 			setBaseline(result.rows);
 			setDraft(result.rows);
 			setRemovedIds([]);
 			setHistory([]);
-			setErrors({});
+			setErrs({});
 			setFocusId(null);
 		} catch (error) {
-			setErrors({ table: error instanceof Error ? error.message : 'Save failed.' });
+			setErrs({ table: error instanceof Error ? error.message : 'Save failed.' });
 		} finally {
 			setSaving(false);
 		}
@@ -342,7 +333,7 @@ export function ConfiguredDataTable<Row extends object>({
 	if (bare)
 		return (
 			<div className='min-w-0'>
-				<div className='flex items-center gap-2'>
+				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 					{create && !createDialog && (
 						<Button
 							variant='primary-tonal'
@@ -353,7 +344,7 @@ export function ConfiguredDataTable<Row extends object>({
 								const row = create();
 								snapshot();
 								setFuture([]);
-								setDraft(previous => [row, ...previous]);
+								setDraft(prev => [row, ...prev]);
 								setPage(0);
 								setQuery('');
 								setFocusId(rowKey(row));
@@ -375,41 +366,41 @@ export function ConfiguredDataTable<Row extends object>({
 						}}
 					/>
 				</div>
-				{errors.table && (
+				{errs.table && (
 					<p role='alert' className='text-destructive'>
-						{errors.table}
+						{errs.table}
 					</p>
 				)}
 				<div className='overflow-x-auto'>
-					<DataTableContent size='xs' tableLayout='fixed' rows={visible} columns={tableColumns} rowKey={rowKey} emptyState={resolvedEmptyState} detail={detail} />
+					<DataTableContent size='xs' tableLayout='fixed' rows={visible} columns={tableCols} rowKey={rowKey} emptyState={resolvedEmptyState} detail={detail} />
 				</div>
 				<div className='flex flex-wrap items-center justify-between gap-3 py-3'>
-					<div className='flex items-center gap-2'>
+					<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 						<Button
 							variant='gray-ghost'
 							size='icon-sm'
 							aria-label='Previous'
 							title='Previous'
-							disabled={currentPage <= 0}
-							onClick={() => (serverPagination ? serverPagination.onPageChange(currentPage - 1) : setPage(currentPage - 1))}
+							disabled={currPage <= 0}
+							onClick={() => (serverPagination ? serverPagination.onPageChange(currPage - 1) : setPage(currPage - 1))}
 						>
 							<ChevronLeft aria-hidden='true' />
 						</Button>
 						<span>
-							{currentPage + 1} / {pages}
+							{currPage + 1} / {pages}
 						</span>
 						<Button
 							variant='gray-ghost'
 							size='icon-sm'
 							aria-label='Next'
 							title='Next'
-							disabled={currentPage + 1 >= pages}
-							onClick={() => (serverPagination ? serverPagination.onPageChange(currentPage + 1) : setPage(currentPage + 1))}
+							disabled={currPage + 1 >= pages}
+							onClick={() => (serverPagination ? serverPagination.onPageChange(currPage + 1) : setPage(currPage + 1))}
 						>
 							<ChevronRight aria-hidden='true' />
 						</Button>
 					</div>
-					<div className='flex items-center gap-2'>
+					<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 						{save && (
 							<Button variant='primary' size='sm' disabled={!dirty || saving} loading={saving} onClick={() => void doSave()}>
 								Save
@@ -427,7 +418,7 @@ export function ConfiguredDataTable<Row extends object>({
 				{header}
 			</CardHeader>
 			<CardContent>
-				<div className='flex items-center gap-2'>
+				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 					{create && !createDialog && (
 						<Button
 							variant='primary-tonal'
@@ -438,7 +429,7 @@ export function ConfiguredDataTable<Row extends object>({
 								const row = create();
 								snapshot();
 								setFuture([]);
-								setDraft(previous => [row, ...previous]);
+								setDraft(prev => [row, ...prev]);
 								setPage(0);
 								setQuery('');
 								setFocusId(rowKey(row));
@@ -460,9 +451,9 @@ export function ConfiguredDataTable<Row extends object>({
 						}}
 					/>
 				</div>
-				{errors.table && (
+				{errs.table && (
 					<p role='alert' className='text-destructive'>
-						{errors.table}
+						{errs.table}
 					</p>
 				)}
 				<div className='overflow-x-auto'>
@@ -470,22 +461,22 @@ export function ConfiguredDataTable<Row extends object>({
 						size='xs'
 						tableLayout='fixed'
 						rows={visible}
-						columns={tableColumns}
+						columns={tableCols}
 						rowKey={rowKey}
 						emptyState={resolvedEmptyState}
 						detail={detail}
 						onReorder={
 							canReorder && save
-								? (dragged, target, position) => {
+								? (dragged, tgt, position) => {
 										snapshot();
-										setDraft(previous => {
-											const next = [...previous];
-											const source = next.findIndex(row => rowKey(row) === dragged);
-											if (source < 0) return previous;
-											const [moved] = next.splice(source, 1);
-											const destination = next.findIndex(row => rowKey(row) === target);
-											if (destination < 0) return previous;
-											next.splice(destination + (position === 'after' ? 1 : 0), 0, moved);
+										setDraft(prev => {
+											const next = [...prev];
+											const src = next.findIndex(row => rowKey(row) === dragged);
+											if (src < 0) return prev;
+											const [moved] = next.splice(src, 1);
+											const dest = next.findIndex(row => rowKey(row) === tgt);
+											if (dest < 0) return prev;
+											next.splice(dest + (position === 'after' ? 1 : 0), 0, moved);
 											return next;
 										});
 									}
@@ -495,27 +486,27 @@ export function ConfiguredDataTable<Row extends object>({
 				</div>
 			</CardContent>
 			<CardFooter className='flex flex-wrap items-center justify-between gap-3'>
-				<div className='flex items-center gap-2'>
+				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 					<Button
 						variant='gray-ghost'
 						size='icon-sm'
 						aria-label='Previous'
 						title='Previous'
-						disabled={currentPage <= 0}
-						onClick={() => (serverPagination ? serverPagination.onPageChange(currentPage - 1) : setPage(currentPage - 1))}
+						disabled={currPage <= 0}
+						onClick={() => (serverPagination ? serverPagination.onPageChange(currPage - 1) : setPage(currPage - 1))}
 					>
 						<ChevronLeft aria-hidden='true' />
 					</Button>
 					<span>
-						{currentPage + 1} / {pages}
+						{currPage + 1} / {pages}
 					</span>
 					<Button
 						variant='gray-ghost'
 						size='icon-sm'
 						aria-label='Next'
 						title='Next'
-						disabled={currentPage + 1 >= pages}
-						onClick={() => (serverPagination ? serverPagination.onPageChange(currentPage + 1) : setPage(currentPage + 1))}
+						disabled={currPage + 1 >= pages}
+						onClick={() => (serverPagination ? serverPagination.onPageChange(currPage + 1) : setPage(currPage + 1))}
 					>
 						<ChevronRight aria-hidden='true' />
 					</Button>
@@ -532,10 +523,10 @@ export function ConfiguredDataTable<Row extends object>({
 								onClick={() => {
 									const last = history.at(-1);
 									if (!last) return;
-									setFuture(previous => [...previous, { rows: draft, removed: removedIds }]);
+									setFuture(prev => [...prev, { rows: draft, removed: removedIds }]);
 									setDraft(last.rows);
 									setRemovedIds(last.removed);
-									setHistory(previous => previous.slice(0, -1));
+									setHistory(prev => prev.slice(0, -1));
 								}}
 							>
 								<Undo aria-hidden='true' />
@@ -549,10 +540,10 @@ export function ConfiguredDataTable<Row extends object>({
 								onClick={() => {
 									const next = future.at(-1);
 									if (!next) return;
-									setHistory(previous => [...previous, { rows: draft, removed: removedIds }]);
+									setHistory(prev => [...prev, { rows: draft, removed: removedIds }]);
 									setDraft(next.rows);
 									setRemovedIds(next.removed);
-									setFuture(previous => previous.slice(0, -1));
+									setFuture(prev => prev.slice(0, -1));
 								}}
 							>
 								<Redo aria-hidden='true' />
@@ -566,7 +557,7 @@ export function ConfiguredDataTable<Row extends object>({
 									setRemovedIds([]);
 									setHistory([]);
 									setFuture([]);
-									setErrors({});
+									setErrs({});
 								}}
 							>
 								Discard

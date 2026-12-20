@@ -7,23 +7,23 @@
 ### Create a presentation
 
 ```ts
-import { createPresentationTemplate } from "@terra-symposium/styling/documents";
+import { createPresentationTemplate } from '@terra-symposium/styling/documents';
 
 const deck = createPresentationTemplate({
-  title: "Product direction",
-  subtitle: "A short description of the audience and purpose.",
-  // brand: { hue: 220 }, // fixed hue; omit for a fresh palette
-  // brand: { hue: null }, // grayscale palette
+	title: 'Product direction',
+	subtitle: 'A short description of the audience and purpose.',
+	// brand: { hue: 220 }, // fixed hue; omit for a fresh palette
+	// brand: { hue: null }, // grayscale palette
 });
 
-await deck.writeFile({ fileName: "product-direction.pptx" });
+await deck.writeFile({ fileName: 'product-direction.pptx' });
 
 // For editable cover and graphic starter slides with the full layout library:
 const starter = createPresentationTemplate({
-  showcase: false,
-  brand: { hue: 220 },
+	showcase: false,
+	brand: { hue: 220 },
 });
-await starter.writeFile({ fileName: "product-direction-starter.pptx" });
+await starter.writeFile({ fileName: 'product-direction-starter.pptx' });
 ```
 
 The `.pptx` demo follows an illustrative four-session workshop pilot across 12 slides. The `.potx` opens with 16 editable starters ordered like the current PowerPoint reference: four decorative slides, two section breaks, four generic examples, and six surface galleries. Eight structural designs have short names: Cover, Home, Chapter, Night, Text, Steps, Chart, and Graphic. The surface galleries use the Text design. Each design has six hue pairings, each with a primary and secondary role (12 choices per design); semantic destructive, success, and caution colours are additional. Each surface gallery places the light and dark versions together and includes all six Card and Badge treatments (default, outline, ghost, tonal, saturated, glass) as movable native shapes. Use Text for lists, tables, and ordinary body content. The table and chart starters contain editable native examples; the graphic starters include a replaceable sketch and poster. The footer has a larger reserved area; its divider appears only on light-background slides and uses the footer text colour. Section headings have no underline; the Text Hierarchy starter has a full-width rule beneath its h3. The built-in sample uses a fixed hue; the generator defaults to a fresh hue.
@@ -31,17 +31,14 @@ The `.pptx` demo follows an illustrative four-session workshop pilot across 12 s
 ### Create a workbook or Word file
 
 ```ts
-import {
-  createSpreadsheetTemplate,
-  writeWordTemplate,
-} from "@terra-symposium/styling/documents";
+import { createSpreadsheetTemplate, writeWordTemplate } from '@terra-symposium/styling/documents';
 
-const workbook = createSpreadsheetTemplate({ title: "Project plan" });
-await workbook.xlsx.writeFile("project-plan.xlsx");
+const workbook = createSpreadsheetTemplate({ title: 'Project plan' });
+await workbook.xlsx.writeFile('project-plan.xlsx');
 
-await writeWordTemplate("project-brief.docx", {
-  title: "Project brief",
-  subtitle: "Purpose, scope and next steps",
+await writeWordTemplate('project-brief.docx', {
+	title: 'Project brief',
+	subtitle: 'Purpose, scope and next steps',
 });
 ```
 
@@ -51,10 +48,10 @@ The workbook includes a formula-driven Overview and editable, validated Inputs s
 
 ```ts
 const deck = createPresentationTemplate({
-  brand: {
-    logo: false,
-    fonts: { display: "Avara", body: "AUTHENTIC Sans 90" },
-  },
+	brand: {
+		logo: false,
+		fonts: { display: 'Avara', body: 'AUTHENTIC Sans 90' },
+	},
 });
 ```
 
@@ -63,22 +60,18 @@ Omit `hue` for a new random hue in the same range used by the Terra website; use
 ### Edit a generated template
 
 ```ts
-import {
-  editPresentationTemplate,
-  editSpreadsheetTemplate,
-  editWordTemplate,
-} from "@terra-symposium/styling/documents";
+import { editPresentationTemplate, editSpreadsheetTemplate, editWordTemplate } from '@terra-symposium/styling/documents';
 
-await editPresentationTemplate("starter.pptx", "edited.pptx", {
-  "The Styling system": "Product direction",
+await editPresentationTemplate('starter.pptx', 'edited.pptx', {
+	'The Styling system': 'Product direction',
 });
 
-await editSpreadsheetTemplate("starter.xlsx", "edited.xlsx", {
-  Inputs: { A6: "Confirm the launch date", B6: "Product lead" },
+await editSpreadsheetTemplate('starter.xlsx', 'edited.xlsx', {
+	Inputs: { A6: 'Confirm the launch date', B6: 'Product lead' },
 });
 
-await editWordTemplate("starter.docx", "edited.docx", {
-  "Project brief": "Product brief",
+await editWordTemplate('starter.docx', 'edited.docx', {
+	'Project brief': 'Product brief',
 });
 ```
 

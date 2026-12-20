@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -23,19 +23,19 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 export default function Demo(): React.JSX.Element {
-  return (
-    <UI.Drawer>
-      <UI.DrawerTrigger asChild>
-        <UI.Button size="sm">Open drawer</UI.Button>
-      </UI.DrawerTrigger>
-      <UI.DrawerContent>
-        <UI.DrawerHeader>
-          <UI.DrawerTitle>Quick settings</UI.DrawerTitle>
-        </UI.DrawerHeader>
-      </UI.DrawerContent>
-    </UI.Drawer>
-  );
+	return (
+		<UI.Drawer>
+			<UI.DrawerTrigger asChild>
+				<UI.Button size='sm'>Open drawer</UI.Button>
+			</UI.DrawerTrigger>
+			<UI.DrawerContent>
+				<UI.DrawerHeader>
+					<UI.DrawerTitle>Quick settings</UI.DrawerTitle>
+				</UI.DrawerHeader>
+			</UI.DrawerContent>
+		</UI.Drawer>
+	);
 }
 
 export const exampleCode =
-  "import { Drawer, DrawerTrigger, Button, DrawerContent, DrawerHeader, DrawerTitle } from '@terra-symposium/styling/ui';\n\n<Drawer><DrawerTrigger asChild><Button size='sm'>Open drawer</Button></DrawerTrigger><DrawerContent><DrawerHeader><DrawerTitle>Quick settings</DrawerTitle></DrawerHeader></DrawerContent></Drawer>";
+	"import { Drawer, DrawerTrigger, Button, DrawerContent, DrawerHeader, DrawerTitle } from '@terra-symposium/styling/ui';\n\n<Drawer><DrawerTrigger asChild><Button size='sm'>Open drawer</Button></DrawerTrigger><DrawerContent><DrawerHeader><DrawerTitle>Quick settings</DrawerTitle></DrawerHeader></DrawerContent></Drawer>";

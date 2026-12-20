@@ -1,13 +1,17 @@
 /**
  * tests/theme/hue.test.ts
  */
+
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { applyHue, colors, flattenColors, getHue, invert, isDarkMode } from '../../src/lib/hue.ts';
+
+// TYPES
 import type { ColorScales } from '../../src/lib/types.ts';
 
 /**
@@ -132,7 +136,6 @@ class MockCustomEvent {
 	}
 }
 
-// hygiene-ignore single-use -- Keep resetApplyHueGlobals as a named declaration so its authored TSDoc stays attached. TSDoc: Removes browser globals installed by an applyHue fixture.
 /**
  * Removes browser globals installed by an applyHue fixture.
  */

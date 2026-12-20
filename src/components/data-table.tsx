@@ -10,12 +10,13 @@ IMPORTS
 
 // API
 import { cn } from '../lib/cn.js';
+import { useState } from 'react';
 
 // COMPONENTS
 import { Button } from './ui/button.js';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card.js';
 import { Empty } from './ui/empty.js';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { MappedFormFields } from './forms.js';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table.js';
 
@@ -164,7 +165,7 @@ export function DataTableRow({
 	}
 	return (
 		<TableRow {...rowProps} className={rowClassName}>
-			{cells.map((cell, index) => {
+			{cells.map((cell, i) => {
 				const field =
 					cell.field && (cell.field.type === 'input' || cell.field.type === 'select')
 						? {
@@ -174,7 +175,7 @@ export function DataTableRow({
 								controlClassName: cn(cell.field.controlClassName, 'w-full min-w-0 max-w-full truncate px-0 py-0'),
 							}
 						: cell.field;
-				return renderCell({ ...cell, field }, index);
+				return renderCell({ ...cell, field }, i);
 			})}
 		</TableRow>
 	);
@@ -238,10 +239,10 @@ export function DataTableContent<Row extends object>({
 	emptyState?: { title: string; description?: string };
 	emphasizeFirstColumn?: boolean;
 	pendingRowKey?: Key | null;
-	onReorder?: (draggedKey: Key, targetKey: Key, position: 'before' | 'after') => void;
+	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
 }): JSX.Element {
 	const [activeDragKey, setActiveDragKey] = useState<Key | null>(null);
-	const [activeDropTarget, setActiveDropTarget] = useState<{
+	const [activeDropTgt, setActiveDropTgt] = useState<{
 		key: Key;
 		position: 'before' | 'after';
 	} | null>(null);
@@ -309,16 +310,16 @@ export function DataTableContent<Row extends object>({
 					onDragStartCapture: (event: ReactDragEvent<HTMLTableRowElement>) => {
 						if (!(event.target instanceof Element) || !event.target.closest('[draggable="true"]')) return;
 						setActiveDragKey(key);
-						setActiveDropTarget(null);
+						setActiveDropTgt(null);
 					},
 					onDragOver: (event: ReactDragEvent<HTMLTableRowElement>) => {
 						if (activeDragKey === null) return;
 						if (activeDragKey === key) {
-							setActiveDropTarget(null);
+							setActiveDropTgt(null);
 							return;
 						}
 						event.preventDefault();
-						setActiveDropTarget({
+						setActiveDropTgt({
 							key,
 							position: getDropPosition(event.clientY, event.currentTarget.getBoundingClientRect()),
 						});
@@ -328,11 +329,11 @@ export function DataTableContent<Row extends object>({
 						event.preventDefault();
 						onReorder(activeDragKey, key, getDropPosition(event.clientY, event.currentTarget.getBoundingClientRect()));
 						setActiveDragKey(null);
-						setActiveDropTarget(null);
+						setActiveDropTgt(null);
 					},
 					onDragEndCapture: () => {
 						setActiveDragKey(null);
-						setActiveDropTarget(null);
+						setActiveDropTgt(null);
 					},
 				}
 			: {};
@@ -348,8 +349,8 @@ export function DataTableContent<Row extends object>({
 						rowClassName={cn(
 							pendingRowKey !== undefined && pendingRowKey === key && 'opacity-60',
 							activeDragKey === key && 'opacity-40',
-							activeDropTarget?.key === key && activeDropTarget.position === 'before' && 'data-table-drop-before',
-							activeDropTarget?.key === key && activeDropTarget.position === 'after' && 'data-table-drop-after',
+							activeDropTgt?.key === key && activeDropTgt.position === 'before' && 'data-table-drop-before',
+							activeDropTgt?.key === key && activeDropTgt.position === 'after' && 'data-table-drop-after',
 							rowClassName?.(t, i),
 						)}
 						emphasizeFirstColumn={emphasizeFirstCol}
@@ -418,7 +419,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	saving = false,
 	footer,
 	rows,
-	columns,
+	columns: cols,
 	rowKey,
 	rowClassName,
 	rowProps,
@@ -430,7 +431,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	size,
 	controlVariant,
 	emptyState,
-	emphasizeFirstColumn,
+	emphasizeFirstColumn: emphasizeFirstCol,
 	pendingRowKey,
 	onReorder,
 	children,
@@ -461,14 +462,14 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	emptyState?: { title: string; description?: string };
 	emphasizeFirstColumn?: boolean;
 	pendingRowKey?: Key | null;
-	onReorder?: (draggedKey: Key, targetKey: Key, position: 'before' | 'after') => void;
+	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
 	children?: ReactNode;
 }): JSX.Element {
 	const tableContent =
-		rows && columns ? (
+		rows && cols ? (
 			<DataTableContent
 				rows={rows}
-				columns={columns}
+				columns={cols}
 				rowKey={rowKey}
 				rowClassName={rowClassName}
 				rowProps={rowProps}
@@ -480,7 +481,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 				size={size ?? 'xs'}
 				controlVariant={controlVariant ?? 'primary-ghost'}
 				emptyState={emptyState}
-				emphasizeFirstColumn={emphasizeFirstColumn}
+				emphasizeFirstColumn={emphasizeFirstCol}
 				pendingRowKey={pendingRowKey}
 				onReorder={onReorder}
 			/>

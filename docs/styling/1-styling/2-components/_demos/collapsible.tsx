@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -23,15 +23,15 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 export default function Demo(): React.JSX.Element {
-  return (
-    <UI.Collapsible>
-      <UI.CollapsibleTrigger asChild>
-        <UI.Button size="sm">Show details</UI.Button>
-      </UI.CollapsibleTrigger>
-      <UI.CollapsibleContent>Additional information</UI.CollapsibleContent>
-    </UI.Collapsible>
-  );
+	return (
+		<UI.Collapsible>
+			<UI.CollapsibleTrigger asChild>
+				<UI.Button size='sm'>Show details</UI.Button>
+			</UI.CollapsibleTrigger>
+			<UI.CollapsibleContent>Additional information</UI.CollapsibleContent>
+		</UI.Collapsible>
+	);
 }
 
 export const exampleCode =
-  "import { Collapsible, CollapsibleTrigger, Button, CollapsibleContent } from '@terra-symposium/styling/ui';\n\n<Collapsible><CollapsibleTrigger asChild><Button size='sm'>Show details</Button></CollapsibleTrigger><CollapsibleContent>Additional information</CollapsibleContent></Collapsible>";
+	"import { Collapsible, CollapsibleTrigger, Button, CollapsibleContent } from '@terra-symposium/styling/ui';\n\n<Collapsible><CollapsibleTrigger asChild><Button size='sm'>Show details</Button></CollapsibleTrigger><CollapsibleContent>Additional information</CollapsibleContent></Collapsible>";

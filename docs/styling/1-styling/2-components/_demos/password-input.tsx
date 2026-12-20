@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -25,22 +25,9 @@ COMPONENTS
  *
  * @return Renders the example and returns its React element.
  */
-function PasswordInputDemo({
-  variant,
-}: {
-  variant?: string;
-}): React.JSX.Element {
-  return (
-    <UI.PasswordInput
-      variant={
-        variant as React.ComponentProps<typeof UI.PasswordInput>["variant"]
-      }
-      aria-label="Password"
-      placeholder="Enter a password"
-    />
-  );
+function PasswordInputDemo({ variant }: { variant?: string }): React.JSX.Element {
+	return <UI.PasswordInput variant={variant as React.ComponentProps<typeof UI.PasswordInput>['variant']} aria-label='Password' placeholder='Enter a password' />;
 }
 export default PasswordInputDemo;
 
-export const exampleCode =
-  "import { PasswordInput } from '@terra-symposium/styling/ui';\n\n<PasswordInput aria-label='Password' placeholder='Enter a password' />";
+export const exampleCode = "import { PasswordInput } from '@terra-symposium/styling/ui';\n\n<PasswordInput aria-label='Password' placeholder='Enter a password' />";

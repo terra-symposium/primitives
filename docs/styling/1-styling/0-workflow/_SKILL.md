@@ -34,12 +34,12 @@ Before finishing, inspect every touched view, dialog, empty/error state, and res
 
 Use one `MappedFormFields` instance for each complete form task. Group by shared record and save boundary, not visual sections, wrappers, tabs, accordions, or conditional visibility. Inventory every editable value before changing the form.
 
-| Form content | Rule |
-| --- | --- |
-| Editable controls | Include custom inputs, selects, textareas, checkboxes, radios, sliders, and visually hidden fields that edit or submit data. |
-| Read-only display | Include `display` only when it belongs to the same labelled field layout. |
-| Help and actions | Keep headings, general help, submit, cancel, reset, navigation, and secondary actions outside the field list. |
-| Separate instances | Use only for independent tasks, separate save boundaries, or standalone controls. |
+| Form content       | Rule                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Editable controls  | Include custom inputs, selects, textareas, checkboxes, radios, sliders, and visually hidden fields that edit or submit data. |
+| Read-only display  | Include `display` only when it belongs to the same labelled field layout.                                                    |
+| Help and actions   | Keep headings, general help, submit, cancel, reset, navigation, and secondary actions outside the field list.                |
+| Separate instances | Use only for independent tasks, separate save boundaries, or standalone controls.                                            |
 
 Use `fields` for a flat form and `data.groups` for titled or differently laid out sections. Choose one representation; `data` takes precedence if both are supplied. Keep fields in reading and keyboard order. Compose optional fields with conditional spreads in the same array; extract a typed array if that becomes hard to read.
 
@@ -51,13 +51,11 @@ When auditing an existing form, inspect its full form, dialog, or editor boundar
 
 ```tsx
 <MappedFormFields
-  fields={[
-    { type: "input", name: "title", value: title, onValueChange: setTitle },
-    { type: "textarea", name: "description", value: description, onValueChange: setDescription },
-    ...(advanced
-      ? [{ type: "select" as const, name: "visibility", options, value: visibility, onValueChange: setVisibility }]
-      : []),
-  ]}
+	fields={[
+		{ type: 'input', name: 'title', value: title, onValueChange: setTitle },
+		{ type: 'textarea', name: 'description', value: description, onValueChange: setDescription },
+		...(advanced ? [{ type: 'select' as const, name: 'visibility', options, value: visibility, onValueChange: setVisibility }] : []),
+	]}
 />
 ```
 
@@ -71,15 +69,15 @@ The shared axes in `src/components/ui/types.ts` are `UiSize` (`xs`, `sm`, `md`, 
 
 Use narrower family types so unsupported combinations fail at compile time. Action families exclude surface-only treatments; surfaces exclude `underline`; form controls expose only useful treatments. Share size keys, not dimensions. Keep semantic feedback separate from `UiColor`.
 
-| Shared family | Contract |
-| --- | --- |
-| Actions and toggles | Color/treatment matrix. |
-| Surfaces | Color/treatment matrix and semantic feedback. |
-| Form controls | Color, treatment, size, focus, invalid, and disabled states. |
-| Text and labels | Tone, size, weight, and alignment. |
-| Focus and disabled | Shared selectors and interactive-control composition. |
-| Overlays | Neutral surface, motion, and Radix side positioning. |
-| Menus | Item variants, highlights, and shared indicators. |
+| Shared family       | Contract                                                     |
+| ------------------- | ------------------------------------------------------------ |
+| Actions and toggles | Color/treatment matrix.                                      |
+| Surfaces            | Color/treatment matrix and semantic feedback.                |
+| Form controls       | Color, treatment, size, focus, invalid, and disabled states. |
+| Text and labels     | Tone, size, weight, and alignment.                           |
+| Focus and disabled  | Shared selectors and interactive-control composition.        |
+| Overlays            | Neutral surface, motion, and Radix side positioning.         |
+| Menus               | Item variants, highlights, and shared indicators.            |
 
 ### Define and compose
 
@@ -95,19 +93,7 @@ Search type and runtime imports, including wrappers and application consumers. M
 
 Variant changes follow this order:
 
-<Nodes
-  nodes={`[
-    {"id":"inventory","type":"origin","data":{"title":"Inventory consumers"}},
-    {"id":"contract","type":"process","data":{"title":"Define the family contract"}},
-    {"id":"migrate","type":"process","data":{"title":"Migrate callers"}},
-    {"id":"verify","type":"terminator","data":{"title":"Verify types and states"}}
-  ]`}
-  edges={`[
-    {"id":"inventory-contract","source":"inventory","target":"contract"},
-    {"id":"contract-migrate","source":"contract","target":"migrate"},
-    {"id":"migrate-verify","source":"migrate","target":"verify"}
-  ]`}
-/>
+<Nodes nodes={`[     {"id":"inventory","type":"origin","data":{"title":"Inventory consumers"}},     {"id":"contract","type":"process","data":{"title":"Define the family contract"}},     {"id":"migrate","type":"process","data":{"title":"Migrate callers"}},     {"id":"verify","type":"terminator","data":{"title":"Verify types and states"}}   ]`} edges={`[     {"id":"inventory-contract","source":"inventory","target":"contract"},     {"id":"contract-migrate","source":"contract","target":"migrate"},     {"id":"migrate-verify","source":"migrate","target":"verify"}   ]`} />
 
 For a variant change, verify every supported combination, all five sizes, button icon sizes and aliases, semantic feedback, and the type rejection of unsupported combinations. Confirm shared contracts have multiple consumers and one-use contracts remain local. Review for duplicate classes, dynamic Tailwind fragments, widened `string` props, stale exports, missing imports, and accessibility regressions.
 

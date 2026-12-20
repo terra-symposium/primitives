@@ -4,18 +4,13 @@
  * Shared formatting style for this repository.
  */
 const cfg = {
-  arrowParens: "avoid",
-  jsxSingleQuote: true,
-  printWidth: 200,
-  proseWrap: "never",
-  singleQuote: true,
-  useTabs: true,
-  overrides: [
-    {
-      files: ["**/*.md", "**/*.mdx"],
-      options: { parser: "mdx", objectWrap: "preserve" },
-    },
-  ],
+	arrowParens: 'avoid',
+	jsxSingleQuote: true,
+	printWidth: 200,
+	proseWrap: 'never',
+	singleQuote: true,
+	useTabs: true,
+	overrides: [{ files: ['**/*.md', '**/*.mdx'], options: { parser: 'mdx', objectWrap: 'preserve' } }],
 };
-cfg.plugins = [require.resolve("prettier-plugin-astro")];
+cfg.plugins = [require.resolve('prettier-plugin-astro')];
 module.exports = cfg;

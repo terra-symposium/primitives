@@ -10,16 +10,19 @@ IMPORTS
 // COMPONENTS
 import * as React from 'react';
 import { MappedForm } from '../../../../../src/components/mapped-form.js';
+
+// TYPES
 import type { MappedFormSchema } from '../../../../../src/components/mapped-form.js';
 
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
-type DemoInput = { name: string };
-const schema: MappedFormSchema<DemoInput> = {
-	safeParseAsync: async value => {
-		const name = value && typeof value === 'object' && 'name' in value ? value.name : undefined;
+const schema: MappedFormSchema<{
+	name: string;
+}> = {
+	safeParseAsync: async val => {
+		const name = val && typeof val === 'object' && 'name' in val ? val.name : undefined;
 		return typeof name === 'string' && name.trim()
 			? { success: true, data: { name } }
 			: {

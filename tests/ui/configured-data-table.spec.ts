@@ -37,7 +37,15 @@ test('icon Add sits beside default search and focuses an inline row', async ({ p
 	const addBox = await add.boundingBox();
 	const searchBox = await search.boundingBox();
 	expect(addBox && searchBox && addBox.x < searchBox.x && Math.abs(addBox.y - searchBox.y) < 8).toBeTruthy();
-	expect(await add.evaluate(element => [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim())).toBe('');
+	expect(
+		await add.evaluate(element =>
+			[...element.childNodes]
+				.filter(node => node.nodeType === Node.TEXT_NODE)
+				.map(node => node.textContent)
+				.join('')
+				.trim(),
+		),
+	).toBe('');
 	expect(await add.locator('svg').count()).toBe(1);
 	await expect(search).not.toHaveAttribute('data-variant', 'ghost');
 	await add.click();
@@ -67,9 +75,7 @@ test('conflict field errors keep the draft and allow retry', async ({ page }) =>
 
 test('row actions use overflow with staged delete outside it', async ({ page }) => {
 	await page.goto('/browser-test/configured-data-table/');
-	const remove = page.getByRole('button', { name: 'Remove r1', exact: true });
-	const row = remove.locator('xpath=ancestor::tr');
-	const buttons = row.getByRole('cell').last().getByRole('button');
+	const buttons = page.getByRole('button', { name: 'Remove r1', exact: true }).locator('xpath=ancestor::tr').getByRole('cell').last().getByRole('button');
 	await expect(buttons).toHaveCount(2);
 	await expect(buttons.nth(0)).toHaveAttribute('aria-label', 'Remove r1');
 	await expect(buttons.nth(0)).toHaveClass(/text-red-600/u);

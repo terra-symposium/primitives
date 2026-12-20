@@ -12,18 +12,18 @@ import { RadioGroup, RadioGroupItem } from '../../src/components/ui/radio-group.
 import { DataTableContent } from '../../src/components/data-table.js';
 import { ConfiguredDataTable } from '../../src/components/configured-data-table.js';
 
-function Output({ name, value }: { name: string; value: string }) {
-	return <output data-testid={name}>{value}</output>;
+function Output({ name, value: val }: { name: string; value: string }) {
+	return <output data-testid={name}>{val}</output>;
 }
 
 export function CheckboxHarness() {
 	const form = useForm({ defaultValues: { terms: undefined as boolean | undefined } });
 	const [callback, setCallback] = React.useState('none');
-	const value = form.watch('terms');
+	const val = form.watch('terms');
 	return (
 		<Form {...form}>
 			<Checkbox name='terms' defaultChecked aria-label='Accept the terms' onCheckedChange={() => setCallback(`${form.getValues('terms')}:${String(form.formState.isDirty)}`)} />
-			<Output name='form-value' value={String(value)} />
+			<Output name='form-value' value={String(val)} />
 			<Output name='form-dirty' value={String(form.formState.isDirty)} />
 			<Output name='form-touched' value={String(form.formState.touchedFields.terms ?? false)} />
 			<Output name='callback' value={callback} />
@@ -84,7 +84,7 @@ export function EmptyHarness() {
 	const [disabled, setDisabled] = React.useState(false);
 	return (
 		<>
-			<Empty title='Drop or select files' uploadLabel='Select files' onUpload={file => setUploads(current => [...current, file.name])} uploadDisabled={disabled}>
+			<Empty title='Drop or select files' uploadLabel='Select files' onUpload={file => setUploads(curr => [...curr, file.name])} uploadDisabled={disabled}>
 				<span data-testid='drop-child'>Child</span>
 			</Empty>
 			<Output name='uploads' value={uploads.join(',')} />
@@ -94,7 +94,10 @@ export function EmptyHarness() {
 }
 
 export function DataTableHarness() {
-	const [rows, setRows] = React.useState([{ id: 'ada', name: 'Ada' }, { id: 'grace', name: 'Grace' }]);
+	const [rows, setRows] = React.useState([
+		{ id: 'ada', name: 'Ada' },
+		{ id: 'grace', name: 'Grace' },
+	]);
 	const [lastDrop, setLastDrop] = React.useState('none');
 	return (
 		<>
@@ -102,22 +105,30 @@ export function DataTableHarness() {
 				rows={rows}
 				rowKey='id'
 				rowProps={row => ({ 'data-testid': `row-${row.id}` })}
-				onReorder={(draggedKey, targetKey, position) => {
-					setLastDrop(`${draggedKey}:${targetKey}:${position}`);
-					setRows(current => {
-						const next = [...current];
+				onReorder={(draggedKey, tgtKey, position) => {
+					setLastDrop(`${draggedKey}:${tgtKey}:${position}`);
+					setRows(curr => {
+						const next = [...curr];
 						const from = next.findIndex(row => row.id === draggedKey);
-						if (from < 0) return current;
+						if (from < 0) return curr;
 						const [dragged] = next.splice(from, 1);
-						const target = next.findIndex(row => row.id === targetKey);
-						if (target < 0) return current;
-						next.splice(target + (position === 'after' ? 1 : 0), 0, dragged);
+						const tgt = next.findIndex(row => row.id === tgtKey);
+						if (tgt < 0) return curr;
+						next.splice(tgt + (position === 'after' ? 1 : 0), 0, dragged);
 						return next;
 					});
 				}}
 				columns={[
 					{ key: 'name', label: 'Name' },
-					{ key: 'handle', label: 'Reorder', render: row => <button draggable aria-label={`Drag ${row.name}`}>Move</button> },
+					{
+						key: 'handle',
+						label: 'Reorder',
+						render: row => (
+							<button draggable aria-label={`Drag ${row.name}`}>
+								Move
+							</button>
+						),
+					},
 				]}
 			/>
 			<Output name='row-order' value={rows.map(row => row.id).join(',')} />
@@ -129,7 +140,7 @@ export function DataTableHarness() {
 export function FormSelectHarness() {
 	const form = useForm({ defaultValues: { delivery: 'email' } });
 	const [callback, setCallback] = React.useState('none');
-	const value = form.watch('delivery');
+	const val = form.watch('delivery');
 	return (
 		<Form {...form}>
 			<FormSelect
@@ -152,7 +163,7 @@ export function FormSelectHarness() {
 					]}
 				/>
 			</FormSelect>
-			<Output name='form-value' value={value} />
+			<Output name='form-value' value={val} />
 			<Output name='form-dirty' value={String(form.formState.isDirty)} />
 			<Output name='form-touched' value={String(form.formState.touchedFields.delivery ?? false)} />
 			<Output name='callback' value={callback} />
@@ -165,30 +176,30 @@ export function PasswordHarness() {
 }
 
 export function ComboboxHarness() {
-	const [options, setOptions] = React.useState([
+	const [opts, setOpts] = React.useState([
 		{ value: 'au', label: 'Australia' },
 		{ value: 'nz', label: 'New Zealand' },
 	]);
-	const [value, setValue] = React.useState<string | null>('au');
+	const [val, setVal] = React.useState<string | null>('au');
 	const [search, setSearch] = React.useState('');
 	return (
 		<>
 			<Combobox
 				aria-label='Country'
-				opts={options}
-				value={value ?? undefined}
-				onValueChange={setValue}
+				opts={opts}
+				value={val ?? undefined}
+				onValueChange={setVal}
 				search={search}
 				onSearchChange={setSearch}
 				placeholder='Select country...'
 				label={{ value: 'country', plural: 'countries' }}
 				emptyMessage='No countries found'
-				renderOption={option => <span data-testid={`option-${option.value}`}>{option.value === 'nz' ? 'New Zealand region' : option.label}</span>}
+				renderOption={opt => <span data-testid={`option-${opt.value}`}>{opt.value === 'nz' ? 'New Zealand region' : opt.label}</span>}
 			/>
-			<Output name='selected' value={value ?? 'none'} />
+			<Output name='selected' value={val ?? 'none'} />
 			<Output name='search' value={search} />
-			<button onClick={() => setOptions(current => current.filter(option => option.value !== value))}>Remove selected option</button>
-			<Combobox aria-label='Unobserved country' opts={options} defaultValue='au' placeholder='Select country...' label={{ value: 'country', plural: 'countries' }} />
+			<button onClick={() => setOpts(curr => curr.filter(opt => opt.value !== val))}>Remove selected option</button>
+			<Combobox aria-label='Unobserved country' opts={opts} defaultValue='au' placeholder='Select country...' label={{ value: 'country', plural: 'countries' }} />
 		</>
 	);
 }
@@ -196,14 +207,14 @@ export function ComboboxHarness() {
 export function RadioHarness() {
 	const form = useForm({ defaultValues: { delivery: 'email' } });
 	const [callback, setCallback] = React.useState('none');
-	const value = form.watch('delivery');
+	const val = form.watch('delivery');
 	return (
 		<Form {...form}>
 			<RadioGroup name='delivery' defaultValue='email' aria-label='Delivery method' onValueChange={next => setCallback(`${form.getValues('delivery')}:${next}`)}>
 				<RadioGroupItem value='email' aria-label='Email' />
 				<RadioGroupItem value='post' aria-label='Post' />
 			</RadioGroup>
-			<Output name='form-value' value={value} />
+			<Output name='form-value' value={val} />
 			<Output name='form-dirty' value={String(form.formState.isDirty)} />
 			<Output name='form-touched' value={String(form.formState.touchedFields.delivery ?? false)} />
 			<Output name='callback' value={callback} />
@@ -212,51 +223,58 @@ export function RadioHarness() {
 }
 
 export function ConfiguredTableHarness() {
-  const [saved, setSaved] = React.useState('none');
-  const [fail, setFail] = React.useState(false);
-  const [conflict, setConflict] = React.useState(false);
-  return <>
-    <ConfiguredDataTable
-      title='Test records'
-      rows={Array.from({ length: 12 }, (_, index) => ({ id: `r${index + 1}`, name: `Record ${index + 1}`, amount: index + 1 }))}
-      rowKey={row => row.id}
-      columns={[
-        { key: 'name', label: 'Name', kind: 'text', editable: true, validate: value => value.trim() ? undefined : 'Name required' },
-        { key: 'amount', label: 'Amount', kind: 'number', editable: true },
-      ]}
-      create={() => ({ id: crypto.randomUUID(), name: '', amount: 0 })}
-      canRemove={() => true}
-      save={async ({ rows, removedIds }) => {
-        if (fail) return { table: 'Save failed' };
-        if (conflict) return { table: 'This change conflicts with a newer update.', fields: { r11: { name: 'This record changed elsewhere.' } } };
-        setSaved(`${rows.length}:${removedIds.join(',')}:${rows.find(row => row.id === 'r11')?.name}`);
-        return { rows };
-      }}
-      rowActions={() => <button type='button'>Inspect</button>}
-    />
-    <button onClick={() => setFail(value => !value)}>Toggle failure</button>
-    <button onClick={() => setConflict(value => !value)}>Toggle conflict</button>
-    <Output name='saved' value={saved} />
-  </>;
+	const [saved, setSaved] = React.useState('none');
+	const [fail, setFail] = React.useState(false);
+	const [conflict, setConflict] = React.useState(false);
+	return (
+		<>
+			<ConfiguredDataTable
+				title='Test records'
+				rows={Array.from({ length: 12 }, (_, i) => ({ id: `r${i + 1}`, name: `Record ${i + 1}`, amount: i + 1 }))}
+				rowKey={row => row.id}
+				columns={[
+					{ key: 'name', label: 'Name', kind: 'text', editable: true, validate: val => (val.trim() ? undefined : 'Name required') },
+					{ key: 'amount', label: 'Amount', kind: 'number', editable: true },
+				]}
+				create={() => ({ id: crypto.randomUUID(), name: '', amount: 0 })}
+				canRemove={() => true}
+				save={async ({ rows, removedIds }) => {
+					if (fail) return { table: 'Save failed' };
+					if (conflict) return { table: 'This change conflicts with a newer update.', fields: { r11: { name: 'This record changed elsewhere.' } } };
+					setSaved(`${rows.length}:${removedIds.join(',')}:${rows.find(row => row.id === 'r11')?.name}`);
+					return { rows };
+				}}
+				rowActions={() => <button type='button'>Inspect</button>}
+			/>
+			<button onClick={() => setFail(val => !val)}>Toggle failure</button>
+			<button onClick={() => setConflict(val => !val)}>Toggle conflict</button>
+			<Output name='saved' value={saved} />
+		</>
+	);
 }
 
 export function ServerTableHarness() {
-  const rows = React.useMemo(() => Array.from({ length: 12 }, (_, index) => ({ id: `s${index + 1}`, name: `Server ${index + 1}`, value: index + 1 })), []);
-  const [page, setPage] = React.useState(0);
-  const [saved, setSaved] = React.useState('none');
-  return <>
-    <ConfiguredDataTable
-      title='Server records'
-      rows={rows.slice(0, 10)}
-      rowKey={row => row.id}
-      columns={[
-        { key: 'name', label: 'Name', kind: 'text', editable: row => row.id !== 's1' },
-        { key: 'value', label: 'Value', kind: 'number' },
-      ]}
-      canRemove={row => row.id !== 's1'}
-      serverPagination={{ total: rows.length, page, rows: rows.slice(page * 10, page * 10 + 10), onPageChange: setPage }}
-      save={async ({ rows: draft }) => { setSaved(draft.find(row => row.id === 's11')?.name ?? 'missing'); return { rows: draft }; }}
-    />
-    <Output name='server-saved' value={saved} />
-  </>;
+	const rows = React.useMemo(() => Array.from({ length: 12 }, (_, i) => ({ id: `s${i + 1}`, name: `Server ${i + 1}`, value: i + 1 })), []);
+	const [page, setPage] = React.useState(0);
+	const [saved, setSaved] = React.useState('none');
+	return (
+		<>
+			<ConfiguredDataTable
+				title='Server records'
+				rows={rows.slice(0, 10)}
+				rowKey={row => row.id}
+				columns={[
+					{ key: 'name', label: 'Name', kind: 'text', editable: row => row.id !== 's1' },
+					{ key: 'value', label: 'Value', kind: 'number' },
+				]}
+				canRemove={row => row.id !== 's1'}
+				serverPagination={{ total: rows.length, page, rows: rows.slice(page * 10, page * 10 + 10), onPageChange: setPage }}
+				save={async ({ rows: draft }) => {
+					setSaved(draft.find(row => row.id === 's11')?.name ?? 'missing');
+					return { rows: draft };
+				}}
+			/>
+			<Output name='server-saved' value={saved} />
+		</>
+	);
 }

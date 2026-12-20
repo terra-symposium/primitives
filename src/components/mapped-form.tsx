@@ -6,10 +6,11 @@ IMPORTS
 
 // API
 import { cn } from '../lib/cn.js';
-import { formLayoutClassName, MappedFormFields } from './forms.js';
+import { formLayoutClassName } from './forms.js';
 import { useForm, useFormContext } from 'react-hook-form';
 
 // COMPONENTS
+import { MappedFormFields } from './forms.js';
 import * as React from 'react';
 import { AlertError, AlertSuccess } from './ui/alert.js';
 import { Button } from './ui/button.js';
@@ -34,39 +35,39 @@ export function actionResultFailed(result: unknown): result is { ok: false } {
 }
 
 /** Restores a hidden value's original primitive or structured type after input registration. */
-export function decodeMappedFormHiddenValue(value: unknown, raw: unknown): unknown {
-	if (value === null) return null;
-	if (typeof value === 'boolean') return typeof raw === 'boolean' ? raw : raw === 'true';
-	if (typeof value === 'number') return typeof raw === 'number' ? raw : Number(raw);
-	if (typeof value === 'string') return typeof raw === 'string' ? raw : String(raw ?? '');
+export function decodeMappedFormHiddenValue(val: unknown, raw: unknown): unknown {
+	if (val === null) return null;
+	if (typeof val === 'boolean') return typeof raw === 'boolean' ? raw : raw === 'true';
+	if (typeof val === 'number') return typeof raw === 'number' ? raw : Number(raw);
+	if (typeof val === 'string') return typeof raw === 'string' ? raw : String(raw ?? '');
 	if (typeof raw !== 'string') return raw;
-	if (raw === '') return value;
+	if (raw === '') return val;
 	try {
 		return JSON.parse(raw) as unknown;
 	} catch {
-		return value;
+		return val;
 	}
 }
 
 /** Registers an action-only value with the current form without exposing it as a visible field. */
-function MappedFormHiddenInput({ name, value }: { name: string; value: unknown }): React.JSX.Element | null {
+function MappedFormHiddenInput({ name, value: val }: { name: string; value: unknown }): React.JSX.Element | null {
 	const form = useFormContext<FieldValues>();
 	React.useEffect(() => {
-		if (!form || value === undefined) return;
-		form.setValue(name as never, value as never, { shouldDirty: false });
-	}, [form, name, value]);
-	if (value === undefined) return null;
-	return <Input type='hidden' name={name} value={value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value)} setValueAs={raw => decodeMappedFormHiddenValue(value, raw)} />;
+		if (!form || val === undefined) return;
+		form.setValue(name as never, val as never, { shouldDirty: false });
+	}, [form, name, val]);
+	if (val === undefined) return null;
+	return <Input type='hidden' name={name} value={val === null ? '' : typeof val === 'string' ? val : JSON.stringify(val)} setValueAs={raw => decodeMappedFormHiddenValue(val, raw)} />;
 }
 
 /** Converts an action failure into a short safe message while logging only its status. */
-function actionErrorMessage(error: unknown, fallback = 'The change could not be saved. Please try again.'): string {
+function actionErrMessage(err: unknown, fallback = 'The change could not be saved. Please try again.'): string {
 	const status =
-		!error || typeof error !== 'object'
+		!err || typeof err !== 'object'
 			? null
-			: 'status' in error && typeof error.status === 'number'
-				? error.status
-				: 'code' in error && typeof error.code === 'string'
+			: 'status' in err && typeof err.status === 'number'
+				? err.status
+				: 'code' in err && typeof err.code === 'string'
 					? ({
 							BAD_REQUEST: 400,
 							UNAUTHORIZED: 401,
@@ -79,7 +80,7 @@ function actionErrorMessage(error: unknown, fallback = 'The change could not be 
 							BAD_GATEWAY: 502,
 							SERVICE_UNAVAILABLE: 503,
 							GATEWAY_TIMEOUT: 504,
-						}[error.code] ?? null)
+						}[err.code] ?? null)
 					: null;
 	if (status === 400 || status === 422) return 'Please review the highlighted fields and try again.';
 	if (status === 401) return 'Your session has expired. Please sign in again.';
@@ -92,7 +93,7 @@ function actionErrorMessage(error: unknown, fallback = 'The change could not be 
 }
 
 /** Maps a validation issue to a brief message using the matching mapped field label. */
-function fieldErrorMessage(name: string, issue: unknown, fields: readonly MappedFormField[]): string {
+function fieldErrMessage(name: string, issue: unknown, fields: readonly MappedFormField[]): string {
 	const field = fields.find(item => 'name' in item && item.name === name);
 	const label = typeof field?.label === 'string' ? field.label : name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 	const type = issue && typeof issue === 'object' && 'type' in issue && typeof issue.type === 'string' ? issue.type : '';
@@ -117,35 +118,63 @@ function isGroupedFields(data: readonly MappedFormField[] | MappedFormFieldsData
 }
 
 /** Connects controlled mapped values to form state and adds errors without changing field grouping. */
-function withFieldErrors<TInput extends FieldValues>(data: readonly MappedFormField[] | MappedFormFieldsData, form: UseFormReturn<TInput>): readonly MappedFormField[] | MappedFormFieldsData {
-	const applyErrors = (fields: readonly MappedFormField[]) =>
+function withFieldErrs<TInput extends FieldValues>(data: readonly MappedFormField[] | MappedFormFieldsData, form: UseFormReturn<TInput>): readonly MappedFormField[] | MappedFormFieldsData {
+	const applyErrs = (fields: readonly MappedFormField[]) =>
 		fields.map(field => {
 			if (!('name' in field) || !field.name) return field;
-			const error = form.getFieldState(field.name as FieldPath<TInput>).error;
-			const withError = error ? { ...field, error: error.message } : field;
-			if ('control' in field) return withError;
-			const setValue = (value: unknown) => form.setValue(field.name as FieldPath<TInput>, value as never, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+			const err = form.getFieldState(field.name as FieldPath<TInput>).error;
+			const withErr = err ? { ...field, error: err.message } : field;
+			if ('control' in field) return withErr;
+			const setVal = (val: unknown) => form.setValue(field.name as FieldPath<TInput>, val as never, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
 			if (field.type === 'input') {
 				if (field.onInputChange) {
 					return {
-						...withError,
+						...withErr,
 						onInputChange: (event: ChangeEvent<HTMLInputElement>) => {
-							const value = event.currentTarget.value;
-							setValue(value);
-							field.onValueChange?.(value);
+							const val = event.currentTarget.value;
+							setVal(val);
+							field.onValueChange?.(val);
 							field.onInputChange?.(event);
 						},
 					} as MappedFormField;
 				}
-				if (field.onValueChange) return { ...withError, onValueChange: (value: string) => { setValue(value); field.onValueChange?.(value); } } as MappedFormField;
-				return withError;
+				if (field.onValueChange)
+					return {
+						...withErr,
+						onValueChange: (val: string) => {
+							setVal(val);
+							field.onValueChange?.(val);
+						},
+					} as MappedFormField;
+				return withErr;
 			}
-			if (field.type === 'textarea') return { ...withError, onValueChange: (value: string) => { setValue(value); field.onValueChange?.(value); } } as MappedFormField;
-			if (field.type === 'slider') return { ...withError, onValueChange: (value: number) => { setValue(value); field.onValueChange?.(value); } } as MappedFormField;
-			if (field.type === 'radio') return { ...withError, onValueChange: (value: string) => { setValue(value); field.onValueChange?.(value); } } as MappedFormField;
-			return withError;
+			if (field.type === 'textarea')
+				return {
+					...withErr,
+					onValueChange: (val: string) => {
+						setVal(val);
+						field.onValueChange?.(val);
+					},
+				} as MappedFormField;
+			if (field.type === 'slider')
+				return {
+					...withErr,
+					onValueChange: (val: number) => {
+						setVal(val);
+						field.onValueChange?.(val);
+					},
+				} as MappedFormField;
+			if (field.type === 'radio')
+				return {
+					...withErr,
+					onValueChange: (val: string) => {
+						setVal(val);
+						field.onValueChange?.(val);
+					},
+				} as MappedFormField;
+			return withErr;
 		});
-	return isGroupedFields(data) ? { ...data, groups: data.groups.map(group => ({ ...group, fields: applyErrors(group.fields) })) } : applyErrors(data);
+	return isGroupedFields(data) ? { ...data, groups: data.groups.map(group => ({ ...group, fields: applyErrs(group.fields) })) } : applyErrs(data);
 }
 
 /*//////////////////////////////////////////////////
@@ -153,7 +182,7 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 export type MappedFormSchema<TInput> = {
-	safeParseAsync: (value: unknown) => Promise<{ success: true; data: TInput } | { success: false; error: { issues: readonly { path: readonly PropertyKey[]; message: string; code: string }[] } }>;
+	safeParseAsync: (val: unknown) => Promise<{ success: true; data: TInput } | { success: false; error: { issues: readonly { path: readonly PropertyKey[]; message: string; code: string }[] } }>;
 };
 
 /** A mapped field whose optional name must resolve to a path in its form's input type. */
@@ -168,18 +197,18 @@ type MappedFormFieldsDataFor<TInput extends FieldValues> = Omit<MappedFormFields
 type MappedFormFieldsFor<TInput extends FieldValues> = readonly MappedFormFieldFor<TInput>[] | MappedFormFieldsDataFor<TInput>;
 
 function createResolver<TInput extends FieldValues>(schema: MappedFormSchema<TInput>): Resolver<TInput> {
-	return async values => {
-		const result = await schema.safeParseAsync(values);
+	return async vals => {
+		const result = await schema.safeParseAsync(vals);
 		if (result.success) return { values: result.data, errors: {} };
-		const errors: Record<string, unknown> = {};
+		const errs: Record<string, unknown> = {};
 		for (const issue of result.error.issues) {
 			const path = issue.path.map(String);
-			const target = path.length ? path : ['root'];
-			let branch = errors;
-			for (const segment of target.slice(0, -1)) branch = (branch[segment] ??= {}) as Record<string, unknown>;
-			branch[target.at(-1)!] = { type: issue.code, message: issue.message };
+			const tgt = path.length ? path : ['root'];
+			let branch = errs;
+			for (const segment of tgt.slice(0, -1)) branch = (branch[segment] ??= {}) as Record<string, unknown>;
+			branch[tgt.at(-1)!] = { type: issue.code, message: issue.message };
 		}
-		return { values: {}, errors: errors as FieldErrors<TInput> };
+		return { values: {}, errors: errs as FieldErrors<TInput> };
 	};
 }
 
@@ -208,18 +237,18 @@ export function MappedForm<TInput extends FieldValues, TResult = unknown>({
 	schema,
 	action,
 	children,
-	data: dataConfig,
+	data: dataCfg,
 	dataLayout = 'contents',
 	hiddenFields,
 	submit: submitCfg,
 	layout,
 	className,
 	onSuccess,
-	onError,
+	onError: onErr,
 	onInvalid,
-	noValidate = true,
+	noValidate: noValid = true,
 	formRef,
-	defaultValues,
+	defaultValues: defaultVals,
 }: {
 	schema: MappedFormSchema<TInput>;
 	action: (input: TInput) => Promise<TResult>;
@@ -231,63 +260,63 @@ export function MappedForm<TInput extends FieldValues, TResult = unknown>({
 	layout?: FormLayout;
 	className?: string;
 	onSuccess?: (result: TResult) => void | Promise<void>;
-	onError?: (error: unknown) => void;
+	onError?: (err: unknown) => void;
 	onInvalid?: SubmitErrorHandler<TInput>;
 	noValidate?: boolean;
 	defaultValues?: DefaultValues<TInput>;
 	formRef?: React.Ref<HTMLFormElement>;
 }): React.JSX.Element {
-	const form = useForm<TInput, unknown, TInput>({ resolver: createResolver(schema), defaultValues, mode: 'onSubmit', reValidateMode: 'onChange' });
-	const [error, setError] = React.useState<string | null>(null);
+	const form = useForm<TInput, unknown, TInput>({ resolver: createResolver(schema), defaultValues: defaultVals, mode: 'onSubmit', reValidateMode: 'onChange' });
+	const [err, setErr] = React.useState<string | null>(null);
 	const [success, setSuccess] = React.useState<string | null>(null);
-	const fields = typeof dataConfig === 'function' ? dataConfig(form) : (dataConfig ?? []);
+	const fields = typeof dataCfg === 'function' ? dataCfg(form) : (dataCfg ?? []);
 	const flatFields = flattenFields(fields);
-	const fieldsWithErrors = withFieldErrors(fields, form);
-	const fieldErrors = Object.entries(form.formState.errors).map(([name, issue]) => fieldErrorMessage(name, issue, flatFields));
+	const fieldsWithErrs = withFieldErrs(fields, form);
+	const fieldErrs = Object.entries(form.formState.errors).map(([name, issue]) => fieldErrMessage(name, issue, flatFields));
 	return (
 		<FormProvider {...form}>
 			<form
 				ref={formRef}
-				noValidate={noValidate}
+				noValidate={noValid}
 				aria-busy={form.formState.isSubmitting}
 				className={cn(layout ? formLayoutClassName(layout) : undefined, className)}
-				onSubmit={form.handleSubmit(async values => {
-					setError(null);
+				onSubmit={form.handleSubmit(async vals => {
+					setErr(null);
 					setSuccess(null);
 					try {
-						const result = await action(values);
+						const result = await action(vals);
 						if (result && typeof result === 'object' && 'redirectTo' in result && typeof result.redirectTo === 'string') return window.location.assign(result.redirectTo);
 						if (actionResultFailed(result)) {
 							if ('fieldErrors' in result && result.fieldErrors && typeof result.fieldErrors === 'object') {
 								for (const [name, message] of Object.entries(result.fieldErrors)) if (typeof message === 'string') form.setError(name as FieldPath<TInput>, { message });
 							}
-							setError(actionErrorMessage(result));
+							setErr(actionErrMessage(result));
 							return;
 						}
 						if (result && typeof result === 'object' && 'message' in result && typeof result.message === 'string') setSuccess(result.message);
 						await onSuccess?.(result);
-					} catch (submitError) {
-						setError(actionErrorMessage(submitError));
-						onError?.(submitError);
+					} catch (submitErr) {
+						setErr(actionErrMessage(submitErr));
+						onErr?.(submitErr);
 					}
 				}, onInvalid)}
 			>
-				{error && <AlertError>{error}</AlertError>}
-				{fieldErrors.length > 0 && (
+				{err && <AlertError>{err}</AlertError>}
+				{fieldErrs.length > 0 && (
 					<AlertError>
 						<ul>
-							{fieldErrors.map((message, index) => (
-								<li key={`${index}-${message}`}>{message}</li>
+							{fieldErrs.map((message, i) => (
+								<li key={`${i}-${message}`}>{message}</li>
 							))}
 						</ul>
 					</AlertError>
 				)}
 				{success && <AlertSuccess>{success}</AlertSuccess>}
 				<fieldset disabled={form.formState.isSubmitting} className='contents'>
-					{(hiddenFields ?? []).map(({ name, value }, index) => (
-						<MappedFormHiddenInput key={`${name}-${index}`} name={name} value={value} />
+					{(hiddenFields ?? []).map(({ name, value: val }, i) => (
+						<MappedFormHiddenInput key={`${name}-${i}`} name={name} value={val} />
 					))}
-					<MappedFormFields data={fieldsWithErrors} layout={dataLayout} />
+					<MappedFormFields data={fieldsWithErrs} layout={dataLayout} />
 					{typeof children === 'function' ? children(form) : children}
 					{submitCfg && (
 						<CardFooter className={submitCfg.footerClassName ?? 'justify-end'}>

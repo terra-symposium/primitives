@@ -19,7 +19,7 @@ test('palette generation returns twelve formatted RGB steps for accent and gray 
 	const [accent, gray] = colors(180);
 	for (const scale of [accent.light, accent.dark, gray.light, gray.dark]) {
 		assert.equal(scale.length, 12);
-		for (const value of scale) assert.match(value, /^\d+ \d+ \d+$/);
+		for (const val of scale) assert.match(val, /^\d+ \d+ \d+$/);
 	}
 	const [grayscaleAccent, grayscaleOnly] = colors(null);
 	assert.deepEqual(grayscaleAccent, grayscaleOnly);
@@ -64,10 +64,7 @@ test('dark mode falls back to light when no document exists', () => {
 
 // @terra-test-id styling.theme.hue.apply-document
 test('applying numeric and grayscale hues updates CSS variables and dispatches changes', () => {
-	const root = {
-		style: { cssText: '--hue: 1; --primary-1: stale;' },
-		classList: { contains: () => false },
-	};
+	const root = { style: { cssText: '--hue: 1; --primary-1: stale;' }, classList: { contains: () => false } };
 	const events: { type: string; detail: unknown }[] = [];
 	const documentStub = {
 		documentElement: root,
@@ -89,14 +86,8 @@ test('applying numeric and grayscale hues updates CSS variables and dispatches c
 	}
 	const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	const eventDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent');
-	Object.defineProperty(globalThis, 'document', {
-		configurable: true,
-		value: documentStub,
-	});
-	Object.defineProperty(globalThis, 'CustomEvent', {
-		configurable: true,
-		value: EventStub,
-	});
+	Object.defineProperty(globalThis, 'document', { configurable: true, value: documentStub });
+	Object.defineProperty(globalThis, 'CustomEvent', { configurable: true, value: EventStub });
 	try {
 		applyHue(180);
 		assert.match(root.style.cssText, /--primary-1: \d+ \d+ \d+;/);

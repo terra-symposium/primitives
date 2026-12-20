@@ -11,12 +11,11 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { cn } from "../../lib/cn.js";
-import { cva } from "class-variance-authority";
+import { cn } from '../../lib/cn.js';
+import { cva } from 'class-variance-authority';
 
 // TYPES
-import type { FormControlVariant, UiColor, UiSize, UiType } from "./types.js";
-
+import type { FormControlVariant, UiColor, UiSize, UiType } from './types.js';
 
 /*//////////////////////////////////////////////////
 MATRIX HELPERS
@@ -30,16 +29,14 @@ MATRIX HELPERS
  * @return A flat map whose keys match the CVA variant names.
  */
 // @terra-test-source styling.components.ui.variants.flatten-color-type-grid
-function flattenColorTypeGrid<T extends Record<string, Record<string, string>>>(
-  grid: T,
-): Record<string, string> {
-  const flattened: Record<string, string> = {};
-  for (const [color, types] of Object.entries(grid)) {
-    for (const [type, className] of Object.entries(types)) {
-      flattened[type === "default" ? color : `${color}-${type}`] = className;
-    }
-  }
-  return flattened;
+function flattenColorTypeGrid<T extends Record<string, Record<string, string>>>(grid: T): Record<string, string> {
+	const flattened: Record<string, string> = {};
+	for (const [color, types] of Object.entries(grid)) {
+		for (const [type, className] of Object.entries(types)) {
+			flattened[type === 'default' ? color : `${color}-${type}`] = className;
+		}
+	}
+	return flattened;
 }
 
 /*//////////////////////////////////////////////////
@@ -49,74 +46,61 @@ SHARED INTERACTION AND TEXT CONTRACTS
 /**
  * Reusable palette, typography scale, and weight choices for UI text.
  */
-export const TEXT_VARIANTS = cva("", {
-  variants: {
-    tone: {
-      primary: "text-primary-12",
-      secondary: "text-secondary-12",
-      muted: "text-primary-11",
-      current: "text-current",
-      destructive: "text-red-700 dark:text-red-300",
-      success: "text-emerald-700 dark:text-emerald-300",
-      warning: "text-amber-700 dark:text-amber-300",
-    },
-    size: {
-      xs: "text-xs",
-      sm: "text-sm",
-      md: "text-base",
-      lg: "text-lg",
-      xl: "text-xl",
-    } satisfies Record<UiSize, string>,
-    weight: {
-      normal: "font-normal",
-      medium: "font-medium",
-      semibold: "font-semibold",
-      bold: "font-bold",
-    },
-  },
+export const TEXT_VARIANTS = cva('', {
+	variants: {
+		tone: {
+			primary: 'text-primary-12',
+			secondary: 'text-secondary-12',
+			muted: 'text-primary-11',
+			current: 'text-current',
+			destructive: 'text-red-700 dark:text-red-300',
+			success: 'text-emerald-700 dark:text-emerald-300',
+			warning: 'text-amber-700 dark:text-amber-300',
+		},
+		size: {
+			xs: 'text-xs',
+			sm: 'text-sm',
+			md: 'text-base',
+			lg: 'text-lg',
+			xl: 'text-xl',
+		} satisfies Record<UiSize, string>,
+		weight: {
+			normal: 'font-normal',
+			medium: 'font-medium',
+			semibold: 'font-semibold',
+			bold: 'font-bold',
+		},
+	},
 });
 
 /**
  * Shared focus-visible outline and ring behavior; color stays with the control family.
  */
-export const FOCUS_VISIBLE_VARIANTS = cva(
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
-);
+export const FOCUS_VISIBLE_VARIANTS = cva('focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2');
 /**
  * Native, data, and ARIA disabled selectors used by different Radix controls.
  */
-export const DISABLED_STATE_VARIANTS = cva("", {
-  variants: {
-    target: {
-      native:
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-      data: "data-disabled:pointer-events-none data-disabled:opacity-50",
-      aria: "aria-disabled:pointer-events-none aria-disabled:opacity-50",
-      nativeAndAria:
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
-    },
-  },
+export const DISABLED_STATE_VARIANTS = cva('', {
+	variants: {
+		target: {
+			native: 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+			data: 'data-disabled:pointer-events-none data-disabled:opacity-50',
+			aria: 'aria-disabled:pointer-events-none aria-disabled:opacity-50',
+			nativeAndAria: 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+		},
+	},
 });
 
 /**
  * Shared label alignment and disabled-state treatment for form labels.
  */
 export const FORM_LABEL_VARIANTS = cva(
-  cn(
-    TEXT_VARIANTS({ tone: "muted", size: "sm", weight: "medium" }),
-    "flex items-center gap-0.5 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-  ),
+	cn(TEXT_VARIANTS({ tone: 'muted', size: 'sm', weight: 'medium' }), 'flex items-center gap-0.5 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'),
 );
 /**
  * Common focus and disabled behavior for activated controls.
  */
-export const INTERACTIVE_CONTROL_VARIANTS = cva(
-  cn(
-    FOCUS_VISIBLE_VARIANTS(),
-    DISABLED_STATE_VARIANTS({ target: "native" }),
-    "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-  ),
-);
+export const INTERACTIVE_CONTROL_VARIANTS = cva(cn(FOCUS_VISIBLE_VARIANTS(), DISABLED_STATE_VARIANTS({ target: 'native' }), '[&_svg]:pointer-events-none [&_svg]:shrink-0'));
 
 /*//////////////////////////////////////////////////
 ACTION CONTRACTS
@@ -177,50 +161,47 @@ const ACTION_TREATMENT_VALS = flattenColorTypeGrid({
   Record<Exclude<UiType, "default">, string>
 >) as Record<`${UiColor}-${Exclude<UiType, "default">}`, string>;
 const ACTION_MATRIX_VALS = {
-  ...ACTION_TREATMENT_VALS,
-  primary: ACTION_TREATMENT_VALS["primary-saturated"],
-  secondary: ACTION_TREATMENT_VALS["secondary-saturated"],
-  gray: ACTION_TREATMENT_VALS["gray-saturated"],
-  destructive: ACTION_TREATMENT_VALS["destructive-saturated"],
-  success: ACTION_TREATMENT_VALS["success-saturated"],
-  caution: ACTION_TREATMENT_VALS["caution-saturated"],
+	...ACTION_TREATMENT_VALS,
+	primary: ACTION_TREATMENT_VALS['primary-saturated'],
+	secondary: ACTION_TREATMENT_VALS['secondary-saturated'],
+	gray: ACTION_TREATMENT_VALS['gray-saturated'],
+	destructive: ACTION_TREATMENT_VALS['destructive-saturated'],
+	success: ACTION_TREATMENT_VALS['success-saturated'],
+	caution: ACTION_TREATMENT_VALS['caution-saturated'],
 };
 /**
  * Flattened action matrix retained for consumers that need to inspect variant classes as data.
  */
 export const BUTTON_VARIANT_VALUES = ACTION_MATRIX_VALS;
 const ACTION_BASE = cn(
-  "inline-flex items-center justify-center gap-2 rounded-md no-underline ring-offset-primary-1 transition-colors",
-  TEXT_VARIANTS({ size: "sm", weight: "semibold" }),
-  FOCUS_VISIBLE_VARIANTS(),
-  DISABLED_STATE_VARIANTS({ target: "native" }),
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+	'inline-flex items-center justify-center gap-2 rounded-md no-underline ring-offset-primary-1 transition-colors',
+	TEXT_VARIANTS({ size: 'sm', weight: 'semibold' }),
+	FOCUS_VISIBLE_VARIANTS(),
+	DISABLED_STATE_VARIANTS({ target: 'native' }),
+	'[&_svg]:pointer-events-none [&_svg]:shrink-0',
 );
 const ACTION_SIZE_VALS = {
-  xs: "h-6 rounded-md p-2 text-xs",
-  sm: "h-9 rounded-md px-3",
-  md: "h-10 px-4 py-2",
-  lg: "h-11 rounded-md px-4",
-  xl: "h-14 rounded-md px-9 py-3 text-lg",
-  default: "h-10 px-4 py-2",
-  icon: "p-1",
-  "icon-xs": "size-8 p-2",
-  "icon-sm": "size-9 p-2",
-  "icon-lg": "size-11 p-2",
-} as const satisfies Record<
-  UiSize | "default" | "icon" | "icon-xs" | "icon-sm" | "icon-lg",
-  string
->;
+	xs: 'h-6 rounded-md p-2 text-xs',
+	sm: 'h-9 rounded-md px-3',
+	md: 'h-10 px-4 py-2',
+	lg: 'h-11 rounded-md px-4',
+	xl: 'h-14 rounded-md px-9 py-3 text-lg',
+	default: 'h-10 px-4 py-2',
+	icon: 'p-1',
+	'icon-xs': 'size-8 p-2',
+	'icon-sm': 'size-9 p-2',
+	'icon-lg': 'size-11 p-2',
+} as const satisfies Record<UiSize | 'default' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg', string>;
 
 /**
  * Shared color/treatment/size contract for Button and ButtonLink.
  */
 export const ACTION_VARIANTS = cva(ACTION_BASE, {
-  variants: {
-    variant: {
-      ...ACTION_MATRIX_VALS,
-      // prettier-ignore
-      ...({
+	variants: {
+		variant: {
+			...ACTION_MATRIX_VALS,
+			// prettier-ignore
+			...({
         default: ACTION_MATRIX_VALS.primary,
         secondary: ACTION_MATRIX_VALS.secondary,
         destructive: ACTION_MATRIX_VALS.destructive,
@@ -235,10 +216,10 @@ export const ACTION_VARIANTS = cva(ACTION_BASE, {
         connection: "rounded-lg border border-primary-12/15 px-4 py-2 text-sm font-semibold text-primary-12 hover:border-primary-5 hover:text-primary-10",
         drawer: "group flex min-h-16 w-full items-start justify-start gap-3 rounded-lg px-3 py-3 text-left whitespace-normal hover:bg-primary-3 hover:text-primary-12",
       } as const),
-    },
-    size: ACTION_SIZE_VALS,
-  },
-  defaultVariants: { variant: "primary", size: "md" },
+		},
+		size: ACTION_SIZE_VALS,
+	},
+	defaultVariants: { variant: 'primary', size: 'md' },
 });
 // prettier-ignore
 const TOGGLE_SELECTED_COLORS: Record<UiColor, string> = {
@@ -262,36 +243,32 @@ for (const [variant, className] of Object.entries(ACTION_MATRIX_VALS)) {
   toggleMatrixVals[variant] = cn(className, TOGGLE_SELECTED_COLORS[color]);
 }
 const TOGGLE_MATRIX_VALS = toggleMatrixVals as Record<
-  | /* Toggle color/treatment keys, excluding underline treatments. */ UiColor
-  | `${UiColor}-${Extract<UiType, "outline" | "ghost" | "tonal">}`,
-  string
+	/* Toggle color/treatment keys, excluding underline treatments. */ UiColor | `${UiColor}-${Extract<UiType, 'outline' | 'ghost' | 'tonal'>}`,
+	string
 >;
 
 /**
  * Toggle and toggle-group controls reuse the action matrix and add pressed colors.
  */
-export const TOGGLE_VARIANTS = cva(cn(ACTION_BASE, "border border-primary-6"), {
-  variants: {
-    variant: {
-      ...TOGGLE_MATRIX_VALS,
-      default: TOGGLE_MATRIX_VALS.primary,
-      outline: TOGGLE_MATRIX_VALS["primary-outline"],
-      ghost: TOGGLE_MATRIX_VALS["primary-ghost"],
-      tonal: TOGGLE_MATRIX_VALS["primary-tonal"],
-      "ghost-destructive": cn(
-        ACTION_MATRIX_VALS["destructive-ghost"],
-        TOGGLE_SELECTED_COLORS.destructive,
-      ),
-    },
-    size: {
-      xs: ACTION_SIZE_VALS.xs,
-      sm: ACTION_SIZE_VALS.sm,
-      md: ACTION_SIZE_VALS.md,
-      lg: ACTION_SIZE_VALS.lg,
-      xl: ACTION_SIZE_VALS.xl,
-    } as const satisfies Record<UiSize, string>,
-  },
-  defaultVariants: { variant: "primary", size: "md" },
+export const TOGGLE_VARIANTS = cva(cn(ACTION_BASE, 'border border-primary-6'), {
+	variants: {
+		variant: {
+			...TOGGLE_MATRIX_VALS,
+			default: TOGGLE_MATRIX_VALS.primary,
+			outline: TOGGLE_MATRIX_VALS['primary-outline'],
+			ghost: TOGGLE_MATRIX_VALS['primary-ghost'],
+			tonal: TOGGLE_MATRIX_VALS['primary-tonal'],
+			'ghost-destructive': cn(ACTION_MATRIX_VALS['destructive-ghost'], TOGGLE_SELECTED_COLORS.destructive),
+		},
+		size: {
+			xs: ACTION_SIZE_VALS.xs,
+			sm: ACTION_SIZE_VALS.sm,
+			md: ACTION_SIZE_VALS.md,
+			lg: ACTION_SIZE_VALS.lg,
+			xl: ACTION_SIZE_VALS.xl,
+		} as const satisfies Record<UiSize, string>,
+	},
+	defaultVariants: { variant: 'primary', size: 'md' },
 });
 
 /*//////////////////////////////////////////////////
@@ -363,12 +340,12 @@ const SURFACE_MATRIX_VALS = flattenColorTypeGrid({
 /**
  * Shared surface palette used by cards, alerts, and floating panels.
  */
-export const SURFACE_VARIANTS = cva("", {
-  variants: {
-    variant: {
-      ...SURFACE_MATRIX_VALS,
-      // prettier-ignore
-      ...({
+export const SURFACE_VARIANTS = cva('', {
+	variants: {
+		variant: {
+			...SURFACE_MATRIX_VALS,
+			// prettier-ignore
+			...({
         "primary-default": SURFACE_MATRIX_VALS.primary,
         "secondary-default": SURFACE_MATRIX_VALS.secondary,
         "gray-default": SURFACE_MATRIX_VALS.gray,
@@ -385,16 +362,16 @@ export const SURFACE_VARIANTS = cva("", {
         control: "border border-primary-6 bg-white text-primary-12 dark:bg-black",
         dark: "border border-white/10 bg-white/5 text-white",
       } as const),
-    },
-    size: {
-      xs: "text-xs",
-      sm: "text-sm",
-      md: "text-base",
-      lg: "text-lg",
-      xl: "text-xl",
-    } satisfies Record<UiSize, string>,
-  },
-  defaultVariants: { variant: "primary-tonal", size: "md" },
+		},
+		size: {
+			xs: 'text-xs',
+			sm: 'text-sm',
+			md: 'text-base',
+			lg: 'text-lg',
+			xl: 'text-xl',
+		} satisfies Record<UiSize, string>,
+	},
+	defaultVariants: { variant: 'primary-tonal', size: 'md' },
 });
 
 /*//////////////////////////////////////////////////
@@ -451,27 +428,27 @@ const FORM_CONTROL_MATRIX_VALS = flattenColorTypeGrid({
  * Shared color/treatment/size contract for inputs, selects, and textareas.
  */
 export const FORM_CONTROL_VARIANTS = cva(
-  cn(
-    "aria-invalid:border-red-600 aria-invalid:ring-red-600 flex w-full min-w-0 rounded-md border transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-primary-11",
-    FOCUS_VISIBLE_VARIANTS(),
-    DISABLED_STATE_VARIANTS({ target: "native" }),
-  ),
-  {
-    variants: {
-      variant: {
-        ...FORM_CONTROL_MATRIX_VALS,
-        ghost: FORM_CONTROL_MATRIX_VALS["primary-ghost"],
-      },
-      size: {
-        xs: "h-6 px-2 py-1 text-xs",
-        sm: "h-9 px-3 py-1.5 text-sm",
-        md: "h-10 px-3 py-2 text-base",
-        lg: "h-11 px-4 py-3 text-lg",
-        xl: "h-14 px-4 py-3 text-lg",
-      } as const satisfies Record<UiSize, string>,
-    },
-    defaultVariants: { variant: "primary", size: "md" },
-  },
+	cn(
+		'aria-invalid:border-red-600 aria-invalid:ring-red-600 flex w-full min-w-0 rounded-md border transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-primary-11',
+		FOCUS_VISIBLE_VARIANTS(),
+		DISABLED_STATE_VARIANTS({ target: 'native' }),
+	),
+	{
+		variants: {
+			variant: {
+				...FORM_CONTROL_MATRIX_VALS,
+				ghost: FORM_CONTROL_MATRIX_VALS['primary-ghost'],
+			},
+			size: {
+				xs: 'h-6 px-2 py-1 text-xs',
+				sm: 'h-9 px-3 py-1.5 text-sm',
+				md: 'h-10 px-3 py-2 text-base',
+				lg: 'h-11 px-4 py-3 text-lg',
+				xl: 'h-14 px-4 py-3 text-lg',
+			} as const satisfies Record<UiSize, string>,
+		},
+		defaultVariants: { variant: 'primary', size: 'md' },
+	},
 );
 
 /*//////////////////////////////////////////////////
@@ -481,42 +458,37 @@ OVERLAYS AND MENUS
 /**
  * Shared control surface for positioned overlay content.
  */
-export const OVERLAY_SURFACE_VARIANTS = cva(
-  cn(SURFACE_VARIANTS({ variant: "control" }), "shadow-lg"),
-);
+export const OVERLAY_SURFACE_VARIANTS = cva(cn(SURFACE_VARIANTS({ variant: 'control' }), 'shadow-lg'));
 /**
  * Shared entry/exit motion for Radix overlay content.
  */
 export const OVERLAY_MOTION_VARIANTS = cva(
-  "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+	'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
 );
 /**
  * Shared slide direction for content positioned around a Radix trigger.
  */
 export const RADIX_SIDE_POSITION_VARIANTS = cva(
-  "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+	'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
 );
 
 /**
  * Shared destructive tone for dropdown and context-menu items.
  */
-export const menuItemVariants = cva("", {
-  variants: {
-    variant: {
-      default: "",
-      destructive:
-        "text-red-600 data-[highlighted]:bg-red-100/80 dark:text-red-400 dark:data-[highlighted]:bg-red-950 dark:data-[highlighted]:text-red-100",
-    },
-  },
-  defaultVariants: { variant: "default" },
+export const menuItemVariants = cva('', {
+	variants: {
+		variant: {
+			default: '',
+			destructive: 'text-red-600 data-[highlighted]:bg-red-100/80 dark:text-red-400 dark:data-[highlighted]:bg-red-950 dark:data-[highlighted]:text-red-100',
+		},
+	},
+	defaultVariants: { variant: 'default' },
 });
 /**
  * Shared highlighted state for menu items.
  */
-export const MENU_ITEM =
-  "data-[highlighted]:bg-primary-3 dark:data-[highlighted]:text-primary-12";
+export const MENU_ITEM = 'data-[highlighted]:bg-primary-3 dark:data-[highlighted]:text-primary-12';
 /**
  * Shared positioning and alignment for check and radio indicators in menu items.
  */
-export const MENU_ITEM_INDICATOR =
-  "absolute left-2 flex size-3.5 items-center justify-center";
+export const MENU_ITEM_INDICATOR = 'absolute left-2 flex size-3.5 items-center justify-center';

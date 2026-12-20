@@ -6,15 +6,7 @@
 /**
  * Normalized case result written to Styling's stable evidence files.
  */
-export type TestResult = {
-  domain: string;
-  file: string;
-  id: string;
-  title: string;
-  status: "passed" | "failed" | "skipped";
-  durationMs: number;
-  error: string;
-};
+export type TestResult = { domain: string; file: string; id: string; title: string; status: 'passed' | 'failed' | 'skipped'; durationMs: number; error: string };
 
 /**
  * Parses Node JUnit output into one record per test case.
@@ -31,27 +23,19 @@ export function parseJUnit(xml: string, domain: string): TestResult[];
  *
  * @param prior Previously saved test records.
  * @param next New records for the selected domain.
- * @param options Previously executed paths to replace or retired paths to remove.
+ * @param opts Previously executed paths to replace or retired paths to remove.
  *
  * @return Merged records sorted by domain and identity.
  */
-export function mergeTestResults(
-  prior: TestResult[],
-  next: TestResult[],
-  options?: { replaceFiles?: string[]; removeFiles?: string[] },
-): TestResult[];
+export function mergeTestResults(prior: TestResult[], next: TestResult[], opts?: { replaceFiles?: string[]; removeFiles?: string[] }): TestResult[];
 
 /**
  * Writes the canonical workbook, deck, and keyed run state.
  *
  * @param records Normalized test records to write.
  * @param outputDir Artifact output directory.
- * @param options Executed files to replace and migrated paths to remove.
+ * @param opts Executed files to replace and migrated paths to remove.
  *
  * @return Resolves when the artifacts have been written.
  */
-export function writeReports(
-  records: TestResult[],
-  outputDir?: string,
-  options?: { replaceFiles?: string[]; removeFiles?: string[] },
-): Promise<void>;
+export function writeReports(records: TestResult[], outputDir?: string, opts?: { replaceFiles?: string[]; removeFiles?: string[] }): Promise<void>;

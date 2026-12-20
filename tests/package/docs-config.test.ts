@@ -42,7 +42,7 @@ test('browser test integration injects its harness route only when enabled', asy
 	assert.ok(integration);
 	const setup = integration.hooks?.['astro:config:setup'];
 	assert.equal(typeof setup, 'function');
-	const previous = process.env.STYLING_BROWSER_TESTS;
+	const prev = process.env.STYLING_BROWSER_TESTS;
 	const routes: unknown[] = [];
 	try {
 		process.env.STYLING_BROWSER_TESTS = 'true';
@@ -51,7 +51,7 @@ test('browser test integration injects its harness route only when enabled', asy
 		assert.equal((routes[0] as { pattern: string }).pattern, '/browser-test/[name]');
 		assert.match((routes[0] as { entrypoint: string }).entrypoint, /tests\/harnesses\/browser-test\.astro$/);
 	} finally {
-		if (previous === undefined) delete process.env.STYLING_BROWSER_TESTS;
-		else process.env.STYLING_BROWSER_TESTS = previous;
+		if (prev === undefined) delete process.env.STYLING_BROWSER_TESTS;
+		else process.env.STYLING_BROWSER_TESTS = prev;
 	}
 });

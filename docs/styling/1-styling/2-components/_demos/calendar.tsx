@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -23,8 +23,7 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 export default function Demo(): React.JSX.Element {
-  return <UI.Calendar mode="single" defaultMonth={new Date(2025, 0, 1)} />;
+	return <UI.Calendar mode='single' defaultMonth={new Date(2025, 0, 1)} />;
 }
 
-export const exampleCode =
-  "import { Calendar } from '@terra-symposium/styling/ui';\n\n<Calendar mode='single' defaultMonth={new Date(2025, 0, 1)} />";
+export const exampleCode = "import { Calendar } from '@terra-symposium/styling/ui';\n\n<Calendar mode='single' defaultMonth={new Date(2025, 0, 1)} />";

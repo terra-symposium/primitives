@@ -9,14 +9,11 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { fileURLToPath } from "node:url";
-import { runQualityFromCfg } from "@terra-symposium/hygiene/cli";
+import { fileURLToPath } from 'node:url';
+import { runQualityFromCfg } from '@terra-symposium/hygiene/cli';
 
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
-await runQualityFromCfg(
-  fileURLToPath(new URL("../config/hygiene.json", import.meta.url)),
-  process.argv.slice(2),
-);
+await runQualityFromCfg(fileURLToPath(new URL('../config/hygiene.json', import.meta.url)), process.argv.slice(2));

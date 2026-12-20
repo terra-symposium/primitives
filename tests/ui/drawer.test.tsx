@@ -9,16 +9,17 @@ import { it } from 'node:test';
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '../../src/components/ui/index.js';
 
 type ElementProps = Record<string, unknown>;
-type ForwardRenderer = {
-	render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
-};
 
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
 function renderForwarded(component: unknown, props: ElementProps): React.ReactElement {
-	return (component as ForwardRenderer).render(props, null);
+	return (
+		component as {
+			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+		}
+	).render(props, null);
 }
 
 // @terra-test-id styling.components.ui.drawer.root
@@ -40,8 +41,7 @@ it('composes the portal panel, overlay, handle, and forwarded content props', ()
 		id: 'drawer-panel',
 		children: <p>Panel copy</p>,
 	});
-	const portalProps = propsOf(content);
-	const [overlay, panel] = portalProps.children as React.ReactElement[];
+	const [overlay, panel] = propsOf(content).children as React.ReactElement[];
 	assert.equal((overlay.type as { displayName?: string }).displayName, 'DrawerOverlay');
 	assert.equal(propsOf(panel).id, 'drawer-panel');
 	assert.match(String(propsOf(panel).className), /rounded-t-\[10px\]/u);

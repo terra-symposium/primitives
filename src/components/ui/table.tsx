@@ -49,7 +49,6 @@ function renderTable(tableProps: React.HTMLAttributes<HTMLTableElement> & { size
 	);
 }
 
-// hygiene-ignore single-use -- Keep renderTableHeader as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the table header section and its row separators.
 /**
  * Renders the table header section and its row separators.
  *
@@ -64,7 +63,6 @@ function renderTableHeader(headerProps: React.HTMLAttributes<HTMLTableSectionEle
 	return <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />;
 }
 
-// hygiene-ignore single-use -- Keep renderTableBody as a named declaration so its authored TSDoc stays attached. TSDoc: Renders table body rows and removes the final row border.
 /**
  * Renders table body rows and removes the final row border.
  *
@@ -79,7 +77,6 @@ function renderTableBody(bodyProps: React.HTMLAttributes<HTMLTableSectionElement
 	return <tbody ref={ref} className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
 }
 
-// hygiene-ignore single-use -- Keep renderTableFooter as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the table footer with shared border and background styles.
 /**
  * Renders the table footer with shared border and background styles.
  *
@@ -94,7 +91,6 @@ function renderTableFooter(footerProps: React.HTMLAttributes<HTMLTableSectionEle
 	return <tfoot ref={ref} className={cn('border-t bg-gray-100/50 font-medium dark:bg-gray-800/50 [&>tr]:last:border-b-0', className)} {...props} />;
 }
 
-// hygiene-ignore single-use -- Keep renderTableRow as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a table row with shared border and hover treatment.
 /**
  * Renders a table row with shared border and hover treatment.
  *
@@ -109,7 +105,6 @@ function renderTableRow(rowProps: React.HTMLAttributes<HTMLTableRowElement>, ref
 	return <tr ref={ref} className={cn('border-b border-primary-6 transition-colors hover:bg-primary-2 data-[state=selected]:bg-primary-2', className)} {...props} />;
 }
 
-// hygiene-ignore single-use -- Keep renderTableHead as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a table header cell with shared alignment and spacing.
 /**
  * Renders a table header cell with shared alignment and spacing.
  *
@@ -124,7 +119,6 @@ function renderTableHead(headProps: React.ThHTMLAttributes<HTMLTableCellElement>
 	return <th ref={ref} className={cn('h-12 px-4 text-left align-middle font-medium text-primary-11 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
 }
 
-// hygiene-ignore single-use -- Keep renderTableCell as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a table data cell with shared spacing and print styles.
 /**
  * Renders a table data cell with shared spacing and print styles.
  *
@@ -139,7 +133,6 @@ function renderTableCell(cellProps: React.TdHTMLAttributes<HTMLTableCellElement>
 	return <td ref={ref} className={cn('p-4 align-middle print:p-2 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
 }
 
-// hygiene-ignore single-use -- Keep renderTableCaption as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a table caption with shared muted typography.
 /**
  * Renders a table caption with shared muted typography.
  *

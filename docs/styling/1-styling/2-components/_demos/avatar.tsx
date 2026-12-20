@@ -8,10 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as React from "react";
+import * as React from 'react';
 
 // DATA
-import * as UI from "../../../../../src/components/ui/index.js";
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -23,8 +23,7 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 export default function Demo(): React.JSX.Element {
-  return <UI.UserAvatar user={{ id: "kai", name: "Kai" }} />;
+	return <UI.UserAvatar user={{ id: 'kai', name: 'Kai' }} />;
 }
 
-export const exampleCode =
-  "import { UserAvatar } from '@terra-symposium/styling/ui';\n\n<UserAvatar user={{ id: 'kai', name: 'Kai' }} />";
+export const exampleCode = "import { UserAvatar } from '@terra-symposium/styling/ui';\n\n<UserAvatar user={{ id: 'kai', name: 'Kai' }} />";

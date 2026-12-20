@@ -10,16 +10,17 @@ import { it } from 'node:test';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '../../src/components/ui/sheet.js';
 
 type ElementProps = Record<string, unknown>;
-type ForwardRenderer = {
-	render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
-};
 
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
 function renderForwarded(component: unknown, props: ElementProps): React.ReactElement {
-	return (component as ForwardRenderer).render(props, null);
+	return (
+		component as {
+			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+		}
+	).render(props, null);
 }
 
 it('preserves Radix root and trigger configuration', () => {

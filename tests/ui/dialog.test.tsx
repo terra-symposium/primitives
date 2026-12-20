@@ -10,16 +10,17 @@ import { it } from 'node:test';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../src/components/ui/index.js';
 
 type ElementProps = Record<string, unknown>;
-type ForwardRenderer = {
-	render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
-};
 
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
 function renderForwarded(component: unknown, props: ElementProps): React.ReactElement {
-	return (component as ForwardRenderer).render(props, null);
+	return (
+		component as {
+			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+		}
+	).render(props, null);
 }
 
 // @terra-test-id styling.components.ui.dialog.root
@@ -54,8 +55,7 @@ it('composes a sized modal, styled overlay, optional close action, and scroll po
 		'aria-describedby': 'dialog-copy',
 		children: <DialogHeader>Dialog heading</DialogHeader>,
 	});
-	const portalProps = propsOf(portal);
-	const [overlay, surface] = portalProps.children as React.ReactElement[];
+	const [overlay, surface] = propsOf(portal).children as React.ReactElement[];
 	assert.equal((overlay.type as { displayName?: string }).displayName, 'DialogOverlay');
 	assert.match(String(propsOf(overlay).className), /backdrop-extra/u);
 	assert.match(String(propsOf(overlay).className), /print:hidden/u);
@@ -74,12 +74,12 @@ it('composes a sized modal, styled overlay, optional close action, and scroll po
 	assert.equal(close.props['aria-label'], 'Close dialog');
 	assert.match(String(propsOf(body).className), /overflow-y-auto overscroll-y-contain/u);
 	assert.match(String(propsOf(body).className), /body-extra/u);
-	const errorProvider = propsOf(body).children as React.ReactElement;
-	assert.equal(propsOf(errorProvider).value, 'Save failed');
-	const errorMarkup = renderToStaticMarkup(React.createElement(Dialog, null, errorProvider));
-	assert.match(errorMarkup, /role="status"/u);
-	assert.match(errorMarkup, /aria-live="polite"/u);
-	assert.match(errorMarkup, /Save failed/u);
+	const errProvider = propsOf(body).children as React.ReactElement;
+	assert.equal(propsOf(errProvider).value, 'Save failed');
+	const errMarkup = renderToStaticMarkup(React.createElement(Dialog, null, errProvider));
+	assert.match(errMarkup, /role="status"/u);
+	assert.match(errMarkup, /aria-live="polite"/u);
+	assert.match(errMarkup, /Save failed/u);
 
 	const noClose = renderForwarded(DialogContent, {
 		showCloseButton: false,

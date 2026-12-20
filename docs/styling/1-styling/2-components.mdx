@@ -3,7 +3,7 @@ title: Components
 description: Explore Styling components, live API references, and their documentation pipeline.
 ---
 
-import { ComponentCatalog } from "./2-components/_components.tsx";
+import { ComponentCatalog } from './2-components/_components.tsx';
 
 ## Catalog
 
@@ -20,12 +20,16 @@ Use a shared Terra component for familiar controls. Prefer its documented varian
 Use a strong treatment for the primary action and a quieter treatment for the alternative. The labels should say what each action does.
 
 ```tsx
-import { Button } from "@terra-symposium/styling/ui";
+import { Button } from '@terra-symposium/styling/ui';
 
-<div className="flex flex-wrap items-center gap-2">
-  <Button variant="primary-saturated" size="sm">Continue</Button>
-  <Button variant="secondary-outline" size="sm">Cancel</Button>
-</div>
+<div className='flex flex-wrap items-center gap-2'>
+	<Button variant='primary-saturated' size='sm'>
+		Continue
+	</Button>
+	<Button variant='secondary-outline' size='sm'>
+		Cancel
+	</Button>
+</div>;
 ```
 
 :::
@@ -46,12 +50,12 @@ Connect each control to a visible label and provide supporting text when the inp
 
 Each component reference combines public TypeScript API data, usage guidance, an interactive demo, and the live reference page. Keep these sources aligned when behavior changes.
 
-| Source | Contribution | Edit location |
-| --- | --- | --- |
-| Component and types | Runtime behavior, props, signatures, and defaults | `src/components/` |
-| Usage note | When to use it and accessibility guidance | `_demos/notes.ts` |
-| Demo module | Interactive preview and copyable `exampleCode` | `_demos/<slug>.tsx` |
-| Reference page | Catalog, controls, and API display | `_components.tsx` |
+| Source              | Contribution                                      | Edit location       |
+| ------------------- | ------------------------------------------------- | ------------------- |
+| Component and types | Runtime behavior, props, signatures, and defaults | `src/components/`   |
+| Usage note          | When to use it and accessibility guidance         | `_demos/notes.ts`   |
+| Demo module         | Interactive preview and copyable `exampleCode`    | `_demos/<slug>.tsx` |
+| Reference page      | Catalog, controls, and API display                | `_components.tsx`   |
 
 The generator uses an export's JSDoc summary, then a source comment, then a generic family label. Write a useful API summary in source and a separate usage note describing reader decisions and accessibility behavior.
 
@@ -59,12 +63,12 @@ The generator uses an export's JSDoc summary, then a source comment, then a gene
 
 Run the reference pipeline in order:
 
-| Step | Command or output | Purpose |
-| --- | --- | --- |
-| Generate API | `scripts/generate-component-tsdocs.mjs` | Writes signatures, props, choices, JSDoc, and defaults to `dist/cache/component-tsdocs.ts`. |
-| Check examples | `scripts/check-component-demos.mjs` | Checks exports, groups, demos, copyable JSX, notes, and public imports. |
-| Build package | `pnpm run build` | Emits JavaScript, declarations, fonts, and `global.css`. |
-| Build site | `pnpm run docs:build` | Checks Docs TypeScript and demos, then generates reference routes. |
+| Step           | Command or output                       | Purpose                                                                                     |
+| -------------- | --------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Generate API   | `scripts/generate-component-tsdocs.mjs` | Writes signatures, props, choices, JSDoc, and defaults to `dist/cache/component-tsdocs.ts`. |
+| Check examples | `scripts/check-component-demos.mjs`     | Checks exports, groups, demos, copyable JSX, notes, and public imports.                     |
+| Build package  | `pnpm run build`                        | Emits JavaScript, declarations, fonts, and `global.css`.                                    |
+| Build site     | `pnpm run docs:build`                   | Checks Docs TypeScript and demos, then generates reference routes.                          |
 
 `ComponentReference` uses generated metadata to render the source link, usage note, interactive demo, and TypeScript API. Appearance controls update the preview and copyable example. Reference images use `/_docs/assets/...` URLs copied from `docs/styling/`.
 

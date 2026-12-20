@@ -11,10 +11,10 @@ Choose icons by runtime context and then by metaphor. Keep the visual vocabulary
 
 Choose the icon library by runtime, not personal preference. Make the import path reflect that choice.
 
-| Context | Preferred source | Fallback |
-| --- | --- | --- |
-| Web application | Carbon Icons | None |
-| Sanity Studio | Carbon Icons | Sanity Icons when Carbon lacks the needed CMS metaphor. |
+| Context         | Preferred source | Fallback                                                |
+| --------------- | ---------------- | ------------------------------------------------------- |
+| Web application | Carbon Icons     | None                                                    |
+| Sanity Studio   | Carbon Icons     | Sanity Icons when Carbon lacks the needed CMS metaphor. |
 
 ### Astro icons
 
@@ -22,10 +22,10 @@ Choose the Carbon icon that best expresses the task and keep its size and alignm
 
 ```astro
 ---
-import { ArrowUpRight } from "@carbon/icons-react";
+import { ArrowUpRight } from '@carbon/icons-react';
 ---
 
-<ArrowUpRight className="inline size-4" aria-hidden="true" />
+<ArrowUpRight className='inline size-4' aria-hidden='true' />
 ```
 
 ### Sanity icons
@@ -33,7 +33,7 @@ import { ArrowUpRight } from "@carbon/icons-react";
 When Carbon lacks the CMS-specific meaning, use [Sanity Icons](https://icons.sanity.build/all).
 
 ```ts
-import { DocumentIcon } from "@sanity/icons";
+import { DocumentIcon } from '@sanity/icons';
 
 const preview = { media: DocumentIcon };
 ```
