@@ -1,0 +1,105 @@
+{
+	"name": "@terra-symposium/auth",
+	"version": "0.4.3",
+	"description": "Shared Terra authentication pipeline for Better Auth.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Terra-Symposium/styling.git",
+		"directory": "packages/auth"
+	},
+	"type": "module",
+	"license": "Apache-2.0",
+	"files": [
+		"README.md",
+		"bin",
+		"src",
+		"dist"
+	],
+	"bin": {
+		"terra-docs-auth": "bin/terra-docs-auth.mjs",
+		"terra-auth": "bin/terra-auth.mjs"
+	},
+	"exports": {
+		".": {
+			"types": "./src/server.d.ts",
+			"import": "./src/server.mjs"
+		},
+		"./server": {
+			"types": "./src/server.d.ts",
+			"import": "./src/server.mjs"
+		},
+		"./github": {
+			"types": "./src/github.d.ts",
+			"import": "./src/github.mjs"
+		},
+		"./ui": {
+			"types": "./src/ui.d.ts",
+			"import": "./src/ui.jsx"
+		},
+		"./astro-flow": {
+			"types": "./src/astro-flow.d.ts",
+			"import": "./dist/astro-flow.js"
+		},
+		"./docs": {
+			"types": "./src/docs.d.ts",
+			"import": "./src/docs-config.mjs"
+		},
+		"./docs/access": {
+			"types": "./src/docs.d.ts",
+			"import": "./src/docs-access.mjs"
+		},
+		"./docs/ui": {
+			"types": "./src/docs.d.ts",
+			"import": "./dist/docs-ui.mjs"
+		},
+		"./docs/client": "./dist/docs-auth-client.js",
+		"./docs/dialog": {
+			"types": "./src/docs-hosted-dialog.d.ts",
+			"import": "./dist/docs-hosted-dialog.js"
+		},
+		"./docs/dialog.css": "./src/docs-hosted-dialog.css",
+		"./docs/legacy-warrants": "./src/docs-legacy-warrants.mjs",
+		"./docs/hosted-server": "./src/docs-hosted-server.mjs",
+		"./docs/hosted-policy": "./src/docs-hosted-policy.mjs",
+		"./docs/service": {
+			"types": "./src/docs-service.d.ts",
+			"import": "./src/docs-service.mjs"
+		},
+		"./docs/cli-config": "./src/docs-cli-config.mjs",
+		"./docs/gate": {
+			"types": "./src/docs-auth-gate.d.ts",
+			"import": "./dist/docs-auth-gate.js"
+		}
+	},
+	"dependencies": {
+		"@nanostores/react": "latest",
+		"auth": "1.7.29",
+		"@types/node": "^26.6.11",
+		"@types/pg": "^8.23.1",
+		"@terra-symposium/boundaries": "^0.2.3",
+		"better-auth": "1.7.29",
+		"nodemailer": "^10.6.8",
+		"nanostores": "latest",
+		"pg": "^8.23.1",
+		"zod": "4.6.7"
+	},
+	"scripts": {
+		"build": "mkdir -p dist && esbuild src/docs-ui.mjs --bundle --platform=node --format=esm --jsx=automatic --external:react --external:react-dom --external:@terra-symposium/styling/* --outfile=dist/docs-ui.mjs && esbuild src/docs-auth-client.jsx --bundle --platform=browser --format=esm --jsx=automatic --outfile=dist/docs-auth-client.js && esbuild src/docs-hosted-dialog.jsx --bundle --platform=browser --format=esm --jsx=automatic --external:react --external:react-dom --external:@terra-symposium/styling/* --outfile=dist/docs-hosted-dialog.js && esbuild src/astro-flow.tsx --bundle --platform=browser --format=esm --jsx=automatic --external:react --external:react-dom --external:@nanostores/react --external:nanostores --external:@terra-symposium/styling/* --external:@terra-symposium/auth/ui --outfile=dist/astro-flow.js && esbuild src/docs-auth-gate.jsx --bundle --platform=browser --format=esm --jsx=automatic --external:react --external:react-dom --external:@terra-symposium/styling/* --outfile=dist/docs-auth-gate.js",
+		"prepack": "pnpm run build",
+		"test": "node --test tests/*.test.mjs",
+		"test:types": "tsc6 --noEmit --skipLibCheck true --types node --module NodeNext --moduleResolution NodeNext --target ES2022 tests/service-types.ts",
+		"test:ui": "playwright test --config tests/playwright.config.ts",
+		"test:all": "pnpm test && pnpm test:types && pnpm test:ui"
+	},
+	"devDependencies": {
+		"@terra-symposium/styling": "workspace:*"
+	},
+	"peerDependencies": {
+		"@terra-symposium/styling": ">=0.3.0 <1",
+		"react": ">=19.0.0 <20",
+		"react-dom": ">=19.0.0 <20"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

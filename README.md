@@ -23,13 +23,13 @@ pnpm add @terra-symposium/styling
 Import the shared stylesheet once from the application entry point. It includes utility classes, base styles, fonts, and semantic color selection for server-rendered `hueStyle(hue)` palettes:
 
 ```tsx
-import "@terra-symposium/styling/global.css";
+import '@terra-symposium/styling/global.css';
 ```
 
 Import visual effects separately only when using utilities such as `grain`, `animate-crt`, or `shake`:
 
 ```tsx
-import "@terra-symposium/styling/effects.css";
+import '@terra-symposium/styling/effects.css';
 ```
 
 ### Build
@@ -47,10 +47,10 @@ The guide content lives in [`docs/`](docs/). `@terra-symposium/docs` supplies it
 Import UI components from `@terra-symposium/styling/ui` and hue helpers from the package root:
 
 ```tsx
-import { useEffect } from "react";
-import { applyHue, hueStyle } from "@terra-symposium/styling";
-import { Button, Card, Input } from "@terra-symposium/styling/ui";
-import "@terra-symposium/styling/global.css";
+import { useEffect } from 'react';
+import { applyHue, hueStyle } from '@terra-symposium/styling';
+import { Button, Card, Input } from '@terra-symposium/styling/ui';
+import '@terra-symposium/styling/global.css';
 
 export function Example() {
 	useEffect(() => {
@@ -59,9 +59,9 @@ export function Example() {
 
 	return (
 		<div style={hueStyle(220)}>
-			<Card variant="primary-tonal">
-				<Button variant="primary-glass">Open workspace</Button>
-				<Input aria-label="Workspace name" defaultValue="Terra Symposium" />
+			<Card variant='primary-tonal'>
+				<Button variant='primary-glass'>Open workspace</Button>
+				<Input aria-label='Workspace name' defaultValue='Terra Symposium' />
 			</Card>
 		</div>
 	);
@@ -73,7 +73,7 @@ export function Example() {
 Most applications can use the prebuilt stylesheet. If the host compiles additional Styling classes with Tailwind, it can extend its configuration with the optional preset:
 
 ```js
-import terraStyling from "@terra-symposium/styling/tailwind-preset";
+import terraStyling from '@terra-symposium/styling/tailwind-preset';
 
 export default { presets: [terraStyling] };
 ```

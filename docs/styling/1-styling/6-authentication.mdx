@@ -1,0 +1,71 @@
+---
+title: Authentication package
+description: Use the shared auth form or API with a project's own database and Docs access policy.
+---
+
+`@terra-symposium/auth` lives in this repository at `packages/auth`. It supplies Better Auth setup, a staged sign-in and account creation form, six-slot email verification, and Docs role and warrant helpers. A host can supply its existing database connection and verification email callback, or use the Docs service adapter to open the project database and SMTP transport. Account and session data stay in that project's database.
+
+## Choose a workflow
+
+Set `docs.auth.workflow` to `form` for the included sign-in interface, or `api` to render your own interface against the same auth endpoints. `form` is the default. CI may override it with `DOCS_AUTH_WORKFLOW`. The package renderer `renderDocsAuthPage` accepts the project name, resolved config, stylesheets, and theme style when the form workflow is selected.
+
+```json
+{
+	"docs": {
+		"auth": {
+			"enabled": true,
+			"workflow": "form",
+			"database": { "provider": "sqlite", "pathEnv": "PROJECT_DATABASE_FILE" },
+			"registration": { "enabled": true },
+			"methods": { "emailPassword": true },
+			"emailVerification": { "required": true },
+			"warrants": { "enabled": false },
+			"providers": {
+				"google": { "clientIdEnv": "GOOGLE_CLIENT_ID", "clientSecretEnv": "GOOGLE_CLIENT_SECRET" },
+				"microsoft": { "clientIdEnv": "MICROSOFT_CLIENT_ID", "clientSecretEnv": "MICROSOFT_CLIENT_SECRET" }
+			}
+		}
+	}
+}
+```
+
+SQLite and PostgreSQL are supported. For PostgreSQL, use `database.provider: "postgres"` and `database.urlEnv` to name the project's connection URL variable. `DOCS_AUTH_DATABASE_PROVIDER` can override the provider in CI. Store `BETTER_AUTH_SECRET`, database URLs, SMTP credentials, and social provider secrets in the host's secret manager.
+
+Terra applications that need project-local GitHub OAuth scopes can configure `github: { clientId, clientSecret }` on `createTerraAuth` and use the API workflow. Google and Microsoft use each application’s own OAuth client credentials and callback URLs. Follow the [social sign-in setup skill](./6-authentication/_SKILL.md) to configure each application.
+
+Applications that provide their own server actions can use `AuthFlow` and `AuthFooter` from `@terra-symposium/auth/astro-flow`. The package owns the email/name, password, OTP, MFA, reset, and social sign-in UI flow and its Playwright behavior suite; the host supplies only callbacks that forward to its server API. Website's dashboard auth component is an example of this adapter boundary.
+
+## Roles and warrants
+
+The package stores access in `docs_auth_access` beside the project's auth tables. The first account assigned access becomes `owner`; later accounts become `reader`. `reader` can read, `editor` can read and write, and `owner` can also manage users. Override the `read`, `write`, or `manageUsers` booleans under `docs.auth.roles` when a project needs different ceilings.
+
+Set `warrants.enabled` to `true` (or `DOCS_AUTH_WARRANTS_ENABLED=true`) to require a path warrant. Warrants are objects such as `{ "path": "guides/**", "permission": "write" }`. Exact paths and subtree paths ending in `/**` are supported. No match denies access; a write warrant cannot exceed the user's role. With warrants disabled, the role applies across the site.
+
+The host must call `getDocsPathAccess` on the server for every protected content response and write request. Hiding controls in the browser does not protect a route.
+
+Docs consumers can use `@terra-symposium/auth/docs/service` to let the package open the configured project database and SMTP transport. Its `resolveDocsServiceConfig` reads package and CI settings, and `openDocsAuthService` returns the auth instance, database, and close function. The Docs repository's `@terra-symposium/docs/auth` entry is a typed adapter over this service.
+
+Hosted Docs deployments use `@terra-symposium/auth/docs/hosted-policy` for role and path checks and `@terra-symposium/auth/docs/hosted-server` for auth API dispatch. The `@terra-symposium/auth/docs/dialog` export supplies the staged modal and `@terra-symposium/auth/docs/dialog.css` supplies its styles. Existing hosted instances without shared policy settings retain their legacy string warrants until configured for the shared role policy.
+
+## Connect a host
+
+```js
+import { createDocsAuth, guardDocsAuthRequest } from '@terra-symposium/auth/docs';
+import { ensureDocsAccessSchema, getDocsAuthAccess, getDocsPathAccess } from '@terra-symposium/auth/docs/access';
+import { renderDocsAuthPage } from '@terra-symposium/auth/docs/ui';
+
+const { auth, config } = createDocsAuth({
+	settings: packageJson.docs.auth,
+	database: projectDatabase,
+	sendVerificationOTP: projectMailer,
+});
+await ensureDocsAccessSchema(projectDatabase, config.database.provider);
+```
+
+Use `guardDocsAuthRequest` before forwarding auth API requests to Better Auth. Resolve the session through `auth.api.getSession`, then use `getDocsAuthAccess` and `getDocsPathAccess` for the requested Docs path. `guardDocsAuthRequest` enforces registration and email/password settings and rejects verified signup when the host has no mailer.
+
+Run the Better Auth migration against the same project database before starting the host. The package includes `@terra-symposium/auth/docs/cli-config` for the Better Auth CLI. The [package README](https://github.com/Terra-Symposium/styling/tree/main/packages/auth) lists all CI overrides and development commands.
+
+The [Docs auth mailer skill](https://github.com/Terra-Symposium/styling/tree/main/.agents/skills/docs-auth-mailer) covers SMTP configuration, migration, and a real verification-code delivery check.
+
+Google and Microsoft are enabled by default when their credential pairs are present. Set `providers.google.enabled` or `providers.microsoft.enabled` to `false` to disable a provider. Register each application’s exact OAuth callback URLs.
