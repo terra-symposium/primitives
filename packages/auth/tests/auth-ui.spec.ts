@@ -42,6 +42,47 @@ test('shared sign in keeps invalid-password feedback in the auth alert', async (
 	await expect(page.getByText('Incorrect password. Check your password and try again.')).toBeVisible();
 });
 
+test('auth flow accepts email copy and gives email and password matching labels', async ({ page }) => {
+	await page.goto('/?flow&mode=signIn&custom-copy');
+	await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('placeholder', 'john.doe@example.com');
+	const emailLabelStyle = await page.locator('label[for="email"]').evaluate(label => ({ color: getComputedStyle(label).color, fontSize: getComputedStyle(label).fontSize, fontWeight: getComputedStyle(label).fontWeight }));
+	await page.getByLabel('Email', { exact: true }).fill('auth-ui@example.com');
+	await page.getByRole('button', { name: 'Continue with my email', exact: true }).click();
+	await expect(page.getByLabel('Password', { exact: true })).toHaveCount(1);
+	const passwordLabelStyle = await page.locator('label[for="password"]:visible').evaluate(label => ({ color: getComputedStyle(label).color, fontSize: getComputedStyle(label).fontSize, fontWeight: getComputedStyle(label).fontWeight }));
+	expect(passwordLabelStyle).toEqual(emailLabelStyle);
+});
+
+test('form-only auth can omit provider controls without page-level CSS', async ({ page }) => {
+	await page.goto('/?flow&mode=signUp&no-social');
+	await expect(page.getByLabel('Email')).toBeVisible();
+	await expect(page.getByRole('button', { name: /Continue with (Google|Microsoft|GitHub)/ })).toHaveCount(0);
+	await expect(page.getByText('OR', { exact: true })).toHaveCount(0);
+});
+
+test('profile wizard hides stages when none are configured and completes the full form', async ({ page }) => {
+	await page.goto('/?profile-wizard');
+	await expect(page.getByRole('heading', { name: 'Complete your profile' })).toBeVisible();
+	await expect(page.getByLabel('First name')).toBeVisible();
+	await expect(page.getByLabel('Last name')).toBeVisible();
+	await expect(page.getByText(/Step \d+ of \d+/)).toHaveCount(0);
+	await expect(page.getByRole('progressbar', { name: 'Profile setup progress' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Complete profile' })).toBeVisible();
+	await page.getByLabel('First name').fill('Ada');
+	await page.getByLabel('Last name').fill('Lovelace');
+	await page.getByRole('button', { name: 'Complete profile' }).click();
+	await expect(page).toHaveURL(/\/signed-in$/);
+});
+
+test('profile wizard displays unsuccessful completion results instead of stopping silently', async ({ page }) => {
+	await page.goto('/?profile-wizard&profile-wizard-failure');
+	await page.getByLabel('First name').fill('Ada');
+	await page.getByLabel('Last name').fill('Lovelace');
+	await page.getByRole('button', { name: 'Complete profile' }).click();
+	await expect(page.getByRole('alert')).toContainText('Profile completion failed.');
+	await expect(page).toHaveURL(/profile-wizard-failure/);
+});
+
 test('shared password recovery requests a code and resets the password', async ({ page }) => {
 	await page.goto('/?flow&mode=signIn');
 	await page.getByLabel('Email').fill('auth-ui@example.com');

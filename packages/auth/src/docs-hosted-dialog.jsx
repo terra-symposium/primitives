@@ -39,6 +39,11 @@ async function requestJson(url, opts = {}) {
 	return payload;
 }
 
+function loadingProviderFor(action) {
+	const provider = action?.startsWith('social:') ? action.slice(7) : undefined;
+	return provider === 'google' || provider === 'microsoft' || provider === 'github' ? provider : undefined;
+}
+
 /**
  * Renders the reusable Docs sign-in dialog and account management controls.
  *
@@ -64,7 +69,8 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 	const [mfaMethod, setMfaMethod] = useState('totp');
 	const [err, setErr] = useState('');
 	const [info, setInfo] = useState('');
-	const [busy, setBusy] = useState(false);
+	const [busyAction, setBusyAction] = useState(null);
+	const busy = busyAction !== null;
 
 	useEffect(() => {
 		if (!open) return;
@@ -87,7 +93,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 
 	async function advanceEmail(event) {
 		event.preventDefault();
-		setBusy(true);
+		setBusyAction('email');
 		setErr('');
 		setInfo('');
 		try {
@@ -114,7 +120,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		} catch (cause) {
 			setErr(cause instanceof Error ? cause.message : 'Could not check this email.');
 		} finally {
-			setBusy(false);
+			setBusyAction(null);
 		}
 	}
 
@@ -124,7 +130,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			await advanceEmail(event);
 			return;
 		}
-		setBusy(true);
+		setBusyAction(flow);
 		setErr('');
 		setInfo('');
 		try {
@@ -234,12 +240,12 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		} catch (cause) {
 			setErr(cause instanceof Error ? cause.message : 'Authentication failed.');
 		} finally {
-			setBusy(false);
+			setBusyAction(null);
 		}
 	}
 
 	async function social(provider) {
-		setBusy(true);
+		setBusyAction(`social:${provider}`);
 		setErr('');
 		setInfo('');
 		try {
@@ -254,12 +260,12 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			else throw new Error('The identity provider did not return a sign-in URL.');
 		} catch (cause) {
 			setErr(cause instanceof Error ? cause.message : 'Social sign-in failed.');
-			setBusy(false);
+			setBusyAction(null);
 		}
 	}
 
 	async function signOut() {
-		setBusy(true);
+		setBusyAction('sign-out');
 		try {
 			await requestJson('/api/auth/sign-out', { method: 'POST' });
 			await onChange();
@@ -267,7 +273,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		} catch (cause) {
 			setErr(cause instanceof Error ? cause.message : 'Sign-out failed.');
 		} finally {
-			setBusy(false);
+			setBusyAction(null);
 		}
 	}
 
@@ -282,14 +288,14 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			}}
 		>
 			<section className='auth-card' role='dialog' aria-modal='true' aria-labelledby='auth-title'>
-				{presentation !== 'page' && <button className='auth-close' type='button' onClick={onClose} aria-label='Close'>×</button>}
+				{presentation !== 'page' && <button className='auth-close' type='button' onClick={onClose} aria-label='Close' disabled={busy}>×</button>}
 				{flow === 'account' ? (
 					<>
 						<h2 id='auth-title'>Your account</h2>
 						<p>{user?.email}</p>
 						{window.location.pathname === '/admin' && <a href='/'>Return to documentation</a>}
 						{user?.canAdmin && <a href='/admin'>Admin dashboard</a>}
-						<Button variant='outline' disabled={busy} onClick={signOut} loading={busy}>
+						<Button variant='outline' disabled={busy} onClick={signOut} loading={busyAction === 'sign-out'}>
 							Sign out
 						</Button>
 					</>
@@ -448,8 +454,8 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 								)}
 								<AuthSubmitButton
 									className={AUTH_SUBMIT_CLASS}
-									loading={busy}
-									disabled={(flow === 'verify' && otp.length < 6) || (flow === 'mfa' && (mfaMethod === 'totp' ? otp.length !== 6 : !otp.trim())) || (flow === 'reset' && otp.length < 6)}
+					loading={busyAction === flow || (emailFlow && busyAction === 'email')}
+					disabled={busy || (flow === 'verify' && otp.length < 6) || (flow === 'mfa' && (mfaMethod === 'totp' ? otp.length !== 6 : !otp.trim())) || (flow === 'reset' && otp.length < 6)}
 								>
 									{emailFlow
 										? 'Continue'
@@ -465,14 +471,15 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 															? 'Reset Password'
 															: 'Sign In'}
 								</AuthSubmitButton>
-								{emailFlow && <AuthSocialButtons providers={providers} loading={busy} onSelect={provider => social(provider)} />}
+								{emailFlow && <AuthSocialButtons providers={providers} loadingProvider={loadingProviderFor(busyAction)} disabled={busy} onSelect={provider => social(provider)} />}
 							</AuthForm>
 						) : (
-							<AuthSocialButtons providers={providers} loading={busy} onSelect={provider => social(provider)} />
+							<AuthSocialButtons providers={providers} loadingProvider={loadingProviderFor(busyAction)} disabled={busy} onSelect={provider => social(provider)} />
 						)}
 						{flow === 'mfa' && (
 							<AuthLinkButton
 								type='button'
+								disabled={busy}
 								onClick={() => {
 									setMfaMethod(mfaMethod === 'totp' ? 'backup' : 'totp');
 									setOtp('');
@@ -485,6 +492,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 						{emailPasswordEnabled && flow !== 'verify' && flow !== 'mfa' && flow !== 'forgot' && flow !== 'reset' && (
 							<AuthLinkButton
 								type='button'
+								disabled={busy}
 								onClick={() => {
 									if (flow !== 'email') {
 										setFlow('email');
@@ -504,6 +512,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 						{emailPasswordEnabled && (flow === 'forgot' || flow === 'reset') && (
 							<AuthLinkButton
 								type='button'
+								disabled={busy}
 								onClick={() => {
 									setFlow('enter');
 									setOtp('');

@@ -34,7 +34,9 @@ export function AuthField({ label, rLabel, containerClassName, id, type, ...inpu
 		<div className={cn('grid w-full gap-1.5', containerClassName)}>
 			{rLabel && (
 				<div className='flex items-center justify-between'>
-					<span>{label}</span>
+					<label htmlFor={id} className='text-primary-11 text-sm font-medium leading-none'>
+						{label}
+					</label>
 					{rLabel}
 				</div>
 			)}
@@ -44,7 +46,7 @@ export function AuthField({ label, rLabel, containerClassName, id, type, ...inpu
 					{
 						id,
 						label,
-						labelClassName: rLabel ? 'sr-only' : undefined,
+						labelClassName: rLabel ? 'hidden' : 'text-primary-11',
 						control: type === 'password' ? <PasswordInput id={id} {...inputAttrs} /> : <Input id={id} type={type} {...inputAttrs} />,
 					},
 				]}
@@ -75,7 +77,7 @@ export function AuthForm({ className, ...props }) {
  */
 export function AuthMessage({ error: err, info }) {
 	if (!err && !info) return null;
-	return err ? <AlertError title='Authentication failed' description={err} /> : <Alert className='mb-6'>{info}</Alert>;
+	return err ? <AlertError title='Authentication failed' description={err} className='!text-primary-12 [&_h5]:!text-primary-12 [&_div]:!text-primary-12' /> : <Alert className='mb-6'>{info}</Alert>;
 }
 
 /**
@@ -103,12 +105,13 @@ export const AUTH_SUBMIT_CLASS = 'mt-4 w-full';
  * Renders Terra's standard email-first social sign-in options.
  *
  * @param {readonly ('google'|'microsoft'|'github')[]} [providers] - Providers to display.
- * @param {boolean} [loading] - Whether a provider request is pending.
+ * @param {'google'|'microsoft'|'github'} [loadingProvider] - Provider whose request is pending.
+ * @param {boolean} [disabled] - Whether all provider buttons are disabled by another request.
  * @param {(provider: 'google'|'microsoft'|'github', event: import('react').MouseEvent<HTMLButtonElement>) => void} onSelect - Provider callback.
  *
  * @returns {import('react').ReactElement} The divider and provider buttons.
  */
-export function AuthSocialButtons({ providers = ['google', 'microsoft'], loading = false, onSelect }) {
+export function AuthSocialButtons({ providers = ['google', 'microsoft'], loadingProvider, loading = false, disabled = false, onSelect }) {
 	if (!providers.length) return null;
 
 	return (
@@ -116,7 +119,7 @@ export function AuthSocialButtons({ providers = ['google', 'microsoft'], loading
 			<p className='text-primary-11 mx-auto my-6 text-sm'>OR</p>
 			<div className='flex flex-col space-y-2'>
 				{providers.map(provider => (
-					<Button key={provider} type='button' variant='tonal' className='w-full' loading={loading} disabled={loading} onClick={event => onSelect(provider, event)}>
+					<Button key={provider} type='button' variant='tonal' className='w-full' loading={loadingProvider === provider || loading} disabled={disabled || Boolean(loadingProvider) || loading} onClick={event => onSelect(provider, event)}>
 						Continue with {{ google: 'Google', microsoft: 'Microsoft', github: 'GitHub' }[provider]}
 					</Button>
 				))}

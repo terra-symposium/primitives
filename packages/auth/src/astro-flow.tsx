@@ -85,13 +85,14 @@ import { z } from 'zod';
 
 // COMPONENTS
 import { AuthForm, AuthField as Field, AuthCodeField, AuthMessage, AuthSocialButtons, AuthSubmitButton } from '@terra-symposium/auth/ui';
-import { Button, ButtonLink } from '@terra-symposium/styling/ui';
+import type { AuthSocialProvider } from '@terra-symposium/auth/ui';
+import { Button, ButtonLink, Textarea } from '@terra-symposium/styling/ui';
 
 // DATA
 import { AUTH_SUBMIT_CLASS } from '@terra-symposium/auth/ui';
 
 // TYPES
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -110,6 +111,9 @@ type AuthSharedProps = {
 	initialEmail?: string | null;
 	initialError?: string | null;
 	referer?: string | null;
+	emailPlaceholder?: string;
+	emailContinueLabel?: string;
+	signUpSubmitLabel?: string;
 };
 
 /*//////////////////////////////////////////////////
@@ -137,7 +141,7 @@ export type AuthOperations = {
 	forgotPassword: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
 	socialInit: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
 };
-export type AuthFlowProps = AuthSharedProps & { operations: AuthOperations; initialInfo?: string | null };
+export type AuthFlowProps = AuthSharedProps & { operations: AuthOperations; initialInfo?: string | null; providers?: readonly AuthSocialProvider[]; signUpSubmitLabel?: string; signUpExtra?: ReactNode };
 const CLASS_TEXT_SM_TEXT_PRIMARY_11 = 'text-sm text-muted-foreground';
 const CLASS_TEXT_LG_FONT_BOLD = 'text-lg font-bold';
 const CLASS_FLEX_FLEX_COL = 'flex flex-col gap-4';
@@ -243,7 +247,7 @@ COMPONENT
  * @return The authentication flow for the selected sign-in or sign-up mode, or `null` while a redirect is pending.
  */
 const traceAuth = (..._args: unknown[]): void => {};
-export default function Auth({ mode, referer, initialError: initialErr, initialInfo, initialEmail, operations }: /* Props accepted by an auth props. */ AuthFlowProps): JSX.Element | null {
+export default function Auth({ mode, referer, initialError: initialErr, initialInfo, initialEmail, emailPlaceholder = 'name@example.com', emailContinueLabel = 'Continue', operations, providers = ['google', 'microsoft'], signUpSubmitLabel = 'Create Account', signUpExtra }: /* Props accepted by an auth props. */ AuthFlowProps): JSX.Element | null {
 	traceAuth('render', {
 		mode,
 		referer,
@@ -257,7 +261,8 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 	const initialStage: AuthStage = initialErr ? 'email' : initialEmail && mode === 'signIn' ? 'enter' : 'email';
 	const [stage, setStage] = useState<AuthStage>(initialStage);
 	const [isReset, setIsReset] = useState(false);
-	const [loading, setLoading] = useState(false);
+	const [loadingAction, setLoadingAction] = useState<string | null>(null);
+	const loading = loadingAction !== null;
 	const [err, setErr] = useState(initialErr ?? '');
 	const [info, setInfo] = useState(initialInfo ?? '');
 	// hygiene-ignore single-use -- Keep the hydration hook unconditional at component scope so its subscription and hook order remain stable.
@@ -334,7 +339,8 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 			email: form.email,
 			error: msg,
 		});
-		setIsReset(false);
+		// A failed reset submission must retain recovery mode so the code can be retried.
+		if (!(isReset && (r === 'verify' || r === 'password'))) setIsReset(false);
 		setStage(r);
 		setInfo('');
 		setErr(msg);
@@ -345,7 +351,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 	 *
 	 * @param f - Fn input supplied to exec's operation.
 	 */
-	async function exec(f: () => Promise<void>): Promise<void> {
+	async function exec(f: () => Promise<void>, action: string = stage): Promise<void> {
 		if (reqInFlight.current) return;
 		reqInFlight.current = true;
 		traceAuth('request.start', {
@@ -354,7 +360,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 			email: form.email,
 			referer: referer ?? null,
 		});
-		setLoading(true);
+		setLoadingAction(action);
 		setErr('');
 		setInfo('');
 		let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -370,7 +376,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 		} finally {
 			if (timeout) clearTimeout(timeout);
 			reqInFlight.current = false;
-			setLoading(false);
+			setLoadingAction(null);
 			traceAuth('request.end', { mode, stage, email: form.email });
 		}
 	}
@@ -566,6 +572,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 						rLabel={
 							<Button
 								variant='underline'
+								disabled={loading}
 								onClick={() => {
 									setStage('forgot');
 								}}
@@ -574,7 +581,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 							</Button>
 						}
 					/>
-					<AuthSubmitButton className={AUTH_SUBMIT_CLASS} loading={loading}>
+					<AuthSubmitButton className={AUTH_SUBMIT_CLASS} loading={loadingAction === stage} disabled={loading}>
 						Sign In
 					</AuthSubmitButton>
 				</form>
@@ -611,7 +618,8 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 								referer: referer ?? undefined,
 							});
 							if (err) {
-								fail('resetPassword', err, 'Failed to reset password.');
+								setForm(previous => ({ ...previous, otp: '' }));
+								fail('resetPassword', err, 'Failed to reset password.', 'verify');
 								return;
 							}
 							if (data?.redirectUrl) return void (window.location.href = data.redirectUrl);
@@ -654,8 +662,9 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 							containerClassName='mt-4'
 						/>
 					))}
-					<AuthSubmitButton className={AUTH_SUBMIT_CLASS} loading={loading} disabled={(isReset || mode === 'signUp') && (!form.password || !form.confirmPassword)}>
-						{isReset ? 'Reset Password' : 'Create Account'}
+					{mode === 'signUp' && signUpExtra}
+					<AuthSubmitButton className={AUTH_SUBMIT_CLASS} style={mode === 'signUp' ? { marginBlock: '1rem' } : undefined} loading={loadingAction === stage} disabled={loading || ((isReset || mode === 'signUp') && (!form.password || !form.confirmPassword))}>
+						{isReset ? 'Reset Password' : signUpSubmitLabel}
 					</AuthSubmitButton>
 				</form>
 			</div>
@@ -690,7 +699,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 					}}
 					autoFocus={isReset}
 				/>
-				<AuthSubmitButton loading={loading} disabled={form.otp.length < 6}>{isReset ? 'Continue' : 'Verify'}</AuthSubmitButton>
+				<AuthSubmitButton loading={loadingAction === stage} disabled={loading || form.otp.length < 6}>{isReset ? 'Continue' : 'Verify'}</AuthSubmitButton>
 			</form>
 		),
 		forgot: (
@@ -715,7 +724,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 						}}
 					>
 					<Field id='email' label='Email' autoComplete='username' value={form.email} disabled />
-					<AuthSubmitButton className={AUTH_SUBMIT_CLASS} loading={loading}>Send Reset Code</AuthSubmitButton>
+					<AuthSubmitButton className={AUTH_SUBMIT_CLASS} loading={loadingAction === stage} disabled={loading}>Send Reset Code</AuthSubmitButton>
 				</form>
 			</div>
 		),
@@ -761,13 +770,14 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 							}}
 							autoFocus
 						/>
-						<AuthSubmitButton className='w-full' loading={loading} disabled={!form.otp.trim()}>
+						<AuthSubmitButton className='w-full' loading={loadingAction === stage} disabled={loading || !form.otp.trim()}>
 							Use Backup Code
 						</AuthSubmitButton>
 					</form>
 				)}
 				<Button
 					variant='underline'
+					disabled={loading}
 					className='mx-auto block'
 					onClick={() => {
 						setMfaMethod(mfaMethod === 'totp' ? 'backup' : 'totp');
@@ -841,7 +851,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 					id='email'
 					label='Email'
 					type='email'
-					placeholder='socrates@example.com'
+					placeholder={emailPlaceholder}
 					required
 					value={form.email}
 					onChange={e => {
@@ -852,12 +862,20 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 					containerClassName={cn(err && 'animate-error')}
 				/>
 				{/* submit */}
-				<AuthSubmitButton className={AUTH_SUBMIT_CLASS} loading={loading}>
-					Continue
-				</AuthSubmitButton>
+				{mode === 'signIn' ? (
+					<AuthSubmitButton className={cn(AUTH_SUBMIT_CLASS, 'tracking-normal')} loading={loadingAction === stage} disabled={loading}>
+						{emailContinueLabel}
+					</AuthSubmitButton>
+				) : (
+					<AuthSubmitButton className={cn(AUTH_SUBMIT_CLASS, 'tracking-wide')} loading={loadingAction === stage} disabled={loading}>
+						Continue
+					</AuthSubmitButton>
+				)}
 				{/* alternate; sso */}
 				<AuthSocialButtons
-					loading={loading}
+					providers={providers}
+					loadingProvider={loadingAction?.startsWith('social:') ? loadingAction.slice(7) as 'google' | 'microsoft' | 'github' : undefined}
+					disabled={loading}
 					onSelect={(provider, event) => {
 						event.preventDefault();
 						void exec(async () => {
@@ -871,7 +889,7 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 							}
 							if (data?.redirectUrl) window.location.href = data.redirectUrl;
 							else fail('socialInit', new Error('No redirect'), 'Social sign-in is temporarily unavailable.');
-						});
+						}, `social:${provider}`);
 					}}
 				/>
 			</AuthForm>
@@ -880,4 +898,274 @@ export default function Auth({ mode, referer, initialError: initialErr, initialI
 
 	// RENDER
 	return VIEWS[stage] ?? VIEWS.email;
+}
+
+/** Field definition for host-customised profile and account setup stages. */
+export type AuthProfileField = {
+	name: string;
+	label: string;
+	step: number;
+	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio';
+	required?: boolean;
+	readOnly?: boolean;
+	value?: string;
+	defaultValue?: string;
+	placeholder?: string;
+	autoComplete?: string;
+	minLength?: number;
+	maxLength?: number;
+	rows?: number;
+	pattern?: string;
+	options?: readonly { value: string; label: string }[];
+};
+
+export type AuthUiResult = { data?: { ok?: boolean; redirectTo?: string; redirectUrl?: string; message?: string; needsLicence?: boolean } | null; error?: unknown };
+type AuthValues = Record<string, string>;
+
+function authUiError(error: unknown, fallback: string): string {
+	return error instanceof Error && error.message ? error.message : fallback;
+}
+
+function followAuthResult(result: AuthUiResult, setError: (message: string) => void, fallback: string): boolean {
+	if (result.error) {
+		setError(authUiError(result.error, fallback));
+		return false;
+	}
+	if (result.data?.ok === false) {
+		setError(result.data.message ?? fallback);
+		return false;
+	}
+	const destination = result.data?.redirectTo ?? result.data?.redirectUrl;
+	if (destination) window.location.assign(destination);
+	return true;
+}
+
+function AuthProfileFields({ fields, values, onChange }: { fields: readonly AuthProfileField[]; values: AuthValues; onChange: (name: string, value: string) => void }): JSX.Element {
+	return <>
+		{fields.map(field => {
+			const id = `terra-auth-${field.name}`;
+			const value = field.readOnly ? field.value ?? '' : values[field.name] ?? field.defaultValue ?? '';
+			if (field.type === 'textarea')
+				return <label key={field.name} htmlFor={id} className='grid gap-1 text-sm font-medium'>{field.label}<Textarea id={id} name={field.name} required={field.required} readOnly={field.readOnly} placeholder={field.placeholder} rows={field.rows ?? 3} maxLength={field.maxLength} value={value} onChange={event => onChange(field.name, event.currentTarget.value)} /></label>;
+			if (field.type === 'radio')
+				return <fieldset key={field.name} className='grid gap-2'><legend className='text-sm font-medium'>{field.label}</legend>{(field.options ?? []).map(option => <label key={option.value} className='flex items-center gap-2 text-sm'><input type='radio' name={field.name} value={option.value} checked={value === option.value} required={field.required} onChange={() => onChange(field.name, option.value)} />{option.label}</label>)}</fieldset>;
+			return <Field key={field.name} id={id} label={field.label} type={field.type ?? 'text'} name={field.name} required={field.required} readOnly={field.readOnly} placeholder={field.placeholder} autoComplete={field.autoComplete} minLength={field.minLength} maxLength={field.maxLength} pattern={field.pattern} value={value} onChange={event => onChange(field.name, event.currentTarget.value)} />;
+		})}
+	</>;
+}
+
+/** Terra-owned multi-step profile workflow with host-defined fields and persistence. */
+export function AuthProfileWizard({
+	fields,
+	steps: configuredSteps = [],
+	initialValues = {},
+	verifiedEmail,
+	initialError,
+	title = 'Complete your profile',
+	completeLabel = 'Complete profile',
+	onComplete,
+	validateStep,
+	renderStepExtra,
+}: {
+	fields: readonly AuthProfileField[] | ((values: AuthValues) => readonly AuthProfileField[]);
+	steps?: readonly { label: string; required?: readonly string[] }[];
+	initialValues?: AuthValues;
+	verifiedEmail?: string;
+	initialError?: string | null;
+	title?: string;
+	completeLabel?: string;
+	onComplete: (values: AuthValues) => Promise<AuthUiResult>;
+	validateStep?: (step: number, values: AuthValues) => string | null;
+	renderStepExtra?: (step: number, values: AuthValues) => ReactNode;
+}): JSX.Element {
+	const hasStages = configuredSteps.length > 0;
+	const stepCount = hasStages ? configuredSteps.length : 1;
+	const [step, setStep] = useState(1);
+	const [values, setValues] = useState<AuthValues>(() => { const initialFields = typeof fields === 'function' ? fields(initialValues) : fields; return Object.fromEntries(initialFields.map(field => [field.name, initialValues[field.name] ?? field.value ?? field.defaultValue ?? ''])); });
+	const [error, setError] = useState(initialError ?? '');
+	const [pending, setPending] = useState(false);
+	const configuredFields = typeof fields === 'function' ? fields(values) : fields;
+	const visibleFields = configuredFields.filter(field => !hasStages || field.step === step);
+	const update = (name: string, value: string) => setValues(current => ({ ...current, [name]: value }));
+	function nextStep(): void {
+		const missing = visibleFields.find(field => field.required && !String(values[field.name] ?? '').trim());
+		if (missing) return setError(`${missing.label} is required.`);
+		if (values.password && values.confirmPassword && values.password !== values.confirmPassword) return setError('The passwords do not match.');
+		const issue = validateStep?.(step, values);
+		if (issue) return setError(issue);
+		setError('');
+		setStep(current => Math.min(stepCount, current + 1));
+	}
+	async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
+		event.preventDefault();
+		setPending(true);
+		setError('');
+		try {
+			const submitted = { ...values, ...Object.fromEntries(configuredFields.filter(field => field.readOnly).map(field => [field.name, field.value ?? ''])) };
+			followAuthResult(await onComplete(submitted), setError, 'Your profile could not be saved. Please try again.');
+		} catch (cause) {
+			setError(authUiError(cause, 'Your profile could not be saved. Please try again.'));
+		} finally {
+			setPending(false);
+		}
+	}
+	return <AuthForm onSubmit={event => void submit(event)} className='grid gap-4'>
+		{title && <h2 className='text-lg font-bold'>{title}</h2>}
+		{verifiedEmail && <p className='text-sm text-muted-foreground'>Verified email: <strong>{verifiedEmail}</strong></p>}
+		{hasStages && <>
+			<p className='text-sm text-muted-foreground' aria-live='polite'>Step {step} of {stepCount} · {configuredSteps[step - 1]?.label}</p>
+			<div role='progressbar' aria-label='Profile setup progress' aria-valuemin={1} aria-valuemax={stepCount} aria-valuenow={step} className='h-2 overflow-hidden rounded bg-muted'>
+				<span className='bg-primary block h-full transition-all' style={{ width: `${(step / stepCount) * 100}%` }} />
+			</div>
+		</>}
+		<AuthMessage error={error || undefined} />
+		<AuthProfileFields fields={visibleFields} values={values} onChange={update} />
+		{renderStepExtra?.(step, values)}
+		<div className='flex justify-between gap-2'>
+			{step > 1 && <Button type='button' variant='secondary' onClick={() => { setError(''); setStep(current => Math.max(1, current - 1)); }}>Back</Button>}
+			{step < stepCount ? <Button type='button' className='ml-auto' onClick={nextStep}>Continue</Button> : <AuthSubmitButton loading={pending} className='ml-auto'>{completeLabel}</AuthSubmitButton>}
+		</div>
+	</AuthForm>;
+}
+
+/** Terra-owned invitation and recovery link confirmation form. */
+export function AuthLinkConfirmationForm({ tokenHash, type, next, onConfirm, submitLabel = 'Continue' }: {
+	tokenHash: string;
+	type: 'invite' | 'recovery';
+	next: string;
+	onConfirm: (values: { tokenHash: string; type: 'invite' | 'recovery'; next: string }) => Promise<AuthUiResult>;
+	submitLabel?: string;
+}): JSX.Element {
+	const [error, setError] = useState('');
+	const [pending, setPending] = useState(false);
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault(); setPending(true); setError('');
+		try { followAuthResult(await onConfirm({ tokenHash, type, next }), setError, 'This link could not be confirmed. Please request a new one.'); }
+		catch (cause) { setError(authUiError(cause, 'This link could not be confirmed. Please request a new one.')); }
+		finally { setPending(false); }
+	}
+	return <AuthForm onSubmit={event => void submit(event)} className='grid gap-4'><AuthMessage error={error || undefined} /><AuthSubmitButton loading={pending}>{submitLabel}</AuthSubmitButton></AuthForm>;
+}
+
+/** Terra-owned password creation form for invitation and recovery continuation. */
+export function AuthPasswordSetupForm({ inviteToken = '', onSetPassword, submitLabel = 'Set password' }: {
+	inviteToken?: string;
+	onSetPassword: (values: { password: string; confirmPassword: string; inviteToken: string }) => Promise<AuthUiResult>;
+	submitLabel?: string;
+}): JSX.Element {
+	const [password, setPassword] = useState('');
+	const [confirmPassword, setConfirmPassword] = useState('');
+	const [error, setError] = useState('');
+	const [pending, setPending] = useState(false);
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (password !== confirmPassword) return setError('The passwords do not match.');
+		setPending(true); setError('');
+		try { followAuthResult(await onSetPassword({ password, confirmPassword, inviteToken }), setError, 'Your password could not be saved. Please try again.'); }
+		catch (cause) { setError(authUiError(cause, 'Your password could not be saved. Please try again.')); }
+		finally { setPending(false); }
+	}
+	return <AuthForm onSubmit={event => void submit(event)} className='grid gap-4'>
+		<AuthMessage error={error || undefined} />
+		<Field id='terra-auth-new-password' label='New password' type='password' autoComplete='new-password' minLength={8} required value={password} onChange={event => setPassword(event.currentTarget.value)} />
+		<Field id='terra-auth-confirm-password' label='Confirm new password' type='password' autoComplete='new-password' minLength={8} required value={confirmPassword} onChange={event => setConfirmPassword(event.currentTarget.value)} />
+		<AuthSubmitButton loading={pending}>{submitLabel}</AuthSubmitButton>
+	</AuthForm>;
+}
+
+/** Terra-owned provisional profile review/edit flow connected to host operations. */
+export function AuthProvisionalProfile({ draft, fields, editing, notice, editHref, cancelHref, onSave, onResend, onLeave, copy = {} }: {
+	draft: { email: string; expiresAt?: string; values: AuthValues };
+	fields: readonly AuthProfileField[];
+	editing: boolean;
+	notice?: string | null;
+	editHref: string;
+	cancelHref: string;
+	onSave: (values: AuthValues) => Promise<AuthUiResult>;
+	onResend: () => Promise<AuthUiResult>;
+	onLeave: () => Promise<AuthUiResult>;
+	copy?: { title?: string; editTitle?: string; verifyHeading?: string; verifyDescription?: string; saveLabel?: string; resendLabel?: string; leaveLabel?: string };
+}): JSX.Element {
+	const [values, setValues] = useState<AuthValues>(draft.values);
+	const [message, setMessage] = useState(notice ?? '');
+	const [error, setError] = useState('');
+	const [pending, setPending] = useState(false);
+	async function run(operation: () => Promise<AuthUiResult>, fallback: string) {
+		setPending(true); setError(''); setMessage('');
+		try {
+			const result = await operation();
+			if (followAuthResult(result, setError, fallback) && result.data?.message) setMessage(result.data.message);
+		} catch (cause) { setError(authUiError(cause, fallback)); }
+		finally { setPending(false); }
+	}
+	return <section className='mx-auto grid w-full max-w-2xl gap-5 rounded-xl border bg-background p-6'>
+		<h2 className='text-2xl font-semibold'>{editing ? copy.editTitle ?? 'Edit your profile' : copy.title ?? 'My profile'}</h2>
+		{editing ? <AuthForm onSubmit={event => { event.preventDefault(); void run(() => onSave(values), 'Your profile could not be saved. Please try again.'); }} className='grid gap-4'>
+			<AuthProfileFields fields={fields} values={values} onChange={(name, value) => setValues(current => ({ ...current, [name]: value }))} />
+			<div className='flex gap-3'><AuthSubmitButton loading={pending}>{copy.saveLabel ?? 'Save profile'}</AuthSubmitButton><Button asChild variant='secondary'><a href={cancelHref}>Cancel</a></Button></div>
+			{error && <AuthMessage error={error} />}
+		</AuthForm> : <>
+			<p>{copy.verifyDescription ?? 'Check your inbox for a verification link.'}</p>
+			<div className='rounded-lg bg-muted p-4'><h3 className='font-semibold'>{copy.verifyHeading ?? 'Verify your email'}</h3><p className='mt-2'>{draft.email}</p>{draft.expiresAt && <p className='mt-2 text-sm'>This draft expires {draft.expiresAt}.</p>}</div>
+			<div className='flex flex-wrap gap-3'><Button asChild><a href={editHref}>Edit profile</a></Button><Button type='button' variant='secondary' disabled={pending} onClick={() => void run(onResend, 'A verification email could not be sent.')}>{copy.resendLabel ?? 'Resend verification email'}</Button><Button type='button' variant='secondary' disabled={pending} onClick={() => void run(onLeave, 'You could not be signed out.')}>{copy.leaveLabel ?? 'Sign out'}</Button></div>
+			{error && <AuthMessage error={error} />}{message && <AuthMessage info={message} />}
+		</>}
+	</section>;
+}
+
+/** Terra-owned email verification form for host-managed provisional accounts. */
+export function AuthProvisionalVerifyForm({ token, onVerify, description = 'Enter the password you chose when you started your profile.', initialError }: {
+	token: string;
+	initialError?: string | null;
+	onVerify: (input: { token: string; password: string }) => Promise<AuthUiResult>;
+	description?: string;
+}): JSX.Element {
+	const [password, setPassword] = useState('');
+	const [error, setError] = useState(initialError ?? '');
+	const [pending, setPending] = useState(false);
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault(); setPending(true); setError('');
+		try { followAuthResult(await onVerify({ token, password }), setError, 'Verification could not be completed.'); }
+		catch (cause) { setError(authUiError(cause, 'Verification could not be completed.')); }
+		finally { setPending(false); }
+	}
+	return <AuthForm onSubmit={event => void submit(event)} className='mx-auto grid w-full max-w-md gap-4 rounded-xl border bg-background p-6'>
+		<h2 className='text-2xl font-semibold'>Verify your email</h2><p>{description}</p><AuthMessage error={error || undefined} />
+		<Field id='terra-auth-verification-password' label='Password' type='password' autoComplete='new-password' minLength={8} maxLength={256} pattern='.*[0-9].*' required value={password} onChange={event => setPassword(event.currentTarget.value)} />
+		<AuthSubmitButton loading={pending}>Verify and continue</AuthSubmitButton>
+	</AuthForm>;
+}
+
+/** Terra-owned invitation acceptance stage connected to host invitation operations. */
+export function AuthInvitationStage({ stage, token, available = true, error: initialError, needsLicence = false, onContinue, onClaim, signInHref = '/auth?stage=login', licenceHref = '/billing?personal=1' }: {
+	stage: 'invitation' | 'claim';
+	token: string;
+	available?: boolean;
+	error?: string | null;
+	needsLicence?: boolean;
+	onContinue: (token: string) => Promise<AuthUiResult>;
+	onClaim: (token: string) => Promise<AuthUiResult>;
+	signInHref?: string;
+	licenceHref?: string;
+}): JSX.Element {
+	const [error, setError] = useState(initialError ?? '');
+	const [pending, setPending] = useState(false);
+	const [waitingForLicence, setWaitingForLicence] = useState(needsLicence);
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault(); setPending(true); setError('');
+		try {
+			const result = await (stage === 'claim' ? onClaim(token) : onContinue(token));
+			if (result.data?.needsLicence) setWaitingForLicence(true);
+			followAuthResult(result, setError, 'The invitation could not be processed. Please try again.');
+		} catch (cause) { setError(authUiError(cause, 'The invitation could not be processed. Please try again.')); }
+		finally { setPending(false); }
+	}
+	if (stage === 'invitation' && !available) return <div className='grid gap-4 text-center'><AuthMessage error='This invitation is unavailable. Ask the organisation administrator for a current link.' /><ButtonLink href={signInHref}>Sign in</ButtonLink></div>;
+	return <AuthForm onSubmit={event => void submit(event)} className='grid gap-4'>
+		{stage === 'invitation' ? <p>Continue with the email address that received the invitation.</p> : <p>Accept the invitation to connect your profile.</p>}
+		{stage === 'claim' && waitingForLicence && <p role='status'>Your invitation is waiting for an active licence. <ButtonLink href={licenceHref} variant='underline'>Choose a licence</ButtonLink>, then reopen the invitation.</p>}
+		<AuthMessage error={error || undefined} />
+		<input type='hidden' name='token' value={token} />
+		<AuthSubmitButton loading={pending}>{stage === 'claim' ? 'Accept invitation' : 'Continue'}</AuthSubmitButton>
+	</AuthForm>;
 }

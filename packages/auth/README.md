@@ -4,6 +4,16 @@
 
 `@terra-symposium/auth/astro-flow` exports the staged React workflow and its footer for applications that provide their own server actions. The package owns email and name collection, password confirmation and inspection, verification and MFA codes, password reset, social sign-in, validation, and error alerts. The host passes an `operations` adapter for `checkEmail`, `signIn`, `signUp`, `verifyEmail`, `verifyMfa`, `resetPassword`, `forgotPassword`, and `socialInit`; the adapter only forwards calls to the host's server API. Auth behavior tests belong in this package's Playwright suite.
 
+Consumers can choose how much of the auth surface to use:
+
+- **Functionality only:** use `@terra-symposium/auth/server` for shared auth setup and server behavior, or provide the `AuthOperations` contract to a host-owned UI.
+- **Form only:** use `@terra-symposium/auth/astro-flow` inside the host's existing page or card. Its form uses shared Terra controls and does not add a page, modal, or background. Pass `providers={[]}` to omit social sign-in controls.
+- **Full page or modal:** use the hosted Docs `AuthGate` from `@terra-symposium/auth/docs/gate`, or `AuthDialog` from `@terra-symposium/auth/docs/dialog` when the host needs an explicit modal/page presentation.
+
+The full-page and modal surfaces are optional compositions; a host that selects the form-only surface keeps its own page shell and background.
+
+The package also owns the reusable stages after the initial sign-in/sign-up form: `AuthProfileWizard`, `AuthLinkConfirmationForm`, `AuthPasswordSetupForm`, `AuthInvitationStage`, `AuthProvisionalProfile`, and `AuthProvisionalVerifyForm`. These components own the stage UI, validation, pending/error feedback, and transitions. Hosts provide field definitions and operation callbacks for their database, mail delivery, and product-specific setup. App repositories should keep only those adapters and configuration; they should not duplicate the stage forms.
+
 ```tsx
 import AuthFlow, { AuthFooter } from '@terra-symposium/auth/astro-flow';
 

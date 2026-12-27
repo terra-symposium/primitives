@@ -33,7 +33,7 @@ SQLite and PostgreSQL are supported. For PostgreSQL, use `database.provider: "po
 
 Terra applications that need project-local GitHub OAuth scopes can configure `github: { clientId, clientSecret }` on `createTerraAuth` and use the API workflow. Google and Microsoft use each application’s own OAuth client credentials and callback URLs. Follow the [social sign-in setup skill](./6-authentication/_SKILL.md) to configure each application.
 
-Applications that provide their own server actions can use `AuthFlow` and `AuthFooter` from `@terra-symposium/auth/astro-flow`. The package owns the email/name, password, OTP, MFA, reset, and social sign-in UI flow and its Playwright behavior suite; the host supplies only callbacks that forward to its server API. Website's dashboard auth component is an example of this adapter boundary.
+Applications that provide their own server actions can use the form-only workflow from `@terra-symposium/auth/astro-flow`. `AuthFlow` owns the email/name, password, OTP, MFA, reset, and social sign-in stages. `AuthProfileWizard`, `AuthLinkConfirmationForm`, `AuthPasswordSetupForm`, `AuthInvitationStage`, `AuthProvisionalProfile`, and `AuthProvisionalVerifyForm` own the remaining reusable account-setup stages. The host supplies field definitions and callbacks that connect those stages to its database, mail sender, and product-specific policy; it keeps its own page shell and brand surface. Website's dashboard auth component is an example of the adapter boundary.
 
 ## Roles and warrants
 

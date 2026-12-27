@@ -49,7 +49,7 @@ export type AuthLinkButtonProps = Omit<ComponentProps<typeof Button>, 'type' | '
 /**
  * Properties for Terra's standard email-first social sign-in options.
  */
-export type AuthSocialButtonsProps = { providers?: readonly AuthSocialProvider[]; loading?: boolean; onSelect: (provider: AuthSocialProvider, event: MouseEvent<HTMLButtonElement>) => void };
+export type AuthSocialButtonsProps = { providers?: readonly AuthSocialProvider[]; loadingProvider?: AuthSocialProvider; loading?: boolean; disabled?: boolean; onSelect: (provider: AuthSocialProvider, event: MouseEvent<HTMLButtonElement>) => void };
 
 /**
  * Properties for Terra's six-slot verification and MFA field.
