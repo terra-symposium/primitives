@@ -76,7 +76,7 @@ export const TEXT_VARIANTS = cva('', {
 /**
  * Shared focus-visible outline and ring behavior; color stays with the control family.
  */
-export const FOCUS_VISIBLE_VARIANTS = cva('focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2');
+export const FOCUS_VISIBLE_VARIANTS = cva('focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent');
 /**
  * Native, data, and ARIA disabled selectors used by different Radix controls.
  */
@@ -174,7 +174,7 @@ const ACTION_MATRIX_VALS = {
  */
 export const BUTTON_VARIANT_VALUES = ACTION_MATRIX_VALS;
 const ACTION_BASE = cn(
-	'inline-flex items-center justify-center gap-2 rounded-md no-underline ring-offset-primary-1 transition-colors',
+	'inline-flex items-center justify-center gap-2 rounded-md no-underline ring-offset-transparent transition-colors',
 	TEXT_VARIANTS({ size: 'sm', weight: 'semibold' }),
 	FOCUS_VISIBLE_VARIANTS(),
 	DISABLED_STATE_VARIANTS({ target: 'native' }),
@@ -429,7 +429,7 @@ const FORM_CONTROL_MATRIX_VALS = flattenColorTypeGrid({
  */
 export const FORM_CONTROL_VARIANTS = cva(
 	cn(
-		'aria-invalid:border-red-600 aria-invalid:ring-red-600 flex w-full min-w-0 rounded-md border transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-primary-11',
+		'aria-invalid:border-red-600 aria-invalid:ring-red-600 flex w-full min-w-0 rounded-md border transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-9',
 		FOCUS_VISIBLE_VARIANTS(),
 		DISABLED_STATE_VARIANTS({ target: 'native' }),
 	),
