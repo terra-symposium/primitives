@@ -12,20 +12,20 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '..
 const variants = [
 	{
 		name: 'default',
-		item: '[&>*]:my-2',
-		trigger: 'py-2 text-lg font-bold',
+		item: '[&>*]:my-0',
+		trigger: 'my-0 py-0 text-lg font-bold',
 		content: 'pb-4',
 	},
 	{
 		name: 'sm',
-		item: '[&>*]:my-1.5',
-		trigger: 'py-1.5 text-base font-semibold',
+		item: '[&>*]:my-0',
+		trigger: 'my-0 py-0 text-base font-semibold',
 		content: 'w-full min-w-0 pb-2 pt-0',
 	},
 	{
 		name: 'xs',
-		item: '[&>*]:my-1',
-		trigger: 'py-1 text-sm font-semibold',
+		item: '[&>*]:my-0',
+		trigger: 'my-0 py-0 text-sm font-semibold',
 		content: 'pb-1',
 	},
 ] as const;
@@ -86,7 +86,8 @@ test('accordion root variant supplies item, trigger, and content classes', () =>
 		assert.match(item, /item-extra/u);
 		assert.ok(trigger, `${variant.name} trigger renders`);
 		assert.ok(trigger.includes(variant.trigger), `${variant.name} trigger spacing is applied: ${trigger}`);
-		assert.match(markup, /class="flex w-full min-w-0 trigger-extra"/u);
+		assert.match(markup, /class="my-0 py-0 min-w-0 truncate"/u);
+		assert.match(markup, /class="my-0 flex w-full min-w-0 py-0 trigger-extra"/u);
 		assert.ok(content, `${variant.name} content renders`);
 		assert.ok(content.includes(variant.content), `${variant.name} content spacing is applied`);
 		assert.match(content, /content-extra/u);
@@ -110,11 +111,9 @@ test('accordion parts can override the parent size independently', () => {
 	const contentInner = classBefore(markup, 'content-extra');
 
 	assert.ok(item);
-	assert.ok(item.includes('[&>*]:my-1'));
-	assert.ok(!item.includes('[&>*]:my-2'));
+	assert.ok(item.includes('[&>*]:my-0'));
 	assert.ok(trigger);
-	assert.ok(trigger.includes('py-1.5 text-base font-semibold'));
-	assert.ok(!trigger.includes('py-2 text-lg font-bold'));
+	assert.ok(trigger.includes('my-0 py-0 text-base font-semibold'));
 	assert.ok(contentInner);
 	assert.ok(contentInner.includes('pb-1'));
 	assert.ok(!contentInner.includes('pb-4'));

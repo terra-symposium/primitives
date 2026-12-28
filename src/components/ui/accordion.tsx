@@ -24,18 +24,18 @@ CONFIG
 
 const ACCORDION_VARIANT_CLASSES: Record<Variant, { content: string; item: string; trigger: string }> = {
 	default: {
-		item: '[&>*]:my-2',
-		trigger: 'py-2 text-lg font-bold',
+		item: '[&>*]:my-0',
+		trigger: 'my-0 py-0 text-lg font-bold',
 		content: 'pb-4',
 	},
 	sm: {
-		item: '[&>*]:my-1.5',
-		trigger: 'py-1.5 text-base font-semibold',
+		item: '[&>*]:my-0',
+		trigger: 'my-0 py-0 text-base font-semibold',
 		content: 'w-full min-w-0 pb-2 pt-0',
 	},
 	xs: {
-		item: '[&>*]:my-1',
-		trigger: 'py-1 text-sm font-semibold',
+		item: '[&>*]:my-0',
+		trigger: 'my-0 py-0 text-sm font-semibold',
 		content: 'pb-1',
 	},
 };
@@ -115,7 +115,7 @@ function AccordionTriggerRender(
 	// hygiene-ignore single-use -- Keep the accordion variant hook before JSX construction on every trigger render.
 	const variant = useAccordionVariant(variantOverride);
 	return (
-		<AccordionPrimitive.Header className={cn('flex w-full min-w-0', className)}>
+		<AccordionPrimitive.Header className={cn('my-0 flex w-full min-w-0 py-0', className)}>
 			<AccordionPrimitive.Trigger
 				ref={ref}
 				className={cn(
@@ -124,7 +124,7 @@ function AccordionTriggerRender(
 				)}
 				{...props}
 			>
-				<span className='min-w-0 truncate'>{children}</span>
+				<span className='my-0 py-0 min-w-0 truncate'>{children}</span>
 				<ChevronDownIcon className='size-4 shrink-0 transition-transform duration-200' aria-hidden='true' />
 			</AccordionPrimitive.Trigger>
 		</AccordionPrimitive.Header>
