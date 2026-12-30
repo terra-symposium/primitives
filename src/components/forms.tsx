@@ -518,10 +518,10 @@ export function MappedFormFields({
 					}
 				: f;
 		// hygiene-ignore single-use -- Capture the caller's ID before reading the custom control so ID getter order stays unchanged.
-		const suppliedId = f.id ?? ('name' in f ? f.name : undefined);
+		const suppliedId = f.id;
 		// hygiene-ignore single-use -- Read the custom control even when an ID is supplied; inlining under ?? would skip that access.
 		const hasCustomControl = 'control' in f && f.control !== undefined;
-		const id = suppliedId ?? (hasCustomControl ? undefined : `${genId}-${idSuffix ?? i}`);
+		const id = suppliedId ?? (hasCustomControl ? ('name' in f ? f.name : undefined) : `${genId}-${idSuffix ?? i}`);
 		return (
 			<FormFieldLayout
 				key={f.key ?? `${String(f.label)}-${i}`}

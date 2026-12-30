@@ -31,6 +31,7 @@ const replaceFiles =
 				'tests/ui/password-input.spec.ts',
 				'tests/ui/radio-group.spec.ts',
 				'tests/ui/form-select.spec.ts',
+				'tests/ui/mapped-form-labels.spec.ts',
 			]
 		: ['tests/theme/variant-background.spec.ts'];
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'styling-browser-junit-'));

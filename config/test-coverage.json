@@ -383,6 +383,10 @@
 				{
 					"id": "styling.components.forms.checkbox.custom-control",
 					"file": "tests/ui/forms.test.ts"
+				},
+				{
+					"id": "styling.components.forms.fields.distinct-labels",
+					"file": "tests/ui/mapped-form-labels.spec.ts"
 				}
 			]
 		},
@@ -449,6 +453,10 @@
 				{
 					"id": "styling.components.forms.input-accessibility",
 					"file": "tests/ui/forms.test.ts"
+				},
+				{
+					"id": "styling.components.forms.fields.distinct-labels",
+					"file": "tests/ui/mapped-form-labels.spec.ts"
 				}
 			]
 		},

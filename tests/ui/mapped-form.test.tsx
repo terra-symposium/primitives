@@ -50,7 +50,9 @@ test('MappedForm renders mapped fields, typed hidden values, and submit controls
 		}),
 	);
 	assert.match(markup, /<form[^>]*noValidate/);
-	assert.match(markup, /<label[^>]*for="name"[^>]*>Name/);
+	const inputId = markup.match(/<input[^>]*id="([^"]+)"[^>]*name="name"/)?.[1];
+	assert.ok(inputId);
+	assert.ok(markup.includes(`for="${inputId}"`));
 	assert.match(markup, /name="recordId"/);
 	assert.match(markup, />Save record<\/button>/);
 });
