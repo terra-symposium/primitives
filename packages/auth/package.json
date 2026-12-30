@@ -92,7 +92,8 @@
 		"test:all": "pnpm test && pnpm test:types && pnpm test:ui"
 	},
 	"devDependencies": {
-		"@terra-symposium/styling": "workspace:*"
+		"@terra-symposium/styling": "workspace:*",
+		"vite": "8.4.2"
 	},
 	"peerDependencies": {
 		"@terra-symposium/styling": ">=0.3.0 <1",
