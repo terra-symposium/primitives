@@ -349,42 +349,6 @@ function CardTitleRender(
  */
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement> & { tooltip?: React.ReactNode }>(CardTitleRender);
 
-// @terra-test-source styling.components.ui.card.heading
-/**
- * Renders a card heading using a caller-selected heading tag and inherited size.
- *
- * @param headingProps - Heading attributes and the desired HTML tag.
- * @param ref - Ref forwarded to the selected heading element.
- *
- * @return A heading element styled for the current card size.
- */
-function CardHeadingRender(
-	headingProps: React.HTMLAttributes<HTMLHeadingElement> & {
-		as?: 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'div';
-	},
-	ref: React.ForwardedRef<HTMLHeadingElement>,
-): React.JSX.Element {
-	const { as: Comp = 'h3', className, ...props } = headingProps;
-	return (
-		<Comp
-			ref={ref}
-			className={cn(
-				'font-semibold leading-tight tracking-tight',
-				(
-					{
-						xs: 'text-[11px]',
-						sm: 'text-base',
-						md: 'text-lg',
-						lg: 'text-xl',
-						xl: 'text-2xl',
-					} as const
-				)[React.useContext(CARD_SIZE_CTX)],
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
 /**
  * Flexible heading element for cards supporting dynamic heading tags (`as` prop).
  */
@@ -393,7 +357,44 @@ const CardHeading = React.forwardRef<
 	React.HTMLAttributes<HTMLHeadingElement> & {
 		as?: 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'div';
 	}
->(CardHeadingRender);
+>(
+	// @terra-test-source styling.components.ui.card.heading
+	/**
+	 * Renders a card heading using a caller-selected heading tag and inherited size.
+	 *
+	 * @param headingProps - Heading attributes and the desired HTML tag.
+	 * @param ref - Ref forwarded to the selected heading element.
+	 *
+	 * @return A heading element styled for the current card size.
+	 */
+	function CardHeadingRender(
+		headingProps: React.HTMLAttributes<HTMLHeadingElement> & {
+			as?: 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'div';
+		},
+		ref: React.ForwardedRef<HTMLHeadingElement>,
+	): React.JSX.Element {
+		const { as: Comp = 'h3', className, ...props } = headingProps;
+		return (
+			<Comp
+				ref={ref}
+				className={cn(
+					'font-semibold leading-tight tracking-tight',
+					(
+						{
+							xs: 'text-[11px]',
+							sm: 'text-base',
+							md: 'text-lg',
+							lg: 'text-xl',
+							xl: 'text-2xl',
+						} as const
+					)[React.useContext(CARD_SIZE_CTX)],
+					className,
+				)}
+				{...props}
+			/>
+		);
+	},
+);
 
 // DESCRIPTION
 // @terra-test-source styling.components.ui.card.description
@@ -448,132 +449,139 @@ function CardDescRender(
  */
 const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { tooltip?: React.ReactNode }>(CardDescRender);
 
-// @terra-test-source styling.components.ui.card.action
 /**
  * Renders the action slot at the trailing edge of a card header.
- *
- * @param actionProps - Div attributes for the card action.
- * @param ref - Ref forwarded to the action element.
- *
- * @return The positioned card action container.
  */
-function CardActionRender(actionProps: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
-	const { className, ...props } = actionProps;
-	return <div data-slot='card-action' ref={ref} className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)} {...props} />;
-}
-const CardAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(CardActionRender);
+const CardAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+	// @terra-test-source styling.components.ui.card.action
+	/**
+	 * Renders the action slot at the trailing edge of a card header.
+	 *
+	 * @param actionProps - Div attributes for the card action.
+	 * @param ref - Ref forwarded to the action element.
+	 *
+	 * @return The positioned card action container.
+	 */
+	function CardActionRender(actionProps: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
+		const { className, ...props } = actionProps;
+		return <div data-slot='card-action' ref={ref} className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)} {...props} />;
+	},
+);
 
-// @terra-test-source styling.components.ui.card.text
-/**
- * Renders card body text using a selected paragraph or div tag.
- *
- * @param textProps - Text attributes and the desired HTML tag.
- * @param ref - Ref forwarded to the selected text element.
- *
- * @return Body text styled for the current card size.
- */
-function CardTextRender(textProps: React.HTMLAttributes<HTMLParagraphElement> & { as?: 'p' | 'div' }, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
-	const { as: Comp = 'p', className, ...props } = textProps;
-	return (
-		<Comp
-			ref={ref}
-			className={cn(
-				(
-					{
-						xs: 'text-xs leading-snug',
-						sm: 'text-sm',
-						md: 'text-base leading-relaxed',
-						lg: 'text-lg leading-relaxed',
-						xl: 'text-xl leading-relaxed',
-					} as const
-				)[React.useContext(CARD_SIZE_CTX)],
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
 /**
  * Flexible body text element within a card supporting dynamic tags (`as` prop).
  */
-const CardText = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { as?: 'p' | 'div' }>(CardTextRender);
+const CardText = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { as?: 'p' | 'div' }>(
+	// @terra-test-source styling.components.ui.card.text
+	/**
+	 * Renders card body text using a selected paragraph or div tag.
+	 *
+	 * @param textProps - Text attributes and the desired HTML tag.
+	 * @param ref - Ref forwarded to the selected text element.
+	 *
+	 * @return Body text styled for the current card size.
+	 */
+	function CardTextRender(textProps: React.HTMLAttributes<HTMLParagraphElement> & { as?: 'p' | 'div' }, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
+		const { as: Comp = 'p', className, ...props } = textProps;
+		return (
+			<Comp
+				ref={ref}
+				className={cn(
+					(
+						{
+							xs: 'text-xs leading-snug',
+							sm: 'text-sm',
+							md: 'text-base leading-relaxed',
+							lg: 'text-lg leading-relaxed',
+							xl: 'text-xl leading-relaxed',
+						} as const
+					)[React.useContext(CARD_SIZE_CTX)],
+					className,
+				)}
+				{...props}
+			/>
+		);
+	},
+);
 
-// @terra-test-source styling.components.ui.card.quote
-/**
- * Renders a blockquote with typography from the current card size.
- *
- * @param quoteProps - Blockquote content and native attributes.
- * @param ref - Ref forwarded to the blockquote element.
- *
- * @return A card-styled blockquote.
- */
-function CardQuoteRender(quoteProps: React.HTMLAttributes<HTMLElement>, ref: React.ForwardedRef<HTMLElement>): React.JSX.Element {
-	const { className, ...props } = quoteProps;
-	return (
-		<blockquote
-			ref={ref as React.Ref<HTMLQuoteElement>}
-			className={cn(
-				'text-pretty border-l-2 border-current pl-3 italic',
-				(
-					{
-						xs: 'text-[9px]/snug',
-						sm: 'text-xs/snug',
-						md: 'text-base/snug',
-						lg: 'text-lg/snug',
-						xl: 'text-xl/snug',
-					} as const
-				)[React.useContext(CARD_SIZE_CTX)],
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
 /**
  * Blockquote component formatted for cards.
  */
-const CardQuote = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(CardQuoteRender);
-
-// @terra-test-source styling.components.ui.card.meta
-/**
- * Renders attribution or timestamp text using a selected inline tag.
- *
- * @param metaProps - Text attributes and the desired HTML tag.
- * @param ref - Ref forwarded to the selected meta element.
- *
- * @return Card metadata styled for the current card size.
- */
-function CardMetaRender(
-	metaProps: React.HTMLAttributes<HTMLElement> & {
-		as?: 'span' | 'cite' | 'p' | 'div';
+const CardQuote = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
+	// @terra-test-source styling.components.ui.card.quote
+	/**
+	 * Renders a blockquote with typography from the current card size.
+	 *
+	 * @param quoteProps - Blockquote content and native attributes.
+	 * @param ref - Ref forwarded to the blockquote element.
+	 *
+	 * @return A card-styled blockquote.
+	 */
+	function CardQuoteRender(quoteProps: React.HTMLAttributes<HTMLElement>, ref: React.ForwardedRef<HTMLElement>): React.JSX.Element {
+		const { className, ...props } = quoteProps;
+		return (
+			<blockquote
+				ref={ref as React.Ref<HTMLQuoteElement>}
+				className={cn(
+					'text-pretty border-l-2 border-current pl-3 italic',
+					(
+						{
+							xs: 'text-[9px]/snug',
+							sm: 'text-xs/snug',
+							md: 'text-base/snug',
+							lg: 'text-lg/snug',
+							xl: 'text-xl/snug',
+						} as const
+					)[React.useContext(CARD_SIZE_CTX)],
+					className,
+				)}
+				{...props}
+			/>
+		);
 	},
-	ref: React.ForwardedRef<HTMLElement>,
-): React.JSX.Element {
-	const { as: Comp = 'span', className, ...props } = metaProps;
-	return (
-		<Comp
-			ref={ref as React.Ref<HTMLSpanElement> & React.Ref<HTMLParagraphElement>}
-			className={cn(
-				'whitespace-nowrap',
-				(
-					{
-						xs: 'text-[7px]',
-						sm: 'text-[10px]',
-						md: 'text-xs',
-						lg: 'text-sm',
-						xl: 'text-base',
-					} as const
-				)[React.useContext(CARD_SIZE_CTX)],
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
+);
+
 /**
  * Meta text component for card attributions and timestamps.
  */
-const CardMeta = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement> & { as?: 'span' | 'cite' | 'p' | 'div' }>(CardMetaRender);
+const CardMeta = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement> & { as?: 'span' | 'cite' | 'p' | 'div' }>(
+	// @terra-test-source styling.components.ui.card.meta
+	/**
+	 * Renders attribution or timestamp text using a selected inline tag.
+	 *
+	 * @param metaProps - Text attributes and the desired HTML tag.
+	 * @param ref - Ref forwarded to the selected meta element.
+	 *
+	 * @return Card metadata styled for the current card size.
+	 */
+	function CardMetaRender(
+		metaProps: React.HTMLAttributes<HTMLElement> & {
+			as?: 'span' | 'cite' | 'p' | 'div';
+		},
+		ref: React.ForwardedRef<HTMLElement>,
+	): React.JSX.Element {
+		const { as: Comp = 'span', className, ...props } = metaProps;
+		return (
+			<Comp
+				ref={ref as React.Ref<HTMLSpanElement> & React.Ref<HTMLParagraphElement>}
+				className={cn(
+					'whitespace-nowrap',
+					(
+						{
+							xs: 'text-[7px]',
+							sm: 'text-[10px]',
+							md: 'text-xs',
+							lg: 'text-sm',
+							xl: 'text-base',
+						} as const
+					)[React.useContext(CARD_SIZE_CTX)],
+					className,
+				)}
+				{...props}
+			/>
+		);
+	},
+);
 
 // CONTENT
 // @terra-test-source styling.components.ui.card.content

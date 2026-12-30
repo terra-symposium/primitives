@@ -97,131 +97,140 @@ const CtxMenuSubTrigger = React.forwardRef<
 		}
 >(CtxMenuSubTriggerRender);
 
-// @terra-test-source styling.components.ui.context-menu.sub-content
 /**
  * Renders context menu sub-content panel.
- * className: - Additional classes for the submenu panel.
- *
- * @param attrs - Remaining Radix attributes forwarded to the primitive.
- * @param ref - Forwarded reference to the sub-content panel.
- *
- * @return A styled context menu submenu panel.
  */
-function CtxMenuSubContentRender(
-	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>,
-	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.SubContent>>,
-): React.JSX.Element {
-	const { className, ...otherProps } = attrs;
-	return (
-		<ContextMenuPrimitive.SubContent
-			ref={ref}
-			className={cn(classes.palette, 'z-50 ml-1 min-w-32 origin-[--radix-context-menu-content-transform-origin] overflow-hidden', className)}
-			{...otherProps}
-		/>
-	);
-}
-
-const CtxMenuSubContent = React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.SubContent>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>>(CtxMenuSubContentRender);
-
-// @terra-test-source styling.components.ui.context-menu.content
-/**
- * Renders main context menu content panel.
- * collisionPadding: - Minimum distance from viewport edges.
- * className: - Additional classes for the menu panel.
- *
- * @param attrs - Remaining Radix attributes forwarded to the primitive.
- * @param ref - Forwarded reference to the content panel.
- *
- * @return A portal-hosted context menu content panel.
- */
-function CtxMenuContentRender(
-	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>,
-	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.Content>>,
-): React.JSX.Element {
-	const { className, collisionPadding = 8, ...otherProps } = attrs;
-	return (
-		<CtxMenuPortal>
-			<ContextMenuPrimitive.Content
+const CtxMenuSubContent = React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.SubContent>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>>(
+	// @terra-test-source styling.components.ui.context-menu.sub-content
+	/**
+	 * Renders context menu sub-content panel.
+	 * className: - Additional classes for the submenu panel.
+	 *
+	 * @param attrs - Remaining Radix attributes forwarded to the primitive.
+	 * @param ref - Forwarded reference to the sub-content panel.
+	 *
+	 * @return A styled context menu submenu panel.
+	 */
+	function CtxMenuSubContentRender(
+		attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>,
+		ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.SubContent>>,
+	): React.JSX.Element {
+		const { className, ...otherProps } = attrs;
+		return (
+			<ContextMenuPrimitive.SubContent
 				ref={ref}
-				collisionPadding={collisionPadding}
-				className={cn(
-					classes.palette,
-					'z-50 max-h-[var(--radix-context-menu-content-available-height)] min-w-32 origin-[--radix-context-menu-content-transform-origin] overflow-y-auto overflow-x-hidden',
-					className,
-				)}
+				className={cn(classes.palette, 'z-50 ml-1 min-w-32 origin-[--radix-context-menu-content-transform-origin] overflow-hidden', className)}
 				{...otherProps}
 			/>
-		</CtxMenuPortal>
-	);
-}
+		);
+	},
+);
 
-const CtxMenuContent = React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.Content>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>>(CtxMenuContentRender);
+/**
+ * Renders main context menu content panel.
+ */
+const CtxMenuContent = React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.Content>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>>(
+	// @terra-test-source styling.components.ui.context-menu.content
+	/**
+	 * Renders main context menu content panel.
+	 * collisionPadding: - Minimum distance from viewport edges.
+	 * className: - Additional classes for the menu panel.
+	 *
+	 * @param attrs - Remaining Radix attributes forwarded to the primitive.
+	 * @param ref - Forwarded reference to the content panel.
+	 *
+	 * @return A portal-hosted context menu content panel.
+	 */
+	function CtxMenuContentRender(
+		attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>,
+		ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.Content>>,
+	): React.JSX.Element {
+		const { className, collisionPadding = 8, ...otherProps } = attrs;
+		return (
+			<CtxMenuPortal>
+				<ContextMenuPrimitive.Content
+					ref={ref}
+					collisionPadding={collisionPadding}
+					className={cn(
+						classes.palette,
+						'z-50 max-h-[var(--radix-context-menu-content-available-height)] min-w-32 origin-[--radix-context-menu-content-transform-origin] overflow-y-auto overflow-x-hidden',
+						className,
+					)}
+					{...otherProps}
+				/>
+			</CtxMenuPortal>
+		);
+	},
+);
 
-// @terra-test-source styling.components.ui.context-menu.item
 /**
  * Renders an interactive context menu item.
- * className: - Additional classes for the menu item.
- * inset: - Whether the item aligns with an inset menu group.
- * variant: - Visual variant passed to the shared menu item styles.
- *
- * @param attrs - Remaining Radix attributes forwarded to the primitive.
- * @param ref - Forwarded reference to the menu item.
- *
- * @return The styled, interactive context menu item.
  */
-function CtxMenuItemRender(
-	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & VariantProps<typeof menuItemVariants> & { inset?: boolean },
-	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.Item>>,
-): React.JSX.Element {
-	const { className, inset, variant, ...otherProps } = attrs;
-	return (
-		<ContextMenuPrimitive.Item
-			ref={ref}
-			className={cn(classes.item, menuItemVariants({ variant }), 'gap-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0', inset && 'pl-8', className)}
-			{...otherProps}
-		/>
-	);
-}
-
 const CtxMenuItem = React.forwardRef<
 	React.ElementRef<typeof ContextMenuPrimitive.Item>,
 	React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & VariantProps<typeof menuItemVariants> & { inset?: boolean }
->(CtxMenuItemRender);
-
-// @terra-test-source styling.components.ui.context-menu.checkbox-item
-/**
- * Renders a checkbox item and its checked-state indicator.
- * className: - Additional classes for the checkbox item.
- * children: - Checkbox label content.
- * checked: - Checked state controlled by Radix.
- *
- * @param attrs - Remaining Radix attributes forwarded to the primitive.
- * @param ref - Forwarded reference to the checkbox item.
- *
- * @return A checkbox menu item with a checkmark indicator.
- */
-function CtxMenuCheckboxItemRender(
-	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem>,
-	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>>,
-): React.JSX.Element {
-	const { className, children, checked, ...otherProps } = attrs;
-	return (
-		<ContextMenuPrimitive.CheckboxItem ref={ref} className={cn(classes.item, 'pl-8 pr-2', className)} checked={checked} {...otherProps}>
-			<span className={MENU_ITEM_INDICATOR}>
-				<ContextMenuPrimitive.ItemIndicator>
-					<CheckIcon className='size-4' aria-hidden='true' />
-				</ContextMenuPrimitive.ItemIndicator>
-			</span>
-			{children}
-		</ContextMenuPrimitive.CheckboxItem>
-	);
-}
+>(
+	// @terra-test-source styling.components.ui.context-menu.item
+	/**
+	 * Renders an interactive context menu item.
+	 * className: - Additional classes for the menu item.
+	 * inset: - Whether the item aligns with an inset menu group.
+	 * variant: - Visual variant passed to the shared menu item styles.
+	 *
+	 * @param attrs - Remaining Radix attributes forwarded to the primitive.
+	 * @param ref - Forwarded reference to the menu item.
+	 *
+	 * @return The styled, interactive context menu item.
+	 */
+	function CtxMenuItemRender(
+		attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & VariantProps<typeof menuItemVariants> & { inset?: boolean },
+		ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.Item>>,
+	): React.JSX.Element {
+		const { className, inset, variant, ...otherProps } = attrs;
+		return (
+			<ContextMenuPrimitive.Item
+				ref={ref}
+				className={cn(classes.item, menuItemVariants({ variant }), 'gap-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0', inset && 'pl-8', className)}
+				{...otherProps}
+			/>
+		);
+	},
+);
 
 /**
  * Renders a context menu checkbox item with check indicator.
  */
 const CtxMenuCheckboxItem = Object.assign(
-	React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem>>(CtxMenuCheckboxItemRender),
+	React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem>>(
+		// @terra-test-source styling.components.ui.context-menu.checkbox-item
+		/**
+		 * Renders a checkbox item and its checked-state indicator.
+		 * className: - Additional classes for the checkbox item.
+		 * children: - Checkbox label content.
+		 * checked: - Checked state controlled by Radix.
+		 *
+		 * @param attrs - Remaining Radix attributes forwarded to the primitive.
+		 * @param ref - Forwarded reference to the checkbox item.
+		 *
+		 * @return A checkbox menu item with a checkmark indicator.
+		 */
+		function CtxMenuCheckboxItemRender(
+			attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem>,
+			ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>>,
+		): React.JSX.Element {
+			const { className, children, checked, ...otherProps } = attrs;
+			return (
+				<ContextMenuPrimitive.CheckboxItem ref={ref} className={cn(classes.item, 'pl-8 pr-2', className)} checked={checked} {...otherProps}>
+					<span className={MENU_ITEM_INDICATOR}>
+						<ContextMenuPrimitive.ItemIndicator>
+							<CheckIcon className='size-4' aria-hidden='true' />
+						</ContextMenuPrimitive.ItemIndicator>
+					</span>
+					{children}
+				</ContextMenuPrimitive.CheckboxItem>
+			);
+		},
+	),
 	{ displayName: ContextMenuPrimitive.CheckboxItem.displayName },
 );
 
