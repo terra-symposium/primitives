@@ -19,6 +19,7 @@ import { AlertError, AlertSuccess } from './ui/alert.js';
 import { Button } from './ui/button.js';
 import { CardFooter } from './ui/card.js';
 import { Input } from './ui/input.js';
+import { Fieldset } from './ui/fieldset.js';
 import { FormProvider } from 'react-hook-form';
 
 // TYPES
@@ -45,16 +46,10 @@ export type MappedFormSchema<TInput> = {
 export type MappedFormFieldFor<TInput extends FieldValues> = MappedFormField & Partial<{ name: FieldPath<TInput> }>;
 
 /**
- * Mapped field groups narrowed to paths in their parent form's input type.
- */
-type MappedFormFieldsDataFor<TInput extends FieldValues> = Omit<MappedFormFieldsData, 'groups'> & {
-	groups: readonly (Omit<MappedFormFieldGroup, 'fields'> & { fields: readonly MappedFormFieldFor<TInput>[] })[];
-};
-
-/**
  * Flat or grouped mapped fields constrained to the matching form's input paths.
  */
-type MappedFormFieldsFor<TInput extends FieldValues> = readonly MappedFormFieldFor<TInput>[] | MappedFormFieldsDataFor<TInput>;
+type MappedFormFieldsFor<TInput extends FieldValues> =
+	readonly MappedFormFieldFor<TInput>[] | (Omit<MappedFormFieldsData, 'groups'> & { groups: readonly (Omit<MappedFormFieldGroup, 'fields'> & { fields: readonly MappedFormFieldFor<TInput>[] })[] });
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -389,7 +384,7 @@ export function MappedForm<TInput extends FieldValues, TResult = unknown>({
 					</AlertError>
 				)}
 				{success && <AlertSuccess>{success}</AlertSuccess>}
-				<fieldset disabled={form.formState.isSubmitting} className='contents'>
+				<Fieldset disabled={form.formState.isSubmitting} className='contents'>
 					{(hiddenFields ?? []).map(({ name: n, value: val }, i) => (
 						<MappedFormHiddenInput key={`${n}-${i}`} name={n} value={val} />
 					))}
@@ -402,7 +397,7 @@ export function MappedForm<TInput extends FieldValues, TResult = unknown>({
 							</Button>
 						</CardFooter>
 					)}
-				</fieldset>
+				</Fieldset>
 			</form>
 		</FormProvider>
 	);

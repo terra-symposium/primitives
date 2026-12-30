@@ -15,6 +15,7 @@ import test from 'node:test';
 // COMPONENTS
 import React from 'react';
 import { Empty, EmptyState } from '../../src/components/ui/empty.js';
+import { Button } from '../../src/components/ui/button.js';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -25,11 +26,11 @@ TESTS
 test('Empty and EmptyState render their content, variants, upload affordance, and action', () => {
 	const staticMarkup = renderToStaticMarkup(
 		<Empty variant='preview' title='No files' description='Choose a source.'>
-			<button type='button'>Add a source</button>
+			<Button type='button'>Add a source</Button>
 		</Empty>,
 	);
 	const uploadMarkup = renderToStaticMarkup(<Empty title='Upload' loading='Uploading' uploadDisabled onUpload={() => undefined} accept='image/*' uploadLabel='Add an image' />);
-	const panelMarkup = renderToStaticMarkup(<EmptyState title='No records' description='Create one to get started.' action={<button type='button'>Create</button>} className='custom-panel' />);
+	const panelMarkup = renderToStaticMarkup(<EmptyState title='No records' description='Create one to get started.' action={<Button type='button'>Create</Button>} className='custom-panel' />);
 
 	assert.match(staticMarkup, /No files/u);
 	assert.match(staticMarkup, /Choose a source\./u);

@@ -50,6 +50,7 @@ test('MappedForm renders mapped fields, typed hidden values, and submit controls
 		}),
 	);
 	assert.match(markup, /<form[^>]*noValidate/);
+	assert.match(markup, /<fieldset[^>]*data-slot="fieldset"[^>]*class="[^"]*contents[^"]*"/);
 	const inputId = markup.match(/<input[^>]*id="([^"]+)"[^>]*name="name"/)?.[1];
 	assert.ok(inputId);
 	assert.ok(markup.includes(`for="${inputId}"`));

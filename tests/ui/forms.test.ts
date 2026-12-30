@@ -87,12 +87,12 @@ function fieldLayoutAssociatesFeedback(): void {
  * Checks absent, unlinked, and explicitly identified mapped-field errors.
  */
 function mappedFieldErrHasOptionalLinkedAlert(): void {
-	const empty = renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email' } }));
-	const err = renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email', error: 'Required.' } }));
-	const idErr = renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', id: 'email-id', error: 'Invalid.' } }));
-	assert.equal(empty, '');
-	assert.match(err, /id="email-error" role="alert" aria-live="polite"[^>]*>Required\.<\/p>/);
-	assert.match(idErr, /id="email-id-error"/);
+	assert.equal(renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email' } })), '');
+	assert.match(
+		renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email', error: 'Required.' } })),
+		/id="email-error" role="alert" aria-live="polite"[^>]*>Required\.<\/p>/,
+	);
+	assert.match(renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', id: 'email-id', error: 'Invalid.' } })), /id="email-id-error"/);
 }
 
 /**

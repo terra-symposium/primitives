@@ -85,7 +85,7 @@ import { z } from 'zod';
 
 // COMPONENTS
 import { AuthForm, AuthField as Field, AuthCodeField, AuthMessage, AuthSocialButtons, AuthSubmitButton } from '@terra-symposium/auth/ui';
-import { Button, ButtonLink, Textarea } from '@terra-symposium/styling/ui';
+import { Button, ButtonLink, Fieldset, Input, Label, Legend, Textarea } from '@terra-symposium/styling/ui';
 
 // DATA
 import { AUTH_SUBMIT_CLASS } from '@terra-symposium/auth/ui';
@@ -1053,7 +1053,7 @@ function AuthProfileFields({ fields, values: vals, onChange }: { fields: readonl
 				const val = f.readOnly ? (f.value ?? '') : (vals[f.name] ?? f.defaultValue ?? '');
 				if (f.type === 'textarea')
 					return (
-						<label key={f.name} htmlFor={id} className='grid gap-1 text-sm font-medium'>
+						<Label key={f.name} htmlFor={id} className='grid gap-1 text-sm font-medium'>
 							{f.label}
 							<Textarea
 								id={id}
@@ -1066,19 +1066,19 @@ function AuthProfileFields({ fields, values: vals, onChange }: { fields: readonl
 								value={val}
 								onChange={e => onChange(f.name, e.currentTarget.value)}
 							/>
-						</label>
+						</Label>
 					);
 				if (f.type === 'radio')
 					return (
-						<fieldset key={f.name} className='grid gap-2'>
-							<legend className='text-sm font-medium'>{f.label}</legend>
+						<Fieldset key={f.name} className='grid gap-2'>
+							<Legend className='text-sm font-medium'>{f.label}</Legend>
 							{(f.options ?? []).map(opt => (
-								<label key={opt.value} className='flex items-center gap-2 text-sm'>
+								<Label key={opt.value} className='flex items-center gap-2 text-sm'>
 									<input type='radio' name={f.name} value={opt.value} checked={val === opt.value} required={f.required} onChange={() => onChange(f.name, opt.value)} />
 									{opt.label}
-								</label>
+								</Label>
 							))}
-						</fieldset>
+						</Fieldset>
 					);
 				return (
 					<Field
@@ -1558,7 +1558,7 @@ export function AuthInvitationStage({
 				</p>
 			)}
 			<AuthMessage error={err || undefined} />
-			<input type='hidden' name='token' value={token} />
+			<Input type='hidden' name='token' value={token} />
 			<AuthSubmitButton loading={pending}>{stage === 'claim' ? 'Accept invitation' : 'Continue'}</AuthSubmitButton>
 		</AuthForm>
 	);

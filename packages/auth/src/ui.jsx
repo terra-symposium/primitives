@@ -11,7 +11,7 @@ IMPORTS
 import { cn } from '@terra-symposium/styling/ui';
 
 // COMPONENTS
-import { Button, Alert, AlertError, Input, InputOTP, InputOTPGroup, InputOTPSlot, MappedFormFields, PasswordInput } from '@terra-symposium/styling/ui';
+import { Button, Alert, AlertError, Input, InputOTP, InputOTPGroup, InputOTPSlot, Label, MappedFormFields, PasswordInput } from '@terra-symposium/styling/ui';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -34,9 +34,9 @@ export function AuthField({ label, rLabel, containerClassName, id, type, ...inpu
 		<div className={cn('grid w-full gap-1.5', containerClassName)}>
 			{rLabel && (
 				<div className='flex items-center justify-between'>
-					<label htmlFor={id} className='text-primary-11 text-sm font-medium leading-none'>
+					<Label htmlFor={id} className='text-primary-11 text-sm font-medium leading-none'>
 						{label}
-					</label>
+					</Label>
 					{rLabel}
 				</div>
 			)}

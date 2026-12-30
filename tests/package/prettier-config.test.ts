@@ -23,13 +23,14 @@ TESTS
 
 // @terra-test-id styling.config.prettier.output-contract
 test('Prettier applies the repository TypeScript and MDX formatting contracts', async () => {
-	const tsPath = path.join(root, 'tests/fixture.ts');
 	assert.equal(prettierCfg?.singleQuote, true);
 	assert.equal(prettierCfg?.useTabs, true);
 	assert.equal(prettierCfg?.printWidth, 200);
-	assert.equal(await prettier.format('const answer=(value)=>({label:"result",value});', { ...prettierCfg, filepath: tsPath }), "const answer = value => ({ label: 'result', value });\n");
+	assert.equal(
+		await prettier.format('const answer=(value)=>({label:"result",value});', { ...prettierCfg, filepath: path.join(root, 'tests/fixture.ts') }),
+		"const answer = value => ({ label: 'result', value });\n",
+	);
 
-	const mdxPath = path.join(root, 'docs/fixture.mdx');
 	const mdxOverride = prettierCfg.overrides?.find((e: { files: string[] }) => e.files.includes('**/*.mdx'));
 	assert.equal(mdxOverride?.options.parser, 'mdx');
 	assert.equal(prettierCfg?.proseWrap, 'never');
@@ -37,7 +38,7 @@ test('Prettier applies the repository TypeScript and MDX formatting contracts', 
 		await prettier.format('# Title\n\nA paragraph with words that should remain on a single authored line even when it is longer than the configured print width.', {
 			...prettierCfg,
 			...mdxOverride?.options,
-			filepath: mdxPath,
+			filepath: path.join(root, 'docs/fixture.mdx'),
 		}),
 		'# Title\n\nA paragraph with words that should remain on a single authored line even when it is longer than the configured print width.\n',
 	);

@@ -19,12 +19,30 @@ TESTS
 
 // @terra-test-id styling.ui.types.compile-time-contracts
 test('public UI prop contracts accept supported shapes and reject invalid ones', () => {
-	const fixture = path.join(process.cwd(), 'tests/ui/types.contract.ts');
 	assert.equal(
-		execFileSync('pnpm', ['exec', 'tsc6', '--noEmit', '--strict', '--skipLibCheck', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--jsx', 'react-jsx', fixture], {
-			cwd: process.cwd(),
-			encoding: 'utf8',
-		}),
+		execFileSync(
+			'pnpm',
+			[
+				'exec',
+				'tsc6',
+				'--noEmit',
+				'--strict',
+				'--skipLibCheck',
+				'--target',
+				'ES2022',
+				'--module',
+				'NodeNext',
+				'--moduleResolution',
+				'NodeNext',
+				'--jsx',
+				'react-jsx',
+				path.join(process.cwd(), 'tests/ui/types.contract.ts'),
+			],
+			{
+				cwd: process.cwd(),
+				encoding: 'utf8',
+			},
+		),
 		'',
 	);
 });

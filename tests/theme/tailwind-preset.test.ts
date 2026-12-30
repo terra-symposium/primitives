@@ -24,7 +24,6 @@ type ColorCallback = (opts?: { opacityValue?: number }) => string;
 const colors = preset.theme?.extend?.colors as Record<string, unknown>;
 const primary = colors.primary as Record<string, ColorCallback>;
 const gray = colors.gray as Record<string, ColorCallback>;
-const accent = colors.accent as ColorCallback;
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -37,7 +36,7 @@ test('Tailwind preset exposes current and legacy color steps with matching CSS v
 	assert.equal(primary[12]({ opacityValue: 0.4 }), 'rgb(var(--primary-12) / 0.4)');
 	assert.equal(gray[12]({}), 'rgb(var(--gray-12) / 100)');
 	assert.equal(gray[50], undefined);
-	assert.equal(accent({ opacityValue: 0.25 }), 'rgb(var(--accent) / 0.25)');
+	assert.equal((colors.accent as ColorCallback)({ opacityValue: 0.25 }), 'rgb(var(--accent) / 0.25)');
 });
 
 // @terra-test-id styling.lib.tailwind-preset.opacity-boundaries
@@ -49,24 +48,27 @@ test('Tailwind preset defaults falsy opacity and preserves supplied opacity valu
 
 // @terra-test-id styling.lib.tailwind-preset.min-width
 test('Tailwind preset derives min-width entries from the consumer max-width theme', () => {
-	const minWidth = (preset.theme?.extend as Record<string, unknown>).minWidth as (opts: { theme: (path: string) => unknown }) => Record<string, string>;
-	const maxWidth = { layout: '91rem', prose: '65ch' };
-	const resolved = minWidth({ theme: path => (path === 'maxWidth' ? maxWidth : undefined) });
+	const resolved = ((preset.theme?.extend as Record<string, unknown>).minWidth as (opts: { theme: (path: string) => unknown }) => Record<string, string>)({
+		theme: path => (path === 'maxWidth' ? { layout: '91rem', prose: '65ch' } : undefined),
+	});
 	assert.equal(resolved.layout, '91rem');
 	assert.equal(resolved.prose, '65ch');
 });
 
 // @terra-test-id styling.lib.tailwind-preset.typography
 test('Tailwind prose defaults use hue-aware tokens and shared link styling', () => {
-	const typography = (preset.theme?.extend as Record<string, unknown>).typography as (opts: { theme: (path: string) => unknown }) => { DEFAULT: { css: Record<string, unknown> } };
-	const tokens: Record<string, string> = {
-		'colors.primary[600]': 'rgb(var(--primary600) / 100)',
-		'colors.primary[400]': 'rgb(var(--primary400) / 100)',
-		'colors.gray[7]': 'rgb(var(--gray-7) / 100)',
-		'colors.primary[700]': 'rgb(var(--primary700) / 100)',
-		'colors.gray[12]': 'rgb(var(--gray-12) / 100)',
-	};
-	const prose = typography({ theme: path => tokens[path] }).DEFAULT.css;
+	const prose = ((preset.theme?.extend as Record<string, unknown>).typography as (opts: { theme: (path: string) => unknown }) => { DEFAULT: { css: Record<string, unknown> } })({
+		theme: path =>
+			(
+				({
+					'colors.primary[600]': 'rgb(var(--primary600) / 100)',
+					'colors.primary[400]': 'rgb(var(--primary400) / 100)',
+					'colors.gray[7]': 'rgb(var(--gray-7) / 100)',
+					'colors.primary[700]': 'rgb(var(--primary700) / 100)',
+					'colors.gray[12]': 'rgb(var(--gray-12) / 100)',
+				}) as Record<string, string>
+			)[path],
+	}).DEFAULT.css;
 	assert.equal(prose['--tw-prose-body'], 'rgb(var(--primary-12))');
 	assert.equal(prose['--tw-prose-counters'], 'rgb(var(--primary600) / 100)');
 	assert.equal(prose['--tw-prose-bullets'], 'rgb(var(--primary400) / 100)');

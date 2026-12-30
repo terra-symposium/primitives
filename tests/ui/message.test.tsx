@@ -40,11 +40,14 @@ test('message group renders its slot, children, and caller attributes', () => {
 
 // @terra-test-id styling.components.ui.message.row
 test('message row defaults to start alignment and supports end alignment', () => {
-	const start = renderToStaticMarkup(React.createElement(Message, { id: 'first' }, 'Hello'));
-	const end = renderToStaticMarkup(React.createElement(Message, { align: 'end', className: 'message-extra' }, 'Reply'));
-
-	assert.match(start, /^<div data-slot="message" data-align="start" class="group\/message relative flex w-full min-w-0 gap-2 data-\[align=end\]:flex-row-reverse" id="first">Hello<\/div>$/u);
-	assert.match(end, /^<div data-slot="message" data-align="end" class="group\/message relative flex w-full min-w-0 gap-2 data-\[align=end\]:flex-row-reverse message-extra">Reply<\/div>$/u);
+	assert.match(
+		renderToStaticMarkup(React.createElement(Message, { id: 'first' }, 'Hello')),
+		/^<div data-slot="message" data-align="start" class="group\/message relative flex w-full min-w-0 gap-2 data-\[align=end\]:flex-row-reverse" id="first">Hello<\/div>$/u,
+	);
+	assert.match(
+		renderToStaticMarkup(React.createElement(Message, { align: 'end', className: 'message-extra' }, 'Reply')),
+		/^<div data-slot="message" data-align="end" class="group\/message relative flex w-full min-w-0 gap-2 data-\[align=end\]:flex-row-reverse message-extra">Reply<\/div>$/u,
+	);
 });
 
 // @terra-test-id styling.components.ui.message.content

@@ -40,7 +40,6 @@ test('avatar primitives preserve size, slots, image inputs, fallback content, an
 		className: 'fallback-extra',
 		children: 'AB',
 	});
-	const markup = renderToStaticMarkup(React.createElement(Avatar, null, React.createElement(AvatarFallback, null, 'AB')));
 
 	assert.equal(root.props['data-slot'], 'avatar');
 	assert.match(String(root.props.className), /size-12.*avatar-extra/u);
@@ -51,7 +50,7 @@ test('avatar primitives preserve size, slots, image inputs, fallback content, an
 	assert.match(String(img.props.className), /image-extra/u);
 	assert.equal(fallback.props['data-slot'], 'avatar-fallback');
 	assert.match(String(fallback.props.className), /fallback-extra/u);
-	assert.match(markup, /data-slot="avatar-fallback"[^>]*>AB</u);
+	assert.match(renderToStaticMarkup(React.createElement(Avatar, null, React.createElement(AvatarFallback, null, 'AB'))), /data-slot="avatar-fallback"[^>]*>AB</u);
 });
 
 // @terra-test-id styling.components.ui.avatar.user

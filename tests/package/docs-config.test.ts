@@ -79,10 +79,13 @@ test('docs configuration resolves the installed package when a sibling Docs chec
 	try {
 		mkdirSync(join(root, 'docs'));
 		writeFileSync(join(root, 'package.json'), readFileSync('package.json'));
-		const moduleUrl = pathToFileURL(join(process.cwd(), 'config/styling-docs-astro.mjs'));
 		const result = spawnSync(
 			process.execPath,
-			['--input-type=module', '-e', `import cfg from ${JSON.stringify(moduleUrl.href)}; console.log(JSON.stringify({dir:cfg.srcDir, aliases:cfg.vite.resolve.alias}));`],
+			[
+				'--input-type=module',
+				'-e',
+				`import cfg from ${JSON.stringify(pathToFileURL(join(process.cwd(), 'config/styling-docs-astro.mjs')).href)}; console.log(JSON.stringify({dir:cfg.srcDir, aliases:cfg.vite.resolve.alias}));`,
+			],
 			{
 				cwd: root,
 				env: { ...process.env, DOCS_ROOT: root },
