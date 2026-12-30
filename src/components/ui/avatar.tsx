@@ -51,37 +51,6 @@ function renderAvatarRoot(
 	return <AvatarPrimitive.Root ref={ref} data-slot='avatar' className={cn('relative flex shrink-0 overflow-hidden rounded-full', AVATAR_SIZE_CLASSES[size], className)} {...props} />;
 }
 
-// @terra-test-source styling.components.ui.avatar.image
-/**
- * Renders an avatar image that preserves its square aspect ratio.
- *
- * @param imgProps - Radix image attributes and optional classes.
- * @param ref - Ref forwarded to the Radix avatar image.
- *
- * @return The full-size avatar image element.
- */
-function renderAvatarImg(imgProps: React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>, ref: React.ForwardedRef<React.ElementRef<typeof AvatarPrimitive.Image>>): React.JSX.Element {
-	const { className, ...props } = imgProps;
-	return <AvatarPrimitive.Image ref={ref} data-slot='avatar-image' className={cn('aspect-square size-full border-none', className)} {...props} />;
-}
-
-// @terra-test-source styling.components.ui.avatar.fallback
-/**
- * Renders centered fallback content for an unavailable avatar image.
- *
- * @param fallbackProps - Radix fallback content and optional classes.
- * @param ref - Ref forwarded to the Radix avatar fallback.
- *
- * @return The centered avatar fallback element.
- */
-function renderAvatarFallback(
-	fallbackProps: React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>,
-	ref: React.ForwardedRef<React.ElementRef<typeof AvatarPrimitive.Fallback>>,
-): React.JSX.Element {
-	const { className, ...props } = fallbackProps;
-	return <AvatarPrimitive.Fallback ref={ref} data-slot='avatar-fallback' className={cn('flex size-full items-center justify-center rounded-full bg-primary-3', className)} {...props} />;
-}
-
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
@@ -99,16 +68,47 @@ const Avatar = React.forwardRef<
 >(renderAvatarRoot);
 Avatar.displayName = 'Avatar';
 
+// @terra-test-source styling.components.ui.avatar.image
 /**
  * Image that fills the avatar root while preserving its square aspect ratio.
  */
-const AvatarImg = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Image>, React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>>(renderAvatarImg);
+const AvatarImg = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Image>, React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>>(
+	/**
+	 * Renders an avatar image that preserves its square aspect ratio.
+	 *
+	 * @param imgProps - Radix image attributes and optional classes.
+	 * @param ref - Ref forwarded to the Radix avatar image.
+	 *
+	 * @return The full-size avatar image element.
+	 */
+	function renderAvatarImg(imgProps: React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>, ref: React.ForwardedRef<React.ElementRef<typeof AvatarPrimitive.Image>>): React.JSX.Element {
+		const { className, ...props } = imgProps;
+		return <AvatarPrimitive.Image ref={ref} data-slot='avatar-image' className={cn('aspect-square size-full border-none', className)} {...props} />;
+	},
+);
 AvatarImg.displayName = 'AvatarImg';
 
+// @terra-test-source styling.components.ui.avatar.fallback
 /**
  * Centered content shown when the avatar image is unavailable.
  */
-const AvatarFallback = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Fallback>, React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>>(renderAvatarFallback);
+const AvatarFallback = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Fallback>, React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>>(
+	/**
+	 * Renders centered fallback content for an unavailable avatar image.
+	 *
+	 * @param fallbackProps - Radix fallback content and optional classes.
+	 * @param ref - Ref forwarded to the Radix avatar fallback.
+	 *
+	 * @return The centered avatar fallback element.
+	 */
+	function renderAvatarFallback(
+		fallbackProps: React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>,
+		ref: React.ForwardedRef<React.ElementRef<typeof AvatarPrimitive.Fallback>>,
+	): React.JSX.Element {
+		const { className, ...props } = fallbackProps;
+		return <AvatarPrimitive.Fallback ref={ref} data-slot='avatar-fallback' className={cn('flex size-full items-center justify-center rounded-full bg-primary-3', className)} {...props} />;
+	},
+);
 AvatarFallback.displayName = 'AvatarFallback';
 
 // @terra-test-source styling.components.ui.avatar.user

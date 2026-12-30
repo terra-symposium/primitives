@@ -32,145 +32,151 @@ test('mapped fields render several titled groups from one data object', () => as
 // @terra-test-id styling.components.forms.radio-options
 test('mapped radio options link labels and preserve selected and disabled states', () => assert.doesNotThrow(mappedRadioOptsKeepStateAndLabelLinks));
 // @terra-test-id styling.components.forms.layouts
-test('form layout presets map to their documented layout classes', () => assert.doesNotThrow(formLayoutsResToClasses));
+test(
+	'form layout presets map to their documented layout classes',
+	/**
+	 * Checks every supported named form layout against its actual utility classes.
+	 */
+	function formLayoutsResToClasses(): void {
+		assert.equal(formLayoutClassName('stacked'), 'grid gap-4');
+		assert.equal(formLayoutClassName('compact'), 'grid gap-2');
+		assert.equal(formLayoutClassName('spacious'), 'grid gap-5');
+		assert.equal(formLayoutClassName('two-column'), 'grid gap-5 md:grid-cols-2');
+		assert.equal(formLayoutClassName('two-column-sm'), 'grid gap-5 sm:grid-cols-2');
+		assert.equal(formLayoutClassName('two-column-compact-sm'), 'grid gap-2 sm:grid-cols-2');
+		assert.equal(formLayoutClassName('three-column'), 'grid gap-4 md:grid-cols-2 xl:grid-cols-3');
+		assert.equal(formLayoutClassName('four-column'), 'grid gap-5 md:grid-cols-2 xl:grid-cols-4');
+		assert.equal(formLayoutClassName('four-column-sm'), 'grid gap-4 sm:grid-cols-2 xl:grid-cols-4');
+		assert.equal(formLayoutClassName('inline'), 'flex flex-wrap items-end gap-3');
+		assert.equal(formLayoutClassName('contents'), 'contents');
+	},
+);
 // @terra-test-id styling.components.forms.field-layout
-test('field layout associates label, description, and error in both orientations', () => assert.doesNotThrow(fieldLayoutAssociatesFeedback));
+test(
+	'field layout associates label, description, and error in both orientations',
+	/**
+	 * Checks label and feedback associations in both supported field orientations.
+	 */
+	function fieldLayoutAssociatesFeedback(): void {
+		for (const orientation of ['vertical', 'horizontal'] as const) {
+			const markup = renderToStaticMarkup(
+				React.createElement(FormFieldLayout, {
+					label: 'Email',
+					htmlFor: 'email',
+					required: true,
+					orientation,
+					description: 'Used for account updates.',
+					error: 'Enter a valid email.',
+					children: React.createElement('input', { id: 'email' }),
+				}),
+			);
+			assert.match(markup, /<label[^>]*for="email"[^>]*>Email[\s\S]*<span aria-hidden="true"[^>]*>\*<\/span><span class="sr-only"> \(required\)<\/span>/);
+			assert.match(markup, /id="email-description"/);
+			assert.match(markup, /id="email-error"[^>]*role="alert"[^>]*aria-live="polite"/);
+		}
+	},
+);
 // @terra-test-id styling.components.forms.field-error
-test('mapped field error is omitted when empty and linked when present', () => assert.doesNotThrow(mappedFieldErrHasOptionalLinkedAlert));
+test(
+	'mapped field error is omitted when empty and linked when present',
+	/**
+	 * Checks absent, unlinked, and explicitly identified mapped-field errors.
+	 */
+	function mappedFieldErrHasOptionalLinkedAlert(): void {
+		assert.equal(renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email' } })), '');
+		assert.match(
+			renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email', error: 'Required.' } })),
+			/id="email-error" role="alert" aria-live="polite"[^>]*>Required\.<\/p>/,
+		);
+		assert.match(renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', id: 'email-id', error: 'Invalid.' } })), /id="email-id-error"/);
+	},
+);
 // @terra-test-id styling.components.forms.input-accessibility
-test('mapped input control forwards its value and accessibility props', () => assert.doesNotThrow(mappedInputForwardsAccessibilityProps));
-// @terra-test-id styling.components.forms.control-changes
-test('mapped input, textarea, slider, and checkbox controls forward values', () => assert.doesNotThrow(mappedControlsForwardChanges));
-// @terra-test-id styling.components.forms.confirmation-actions
-test('confirmation actions render busy and disabled states and preserve callbacks', () => assert.doesNotThrow(confirmationActionsExposeStatesAndCallbacks));
-
-/**
- * Checks every supported named form layout against its actual utility classes.
- */
-function formLayoutsResToClasses(): void {
-	assert.equal(formLayoutClassName('stacked'), 'grid gap-4');
-	assert.equal(formLayoutClassName('compact'), 'grid gap-2');
-	assert.equal(formLayoutClassName('spacious'), 'grid gap-5');
-	assert.equal(formLayoutClassName('two-column'), 'grid gap-5 md:grid-cols-2');
-	assert.equal(formLayoutClassName('two-column-sm'), 'grid gap-5 sm:grid-cols-2');
-	assert.equal(formLayoutClassName('two-column-compact-sm'), 'grid gap-2 sm:grid-cols-2');
-	assert.equal(formLayoutClassName('three-column'), 'grid gap-4 md:grid-cols-2 xl:grid-cols-3');
-	assert.equal(formLayoutClassName('four-column'), 'grid gap-5 md:grid-cols-2 xl:grid-cols-4');
-	assert.equal(formLayoutClassName('four-column-sm'), 'grid gap-4 sm:grid-cols-2 xl:grid-cols-4');
-	assert.equal(formLayoutClassName('inline'), 'flex flex-wrap items-end gap-3');
-	assert.equal(formLayoutClassName('contents'), 'contents');
-}
-
-/**
- * Checks label and feedback associations in both supported field orientations.
- */
-function fieldLayoutAssociatesFeedback(): void {
-	for (const orientation of ['vertical', 'horizontal'] as const) {
+test(
+	'mapped input control forwards its value and accessibility props',
+	/**
+	 * Checks that the mapped input retains labels, descriptions, and error accessibility attributes.
+	 */
+	function mappedInputForwardsAccessibilityProps(): void {
 		const markup = renderToStaticMarkup(
-			React.createElement(FormFieldLayout, {
-				label: 'Email',
-				htmlFor: 'email',
-				required: true,
-				orientation,
-				description: 'Used for account updates.',
-				error: 'Enter a valid email.',
-				children: React.createElement('input', { id: 'email' }),
+			React.createElement(MappedFormControl, {
+				field: { type: 'input', label: 'Email', name: 'email', description: 'Account email.', error: 'Required.', ariaLabel: 'Account email', value: 'a@example.com' },
 			}),
 		);
-		assert.match(markup, /<label[^>]*for="email"[^>]*>Email[\s\S]*<span aria-hidden="true"[^>]*>\*<\/span><span class="sr-only"> \(required\)<\/span>/);
-		assert.match(markup, /id="email-description"/);
-		assert.match(markup, /id="email-error"[^>]*role="alert"[^>]*aria-live="polite"/);
-	}
-}
+		assert.match(markup, /id="email"/);
+		assert.match(markup, /aria-label="Account email"/);
+		assert.match(markup, /aria-describedby="email-description email-error"/);
+		assert.match(markup, /aria-invalid="true"/);
+		assert.match(markup, /value="a@example\.com"/);
+	},
+);
+// @terra-test-id styling.components.forms.control-changes
+test(
+	'mapped input, textarea, slider, and checkbox controls forward values',
+	/**
+	 * Exercises mapped input, checkbox, and selection callbacks with actual control values.
+	 */
+	function mappedControlsForwardChanges(): void {
+		const inputVals: string[] = [];
+		(
+			MappedFormControl({ field: { type: 'input', label: 'Name', onValueChange: val => inputVals.push(val) } }) as React.ReactElement<{
+				onChange?: (event: { currentTarget: { value: string } }) => void;
+			}>
+		).props.onChange?.({ currentTarget: { value: 'Ada' } });
+		assert.deepEqual(inputVals, ['Ada']);
 
-/**
- * Checks absent, unlinked, and explicitly identified mapped-field errors.
- */
-function mappedFieldErrHasOptionalLinkedAlert(): void {
-	assert.equal(renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email' } })), '');
-	assert.match(
-		renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email', error: 'Required.' } })),
-		/id="email-error" role="alert" aria-live="polite"[^>]*>Required\.<\/p>/,
-	);
-	assert.match(renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', id: 'email-id', error: 'Invalid.' } })), /id="email-id-error"/);
-}
+		const textareaVals: string[] = [];
+		(
+			MappedFormControl({ field: { type: 'textarea', label: 'Notes', onValueChange: val => textareaVals.push(val) } }) as React.ReactElement<{
+				onChange?: (event: { currentTarget: { value: string } }) => void;
+			}>
+		).props.onChange?.({ currentTarget: { value: 'hello' } });
+		assert.deepEqual(textareaVals, ['hello']);
 
-/**
- * Checks that the mapped input retains labels, descriptions, and error accessibility attributes.
- */
-function mappedInputForwardsAccessibilityProps(): void {
-	const markup = renderToStaticMarkup(
-		React.createElement(MappedFormControl, {
-			field: { type: 'input', label: 'Email', name: 'email', description: 'Account email.', error: 'Required.', ariaLabel: 'Account email', value: 'a@example.com' },
-		}),
-	);
-	assert.match(markup, /id="email"/);
-	assert.match(markup, /aria-label="Account email"/);
-	assert.match(markup, /aria-describedby="email-description email-error"/);
-	assert.match(markup, /aria-invalid="true"/);
-	assert.match(markup, /value="a@example\.com"/);
-}
+		const sliderVals: number[] = [];
+		const slider = MappedFormControl({ field: { type: 'slider', label: 'Volume', onValueChange: val => sliderVals.push(val) } }) as React.ReactElement<{ onValueChange?: (vals: number[]) => void }>;
+		slider.props.onValueChange?.([]);
+		slider.props.onValueChange?.([7, 9]);
+		assert.deepEqual(sliderVals, [7]);
 
-/**
- * Exercises mapped input, checkbox, and selection callbacks with actual control values.
- */
-function mappedControlsForwardChanges(): void {
-	const inputVals: string[] = [];
-	(
-		MappedFormControl({ field: { type: 'input', label: 'Name', onValueChange: val => inputVals.push(val) } }) as React.ReactElement<{
-			onChange?: (event: { currentTarget: { value: string } }) => void;
-		}>
-	).props.onChange?.({ currentTarget: { value: 'Ada' } });
-	assert.deepEqual(inputVals, ['Ada']);
-
-	const textareaVals: string[] = [];
-	(
-		MappedFormControl({ field: { type: 'textarea', label: 'Notes', onValueChange: val => textareaVals.push(val) } }) as React.ReactElement<{
-			onChange?: (event: { currentTarget: { value: string } }) => void;
-		}>
-	).props.onChange?.({ currentTarget: { value: 'hello' } });
-	assert.deepEqual(textareaVals, ['hello']);
-
-	const sliderVals: number[] = [];
-	const slider = MappedFormControl({ field: { type: 'slider', label: 'Volume', onValueChange: val => sliderVals.push(val) } }) as React.ReactElement<{ onValueChange?: (vals: number[]) => void }>;
-	slider.props.onValueChange?.([]);
-	slider.props.onValueChange?.([7, 9]);
-	assert.deepEqual(sliderVals, [7]);
-
-	const checkboxVals: boolean[] = [];
-	const checkbox = MappedFormControl({ field: { type: 'checkbox', label: 'Enabled', onCheckedChange: val => checkboxVals.push(val) } }) as React.ReactElement<{
-		onCheckedChange?: (val: boolean | 'indeterminate') => void;
-	}>;
-	checkbox.props.onCheckedChange?.('indeterminate');
-	checkbox.props.onCheckedChange?.(true);
-	assert.deepEqual(checkboxVals, [false, true]);
-}
-
-/**
- * Checks confirmation actions preserve disabled and busy states and both callbacks.
- */
-function confirmationActionsExposeStatesAndCallbacks(): void {
-	let cancelled = 0;
-	let confirmed = 0;
-	const element = ConfirmationActions({
-		onCancel: () => cancelled++,
-		onConfirm: () => confirmed++,
-		busy: true,
-		cancelLabel: 'Back',
-		confirmLabel: 'Apply',
-		busyLabel: 'Applying…',
-		confirmDisabled: true,
-	});
-	const markup = renderToStaticMarkup(element);
-	assert.match(markup, />Back<\/button>/);
-	assert.match(markup, />Applying…<\/button>/);
-	assert.match(markup, /disabled=""/);
-	const [cancel, confirm] = React.Children.toArray(element.props.children) as React.ReactElement<{ onClick?: () => void }>[];
-	cancel.props.onClick?.();
-	confirm.props.onClick?.();
-	assert.equal(cancelled, 1);
-	assert.equal(confirmed, 1);
-}
+		const checkboxVals: boolean[] = [];
+		const checkbox = MappedFormControl({ field: { type: 'checkbox', label: 'Enabled', onCheckedChange: val => checkboxVals.push(val) } }) as React.ReactElement<{
+			onCheckedChange?: (val: boolean | 'indeterminate') => void;
+		}>;
+		checkbox.props.onCheckedChange?.('indeterminate');
+		checkbox.props.onCheckedChange?.(true);
+		assert.deepEqual(checkboxVals, [false, true]);
+	},
+);
+// @terra-test-id styling.components.forms.confirmation-actions
+test(
+	'confirmation actions render busy and disabled states and preserve callbacks',
+	/**
+	 * Checks confirmation actions preserve disabled and busy states and both callbacks.
+	 */
+	function confirmationActionsExposeStatesAndCallbacks(): void {
+		let cancelled = 0;
+		let confirmed = 0;
+		const element = ConfirmationActions({
+			onCancel: () => cancelled++,
+			onConfirm: () => confirmed++,
+			busy: true,
+			cancelLabel: 'Back',
+			confirmLabel: 'Apply',
+			busyLabel: 'Applying…',
+			confirmDisabled: true,
+		});
+		const markup = renderToStaticMarkup(element);
+		assert.match(markup, />Back<\/button>/);
+		assert.match(markup, />Applying…<\/button>/);
+		assert.match(markup, /disabled=""/);
+		const [cancel, confirm] = React.Children.toArray(element.props.children) as React.ReactElement<{ onClick?: () => void }>[];
+		cancel.props.onClick?.();
+		confirm.props.onClick?.();
+		assert.equal(cancelled, 1);
+		assert.equal(confirmed, 1);
+	},
+);
 
 // hygiene-ignore single-use -- Keep this named test callback so its focused assertions and TSDoc remain together for failures and maintenance.
 /**

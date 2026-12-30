@@ -31,23 +31,23 @@ COMPONENTS
 
 // @terra-test-source styling.components.ui.drawer.overlay
 /**
- * Renders the dimmed overlay behind an open drawer.
- * className: - Additional classes for the overlay surface.
- *
- * @param attrs - Remaining Radix attributes forwarded to the primitive.
- * @param ref - Forwarded reference to the overlay element.
- *
- * @return The styled drawer overlay.
- */
-function DrawerOverlayRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>, ref: React.ForwardedRef<React.ElementRef<typeof DrawerPrimitive.Overlay>>): React.JSX.Element {
-	const { className, ...otherProps } = attrs;
-	return <DrawerPrimitive.Overlay ref={ref} className={cn('fixed inset-0 z-50 bg-black/80', className)} {...otherProps} />;
-}
-
-/**
  * Drawer backdrop overlay element.
  */
-const DrawerOverlay = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Overlay>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>>(DrawerOverlayRender);
+const DrawerOverlay = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Overlay>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>>(
+	/**
+	 * Renders the dimmed overlay behind an open drawer.
+	 * className: - Additional classes for the overlay surface.
+	 *
+	 * @param attrs - Remaining Radix attributes forwarded to the primitive.
+	 * @param ref - Forwarded reference to the overlay element.
+	 *
+	 * @return The styled drawer overlay.
+	 */
+	function DrawerOverlayRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>, ref: React.ForwardedRef<React.ElementRef<typeof DrawerPrimitive.Overlay>>): React.JSX.Element {
+		const { className, ...otherProps } = attrs;
+		return <DrawerPrimitive.Overlay ref={ref} className={cn('fixed inset-0 z-50 bg-black/80', className)} {...otherProps} />;
+	},
+);
 
 // @terra-test-source styling.components.ui.drawer.content
 // hygiene-ignore single-use -- Keep DrawerContentRender as a named React component to preserve its identity. TSDoc: Renders drawer content inside a portal with its overlay and handle.
