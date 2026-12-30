@@ -116,17 +116,19 @@ function mappedInputForwardsAccessibilityProps(): void {
  */
 function mappedControlsForwardChanges(): void {
 	const inputVals: string[] = [];
-	const input = MappedFormControl({ field: { type: 'input', label: 'Name', onValueChange: val => inputVals.push(val) } }) as React.ReactElement<{
-		onChange?: (event: { currentTarget: { value: string } }) => void;
-	}>;
-	input.props.onChange?.({ currentTarget: { value: 'Ada' } });
+	(
+		MappedFormControl({ field: { type: 'input', label: 'Name', onValueChange: val => inputVals.push(val) } }) as React.ReactElement<{
+			onChange?: (event: { currentTarget: { value: string } }) => void;
+		}>
+	).props.onChange?.({ currentTarget: { value: 'Ada' } });
 	assert.deepEqual(inputVals, ['Ada']);
 
 	const textareaVals: string[] = [];
-	const textarea = MappedFormControl({ field: { type: 'textarea', label: 'Notes', onValueChange: val => textareaVals.push(val) } }) as React.ReactElement<{
-		onChange?: (event: { currentTarget: { value: string } }) => void;
-	}>;
-	textarea.props.onChange?.({ currentTarget: { value: 'hello' } });
+	(
+		MappedFormControl({ field: { type: 'textarea', label: 'Notes', onValueChange: val => textareaVals.push(val) } }) as React.ReactElement<{
+			onChange?: (event: { currentTarget: { value: string } }) => void;
+		}>
+	).props.onChange?.({ currentTarget: { value: 'hello' } });
 	assert.deepEqual(textareaVals, ['hello']);
 
 	const sliderVals: number[] = [];

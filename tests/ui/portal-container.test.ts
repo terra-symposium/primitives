@@ -23,8 +23,7 @@ import { PortalContainerProvider } from '@terra-symposium/styling/ui';
  * @returns A stable output element carrying the container identifier.
  */
 function ContainerProbe(): React.JSX.Element {
-	const container = usePortalContainer();
-	return React.createElement('output', { 'data-container': container?.id ?? 'none' });
+	return React.createElement('output', { 'data-container': usePortalContainer()?.id ?? 'none' });
 }
 
 /*//////////////////////////////////////////////////
@@ -34,31 +33,28 @@ TESTS
 // @terra-test-id styling.components.ui.portal-container.hook
 // @terra-test-id styling.components.ui.portal-container.provider
 test('portal target lookup is empty outside the provider and follows its current container', () => {
-	const outside = renderToStaticMarkup(React.createElement(ContainerProbe));
-	const tgt = { id: 'dialog-root' } as HTMLElement;
-	const inside = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: tgt, children: React.createElement(ContainerProbe) }));
-	const pending = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: null, children: React.createElement(ContainerProbe) }));
-
-	assert.equal(outside, '<output data-container="none"></output>');
-	assert.equal(inside, '<output data-container="dialog-root"></output>');
-	assert.equal(pending, '<output data-container="none"></output>');
+	assert.equal(renderToStaticMarkup(React.createElement(ContainerProbe)), '<output data-container="none"></output>');
+	assert.equal(
+		renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: { id: 'dialog-root' } as HTMLElement, children: React.createElement(ContainerProbe) })),
+		'<output data-container="dialog-root"></output>',
+	);
+	assert.equal(renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: null, children: React.createElement(ContainerProbe) })), '<output data-container="none"></output>');
 });
 
 // @terra-test-id styling.components.ui.portal-container.portal
 test('created portal uses the nearest target by default and preserves an explicit target override', () => {
-	function PortalProbe({ container, children }: { container?: Element | DocumentFragment | null; children?: React.ReactNode }): React.JSX.Element {
-		const tgt = container as HTMLElement | null | undefined;
-		return React.createElement('section', { 'data-portal-target': tgt?.id ?? 'none' }, children);
-	}
-
-	const ScopedPortal = createTerraPortal(PortalProbe);
+	const ScopedPortal = createTerraPortal(function PortalProbe({ container, children }: { container?: Element | DocumentFragment | null; children?: React.ReactNode }): React.JSX.Element {
+		return React.createElement('section', { 'data-portal-target': (container as HTMLElement | null | undefined)?.id ?? 'none' }, children);
+	});
 	const defaultTgt = { id: 'dialog-root' } as HTMLElement;
-	const explicitTgt = { id: 'popover-root' } as HTMLElement;
-	const defaultMarkup = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: defaultTgt, children: React.createElement(ScopedPortal, null, 'dialog') }));
-	const explicitMarkup = renderToStaticMarkup(
-		React.createElement(PortalContainerProvider, { container: defaultTgt, children: React.createElement(ScopedPortal, { container: explicitTgt }, 'popover') }),
+	assert.equal(
+		renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: defaultTgt, children: React.createElement(ScopedPortal, null, 'dialog') })),
+		'<section data-portal-target="dialog-root">dialog</section>',
 	);
-
-	assert.equal(defaultMarkup, '<section data-portal-target="dialog-root">dialog</section>');
-	assert.equal(explicitMarkup, '<section data-portal-target="popover-root">popover</section>');
+	assert.equal(
+		renderToStaticMarkup(
+			React.createElement(PortalContainerProvider, { container: defaultTgt, children: React.createElement(ScopedPortal, { container: { id: 'popover-root' } as HTMLElement }, 'popover') }),
+		),
+		'<section data-portal-target="popover-root">popover</section>',
+	);
 });

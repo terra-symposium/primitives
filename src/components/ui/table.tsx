@@ -54,104 +54,6 @@ function renderTable(tableProps: React.HTMLAttributes<HTMLTableElement> & { size
 	);
 }
 
-// @terra-test-source styling.components.ui.table.header
-/**
- * Renders the table header section and its row separators.
- *
- * @param headerProps - Native table-section attributes and children.
- * @param ref - Ref forwarded to the table header element.
- *
- * @return A styled table header section.
- */
-function renderTableHeader(headerProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
-	const { className, ...props } = headerProps;
-	return <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />;
-}
-
-// @terra-test-source styling.components.ui.table.body
-/**
- * Renders table body rows and removes the final row border.
- *
- * @param bodyProps - Native table-section attributes and children.
- * @param ref - Ref forwarded to the table body element.
- *
- * @return A styled table body section.
- */
-function renderTableBody(bodyProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
-	const { className, ...props } = bodyProps;
-	return <tbody ref={ref} className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
-}
-
-// @terra-test-source styling.components.ui.table.footer
-/**
- * Renders the table footer with shared border and background styles.
- *
- * @param footerProps - Native table-section attributes and children.
- * @param ref - Ref forwarded to the table footer element.
- *
- * @return A styled table footer section.
- */
-function renderTableFooter(footerProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
-	const { className, ...props } = footerProps;
-	return <tfoot ref={ref} className={cn('border-t bg-gray-100/50 font-medium dark:bg-gray-800/50 [&>tr]:last:border-b-0', className)} {...props} />;
-}
-
-// @terra-test-source styling.components.ui.table.row
-/**
- * Renders a table row with shared border and hover treatment.
- *
- * @param rowProps - Native table-row attributes and children.
- * @param ref - Ref forwarded to the table row element.
- *
- * @return A styled table row.
- */
-function renderTableRow(rowProps: React.HTMLAttributes<HTMLTableRowElement>, ref: React.ForwardedRef<HTMLTableRowElement>): React.JSX.Element {
-	const { className, ...props } = rowProps;
-	return <tr ref={ref} className={cn('border-b border-primary-6 transition-colors hover:bg-primary-2 data-[state=selected]:bg-primary-2', className)} {...props} />;
-}
-
-// @terra-test-source styling.components.ui.table.head-cell
-/**
- * Renders a table header cell with shared alignment and spacing.
- *
- * @param headProps - Native table-cell header attributes and children.
- * @param ref - Ref forwarded to the header cell element.
- *
- * @return A styled table header cell.
- */
-function renderTableHead(headProps: React.ThHTMLAttributes<HTMLTableCellElement>, ref: React.ForwardedRef<HTMLTableCellElement>): React.JSX.Element {
-	const { className, ...props } = headProps;
-	return <th ref={ref} className={cn('h-12 px-4 text-left align-middle font-medium text-primary-11 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
-}
-
-// @terra-test-source styling.components.ui.table.cell
-/**
- * Renders a table data cell with shared spacing and print styles.
- *
- * @param cellProps - Native table-cell attributes and children.
- * @param ref - Ref forwarded to the data cell element.
- *
- * @return A styled table data cell.
- */
-function renderTableCell(cellProps: React.TdHTMLAttributes<HTMLTableCellElement>, ref: React.ForwardedRef<HTMLTableCellElement>): React.JSX.Element {
-	const { className, ...props } = cellProps;
-	return <td ref={ref} className={cn('p-4 align-middle print:p-2 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
-}
-
-// @terra-test-source styling.components.ui.table.caption
-/**
- * Renders a table caption with shared muted typography.
- *
- * @param captionProps - Native caption attributes and text.
- * @param ref - Ref forwarded to the caption element.
- *
- * @return A styled table caption.
- */
-function renderTableCaption(captionProps: React.HTMLAttributes<HTMLTableCaptionElement>, ref: React.ForwardedRef<HTMLTableCaptionElement>): React.JSX.Element {
-	const { className, ...props } = captionProps;
-	return <caption ref={ref} className={cn('mt-4 text-sm text-gray-500 dark:text-gray-400', className)} {...props} />;
-}
-
 /**
  * Table container primitive.
  *
@@ -159,46 +61,143 @@ function renderTableCaption(captionProps: React.HTMLAttributes<HTMLTableCaptionE
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { size?: 'default' | 'xs' }>(renderTable);
 
 /**
- * Table header primitive (`<thead>`).
- *
+ * Renders the table header section and its row separators.
  */
-const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(renderTableHeader);
+const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
+	// @terra-test-source styling.components.ui.table.header
+	/**
+	 * Renders the table header section and its row separators.
+	 *
+	 * @param headerProps - Native table-section attributes and children.
+	 * @param ref - Ref forwarded to the table header element.
+	 *
+	 * @return A styled table header section.
+	 */
+	function renderTableHeader(headerProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
+		const { className, ...props } = headerProps;
+		return <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />;
+	},
+);
 
 /**
- * Table body primitive (`<tbody>`).
- *
+ * Renders table body rows and removes the final row border.
  */
-const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(renderTableBody);
+const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
+	// @terra-test-source styling.components.ui.table.body
+	/**
+	 * Renders table body rows and removes the final row border.
+	 *
+	 * @param bodyProps - Native table-section attributes and children.
+	 * @param ref - Ref forwarded to the table body element.
+	 *
+	 * @return A styled table body section.
+	 */
+	function renderTableBody(bodyProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
+		const { className, ...props } = bodyProps;
+		return <tbody ref={ref} className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
+	},
+);
 
 /**
- * Table footer primitive (`<tfoot>`).
- *
+ * Renders the table footer with shared border and background styles.
  */
-const TableFooter = Object.assign(React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(renderTableFooter), { displayName: 'TableFooter' });
+const TableFooter = Object.assign(
+	React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
+		// @terra-test-source styling.components.ui.table.footer
+		/**
+		 * Renders the table footer with shared border and background styles.
+		 *
+		 * @param footerProps - Native table-section attributes and children.
+		 * @param ref - Ref forwarded to the table footer element.
+		 *
+		 * @return A styled table footer section.
+		 */
+		function renderTableFooter(footerProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
+			const { className, ...props } = footerProps;
+			return <tfoot ref={ref} className={cn('border-t bg-gray-100/50 font-medium dark:bg-gray-800/50 [&>tr]:last:border-b-0', className)} {...props} />;
+		},
+	),
+	{ displayName: 'TableFooter' },
+);
 
 /**
- * Table row primitive (`<tr>`).
- *
+ * Renders a table row with shared border and hover treatment.
  */
-const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(renderTableRow);
+const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
+	// @terra-test-source styling.components.ui.table.row
+	/**
+	 * Renders a table row with shared border and hover treatment.
+	 *
+	 * @param rowProps - Native table-row attributes and children.
+	 * @param ref - Ref forwarded to the table row element.
+	 *
+	 * @return A styled table row.
+	 */
+	function renderTableRow(rowProps: React.HTMLAttributes<HTMLTableRowElement>, ref: React.ForwardedRef<HTMLTableRowElement>): React.JSX.Element {
+		const { className, ...props } = rowProps;
+		return <tr ref={ref} className={cn('border-b border-primary-6 transition-colors hover:bg-primary-2 data-[state=selected]:bg-primary-2', className)} {...props} />;
+	},
+);
 
 /**
- * Table header cell primitive (`<th>`).
- *
+ * Renders a table header cell with shared alignment and spacing.
  */
-const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(renderTableHead);
+const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
+	// @terra-test-source styling.components.ui.table.head-cell
+	/**
+	 * Renders a table header cell with shared alignment and spacing.
+	 *
+	 * @param headProps - Native table-cell header attributes and children.
+	 * @param ref - Ref forwarded to the header cell element.
+	 *
+	 * @return A styled table header cell.
+	 */
+	function renderTableHead(headProps: React.ThHTMLAttributes<HTMLTableCellElement>, ref: React.ForwardedRef<HTMLTableCellElement>): React.JSX.Element {
+		const { className, ...props } = headProps;
+		return <th ref={ref} className={cn('h-12 px-4 text-left align-middle font-medium text-primary-11 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
+	},
+);
 
 /**
- * Table cell primitive (`<td>`).
- *
+ * Renders a table data cell with shared spacing and print styles.
  */
-const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<HTMLTableCellElement>>(renderTableCell);
+const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<HTMLTableCellElement>>(
+	// @terra-test-source styling.components.ui.table.cell
+	/**
+	 * Renders a table data cell with shared spacing and print styles.
+	 *
+	 * @param cellProps - Native table-cell attributes and children.
+	 * @param ref - Ref forwarded to the data cell element.
+	 *
+	 * @return A styled table data cell.
+	 */
+	function renderTableCell(cellProps: React.TdHTMLAttributes<HTMLTableCellElement>, ref: React.ForwardedRef<HTMLTableCellElement>): React.JSX.Element {
+		const { className, ...props } = cellProps;
+		return <td ref={ref} className={cn('p-4 align-middle print:p-2 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
+	},
+);
 
 /**
- * Table caption primitive (`<caption>`).
- *
+ * Renders a table caption with shared muted typography.
  */
-const TableCaption = Object.assign(React.forwardRef<HTMLTableCaptionElement, React.HTMLAttributes<HTMLTableCaptionElement>>(renderTableCaption), { displayName: 'TableCaption' });
+const TableCaption = Object.assign(
+	React.forwardRef<HTMLTableCaptionElement, React.HTMLAttributes<HTMLTableCaptionElement>>(
+		// @terra-test-source styling.components.ui.table.caption
+		/**
+		 * Renders a table caption with shared muted typography.
+		 *
+		 * @param captionProps - Native caption attributes and text.
+		 * @param ref - Ref forwarded to the caption element.
+		 *
+		 * @return A styled table caption.
+		 */
+		function renderTableCaption(captionProps: React.HTMLAttributes<HTMLTableCaptionElement>, ref: React.ForwardedRef<HTMLTableCaptionElement>): React.JSX.Element {
+			const { className, ...props } = captionProps;
+			return <caption ref={ref} className={cn('mt-4 text-sm text-gray-500 dark:text-gray-400', className)} {...props} />;
+		},
+	),
+	{ displayName: 'TableCaption' },
+);
 Table.displayName = 'Table';
 TableHeader.displayName = 'TableHeader';
 TableBody.displayName = 'TableBody';

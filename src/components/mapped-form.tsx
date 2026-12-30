@@ -150,18 +150,6 @@ function fieldErrMsg(name: string, issue: unknown, fields: readonly MappedFormFi
 }
 
 /**
- * Returns mapped fields from either the flat or grouped field configuration.
- *
- * @param data - Flat field list or grouped field configuration.
- *
- * @returns Flat field list in declared group order.
- */
-function flattenFields(data: readonly MappedFormField[] | MappedFormFieldsData): MappedFormField[] {
-	if (isGroupedFields(data)) return data.groups.flatMap(g => g.fields);
-	return [...data];
-}
-
-/**
  * Narrows mapped field data to the grouped configuration shape.
  *
  * @param data - Flat or grouped field configuration.
@@ -342,7 +330,7 @@ export function MappedForm<TInput extends FieldValues, TResult = unknown>({
 	const [err, setErr] = React.useState<string | null>(null);
 	const [success, setSuccess] = React.useState<string | null>(null);
 	const fields = typeof dataCfg === 'function' ? dataCfg(form) : (dataCfg ?? []);
-	const flatFields = flattenFields(fields);
+	const flatFields = isGroupedFields(fields) ? fields.groups.flatMap(g => g.fields) : [...fields];
 	const fieldsWithErrs = withFieldErrs(fields, form);
 	const fieldErrs = Object.entries(form.formState.errors).map(([n, i]) => fieldErrMsg(n, i, flatFields));
 	return (
