@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { propsOf } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
@@ -30,20 +31,15 @@ import {
 	SearchEmpty,
 } from '../../src/components/ui/index.js';
 
-/**
- * Props observed from the real wrapped element, with children kept as React nodes.
- */
-type Props = { children?: React.ReactNode; [key: string]: unknown };
-
-/**
- * Reads an actual element produced by the component under test.
- */
-function propsOf(element: React.ReactElement): Props {
-	return element.props as Props;
-}
+// TYPES
+import type { ObservedProps as Props } from '../helpers/element-inspection.js';
 
 /**
  * Collects rendered child elements while excluding text and empty nodes.
+ *
+ * @param children - React children returned by the component under test.
+ *
+ * @returns The actual child elements, excluding text and empty values.
  */
 function elementsOf(children: React.ReactNode): React.ReactElement<Props>[] {
 	return React.Children.toArray(children).filter(React.isValidElement<Props>);
@@ -78,12 +74,14 @@ it('renders a controlled command input and only shows its clear control when act
 	assert.match(withClear, /aria-label="Clear search query"/u);
 	assert.match(withClear, /pr-8/u);
 
-	const withoutClear = renderToStaticMarkup(
-		<Command>
-			<CommandInput value='' placeholder='Search actions' onClear={onClear} />
-		</Command>,
+	assert.doesNotMatch(
+		renderToStaticMarkup(
+			<Command>
+				<CommandInput value='' placeholder='Search actions' onClear={onClear} />
+			</Command>,
+		),
+		/aria-label="Clear search query"/u,
 	);
-	assert.doesNotMatch(withoutClear, /aria-label="Clear search query"/u);
 });
 
 // @terra-test-id styling.components.ui.command.list

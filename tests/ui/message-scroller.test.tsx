@@ -16,6 +16,13 @@ import test from 'node:test';
 import React from 'react';
 import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '../../src/components/ui/message-scroller.js';
 
+/**
+ * Renders the actual nested scroller components for markup and attribute assertions.
+ *
+ * @param children - Message content to include inside the viewport.
+ *
+ * @returns Server-rendered scroller markup.
+ */
 function renderScroller(children: React.ReactNode): string {
 	return renderToStaticMarkup(
 		React.createElement(
@@ -48,27 +55,21 @@ test('provider supplies the context required by the scroller composition', () =>
 
 // @terra-test-id styling.components.ui.message-scroller.root
 test('root adds its slot, base layout, caller class, and forwarded attributes', () => {
-	const markup = renderScroller('Hello');
-
-	assert.match(markup, /<div data-slot="message-scroller" class="relative flex size-full min-h-0 flex-col overflow-hidden thread-extra" id="thread" data-pending-scroll="">/u);
+	assert.match(renderScroller('Hello'), /<div data-slot="message-scroller" class="relative flex size-full min-h-0 flex-col overflow-hidden thread-extra" id="thread" data-pending-scroll="">/u);
 });
 
 // @terra-test-id styling.components.ui.message-scroller.viewport
 test('viewport keeps accessible defaults and merges caller attributes and classes', () => {
-	const markup = renderScroller('Hello');
-
 	assert.match(
-		markup,
+		renderScroller('Hello'),
 		/<div role="region" aria-label="Thread messages" tabindex="0" data-slot="message-scroller-viewport" class="size-full min-h-0 min-w-0 overflow-y-auto overscroll-contain viewport-extra" data-pending-scroll="">/u,
 	);
 });
 
 // @terra-test-id styling.components.ui.message-scroller.content
 test('content supplies its slot, column layout, spacer, and forwarded child content', () => {
-	const markup = renderScroller(React.createElement('p', { 'data-kind': 'message' }, 'Hello'));
-
 	assert.match(
-		markup,
+		renderScroller(React.createElement('p', { 'data-kind': 'message' }, 'Hello')),
 		/<div role="log" aria-relevant="additions" data-slot="message-scroller-content" class="flex h-max min-h-full flex-col content-extra"><p data-kind="message">Hello<\/p><div aria-hidden="true" data-message-scroller-spacer="" hidden=""><\/div><\/div>/u,
 	);
 });

@@ -6,8 +6,8 @@ settings:
 
 overrides:
   '@terra-symposium/docs': 0.6.10
-  '@terra-symposium/docs>@terra-symposium/boundaries': 0.2.3
-  '@terra-symposium/docs>@terra-symposium/styling': 0.2.0
+  '@terra-symposium/docs>@terra-symposium/boundaries': 0.3.1
+  '@terra-symposium/docs>@terra-symposium/styling': 0.4.0
   '@terra-symposium/docs>react-leaflet': 5.0.0
 
 importers:
@@ -2634,10 +2634,6 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: { integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w== }
 
-  '@tabby_ai/hijri-converter@1.0.5':
-    resolution: { integrity: sha512-r5bClKrcIusDoo049dSL8CawnHR6mRdDwhlQuIgZRNty68q0x8k3Lf1BtPAMxRf/GgnHBnIO4ujd3+GQdLWzxQ== }
-    engines: { node: '>=16.0.0' }
-
   '@tailwindcss/typography@0.5.20':
     resolution: { integrity: sha512-hwbzQuNUfcPvbegQFatVPl/MY/tcM9KLl963hQ5laJKPh81TEZ1+dNG9PirGvcaDBkp+BCshExAyKVPW91dozw== }
     peerDependencies:
@@ -2686,8 +2682,8 @@ packages:
     engines: { node: '>=24.12.0' }
     hasBin: true
 
-  '@terra-symposium/styling@0.2.0':
-    resolution: { integrity: sha512-K2q/YpO9+JtaXhjHgTQ4pgbuV8OZfHbuz7ivXSCJffi97PzqkU3Tbyy8EkiGZ8eRMAnL+UtynkUYgx+86sH0Kw== }
+  '@terra-symposium/styling@0.4.0':
+    resolution: { integrity: sha512-OVi0mLDpHsmo6YM9dkXaYsoXrHGu3WBujwSlWnD0FSaJGLDYKtUzdVhCR5kI+NDduMJlhg4EHPvwAB/UJyi8wQ== }
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -3245,9 +3241,6 @@ packages:
   collapse-white-space@2.1.0:
     resolution: { integrity: sha512-loKTxY1zCOuG4j9f6EPnuyyYkf58RnhhWTvRoZEokgB+WbdXehfjFviyOVYkqzEWz1Q5kRiZdBYS5SwxbQYwzw== }
 
-  colorjs.io@0.5.2:
-    resolution: { integrity: sha512-twmVoizEW7ylZSN32OgKdXRmo1qg+wT5/6C3xu5b9QsWzSFAhHLn2xd8ro0diCsKfCj1RdaTP/nrcW+vAoQPIw== }
-
   colorjs.io@0.7.1:
     resolution: { integrity: sha512-LY7OHnJZxHwT5UlzNa9bbhHHDbzB6yE5+3MIPwJEQKRvSCt/T4G7epsj+9j2BExUIIfXFIJGsIXUKdfrK9Q5tA== }
 
@@ -3391,9 +3384,6 @@ packages:
   data-view-byte-offset@1.0.1:
     resolution: { integrity: sha512-BS8PfmtDGnrgYdOonGZQdLZslWIeCGFP9tpan0hi1Co2Zr2NKADsvGYA8XxuG/4UWgJ6Cjtv+YJnB6MM69QGlQ== }
     engines: { node: '>= 0.4' }
-
-  date-fns-jalali@4.1.0-0:
-    resolution: { integrity: sha512-hTIP/z+t+qKwBDcmmsnmjWTduxCg+5KfdqWQvb2X/8C9+knYY6epN/pfxdDuyVlSVeFz0sM5eEfwIUQ70U4ckg== }
 
   date-fns@4.4.0:
     resolution: { integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w== }
@@ -4973,12 +4963,6 @@ packages:
       '@types/react':
         optional: true
 
-  react-day-picker@9.14.0:
-    resolution: { integrity: sha512-tBaoDWjPwe0M5pGrum4H0SR6Lyk+BO9oHnp9JbKpGKW2mlraNPgP9BMfsg5pWpwrssARmeqk7YBl2oXutZTaHA== }
-    engines: { node: '>=18' }
-    peerDependencies:
-      react: '>=16.8.0'
-
   react-dom@19.3.1:
     resolution: { integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ== }
     peerDependencies:
@@ -5378,9 +5362,6 @@ packages:
     engines: { node: '>=16' }
     hasBin: true
 
-  tailwind-merge@2.6.2:
-    resolution: { integrity: sha512-o2TX9QB8K2cfaJYgMwv96uAUQK5SqpRJHD2vGDK5nyF/tk9PQTZFpwgsDsySQjlIbYdZ6ZDkk5W+bSuWSe92AA== }
-
   tailwind-merge@3.7.1:
     resolution: { integrity: sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ== }
 
@@ -5388,11 +5369,6 @@ packages:
     resolution: { integrity: sha512-bl6mpH3T7I3UFxuvDEXLxy/VuFxBk5bbzplh7tXI68mwMokNYd1t9qPBHlnyTwfa4JGC4zP516I1hYYtQ/vspA== }
     peerDependencies:
       tailwindcss: '>=3.0.0 || insiders'
-
-  tailwindcss-scrim-gradients@0.4.2:
-    resolution: { integrity: sha512-ED7so7nOvwbKyikmOgkRNQAvDyYMVxQK6USQvboqN3tF9y28NObiK1YFS1ovC0kZ3kzWcf1LJvAgY/ZdDNosZg== }
-    peerDependencies:
-      tailwindcss: ^3.0.0 || ^4.0.0
 
   tailwindcss-scrim-gradients@1.0.1:
     resolution: { integrity: sha512-El0dpzTekE76T4QAoRrJuUYhQiSzHDpPwNGCw2c3giJVfI9F4MW69bnArF29JHLDEh0rtTTnyPOznQghKirZig== }
@@ -7002,10 +6978,6 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@headlessui/tailwindcss@0.2.2(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1))':
-    dependencies:
-      tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
-
   '@headlessui/tailwindcss@0.2.2(tailwindcss@4.3.5)':
     dependencies:
       tailwindcss: 4.3.5
@@ -8330,13 +8302,6 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@tabby_ai/hijri-converter@1.0.5': {}
-
-  '@tailwindcss/typography@0.5.20(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1))':
-    dependencies:
-      postcss-selector-parser: 6.0.10
-      tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
-
   '@tailwindcss/typography@0.5.20(tailwindcss@4.3.5)':
     dependencies:
       postcss-selector-parser: 6.0.10
@@ -8379,8 +8344,8 @@ snapshots:
       '@portabletext/editor': 7.9.0(@types/react@19.3.3)(react@19.3.1)
       '@radix-ui/react-popover': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-table': 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@terra-symposium/boundaries': 0.2.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@terra-symposium/styling': 0.2.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tsx@4.23.15)(yaml@2.9.1)
+      '@terra-symposium/boundaries': 0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@terra-symposium/styling': 0.4.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@uiw/codemirror-theme-github': 4.25.14(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.2)
       '@xstate/react': 6.1.0(@types/react@19.3.3)(react@19.3.1)(xstate@5.33.5)
       '@xyflow/react': 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8457,10 +8422,10 @@ snapshots:
     dependencies:
       yaml: 2.9.1
 
-  '@terra-symposium/styling@0.2.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tsx@4.23.15)(yaml@2.9.1)':
+  '@terra-symposium/styling@0.4.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@carbon/icons-react': 11.90.0(react@19.3.1)
-      '@headlessui/tailwindcss': 0.2.2(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1))
+      '@carbon/icons-react': 11.92.0(react@19.3.1)
+      '@headlessui/tailwindcss': 0.2.2(tailwindcss@4.3.5)
       '@radix-ui/colors': 3.0.0
       '@radix-ui/react-accordion': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-alert-dialog': 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8485,12 +8450,12 @@ snapshots:
       '@radix-ui/react-toggle-group': 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-tooltip': 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@shadcn/react': 0.3.1(@types/react@19.3.3)(react@19.3.1)
-      '@tailwindcss/typography': 0.5.20(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1))
-      bezier-easing: 2.1.0
+      '@tailwindcss/typography': 0.5.20(tailwindcss@4.3.5)
+      bezier-easing: 3.2.0
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       cmdk: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      colorjs.io: 0.5.2
+      colorjs.io: 0.7.1
       docx: 9.16.2
       embla-carousel-react: 8.6.0(react@19.3.1)
       exceljs: 4.4.0
@@ -8498,20 +8463,18 @@ snapshots:
       jszip: 3.10.2
       pptxgenjs: 4.0.1
       react: 19.3.1
-      react-day-picker: 9.14.0(react@19.3.1)
+      react-day-picker: 10.0.2(@types/react@19.3.3)(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
       react-hook-form: 7.92.0(@types/react@19.3.3)(react@19.3.1)
       sonner: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      tailwind-merge: 2.6.2
-      tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
-      tailwindcss-animate: 1.0.7(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1))
-      tailwindcss-scrim-gradients: 0.4.2(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1))
+      tailwind-merge: 3.7.1
+      tailwindcss: 4.3.5
+      tailwindcss-animate: 1.0.7(tailwindcss@4.3.5)
+      tailwindcss-scrim-gradients: 1.0.1(tailwindcss@4.3.5)
       vaul: 1.1.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
-      - tsx
-      - yaml
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -9222,8 +9185,6 @@ snapshots:
 
   collapse-white-space@2.1.0: {}
 
-  colorjs.io@0.5.2: {}
-
   colorjs.io@0.7.1: {}
 
   comma-separated-tokens@2.0.3: {}
@@ -9357,8 +9318,6 @@ snapshots:
       call-bound: 1.0.4
       es-errors: 1.3.0
       is-data-view: 1.0.2
-
-  date-fns-jalali@4.1.0-0: {}
 
   date-fns@4.4.0: {}
 
@@ -11365,14 +11324,6 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  react-day-picker@9.14.0(react@19.3.1):
-    dependencies:
-      '@date-fns/tz': 1.5.0
-      '@tabby_ai/hijri-converter': 1.0.5
-      date-fns: 4.4.0
-      date-fns-jalali: 4.1.0-0
-      react: 19.3.1
-
   react-dom@19.3.1(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -11946,21 +11897,11 @@ snapshots:
       picocolors: 1.1.1
       sax: 1.6.1
 
-  tailwind-merge@2.6.2: {}
-
   tailwind-merge@3.7.1: {}
-
-  tailwindcss-animate@1.0.7(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)):
-    dependencies:
-      tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
 
   tailwindcss-animate@1.0.7(tailwindcss@4.3.5):
     dependencies:
       tailwindcss: 4.3.5
-
-  tailwindcss-scrim-gradients@0.4.2(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)):
-    dependencies:
-      tailwindcss: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
 
   tailwindcss-scrim-gradients@1.0.1(tailwindcss@4.3.5):
     dependencies:

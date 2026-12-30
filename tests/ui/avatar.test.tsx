@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { renderForwarded as renderForwardRef } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
@@ -16,21 +17,8 @@ import test from 'node:test';
 import React from 'react';
 import { Avatar, AvatarFallback, AvatarImg, OrganisationAvatar, UserAvatar } from '../../src/components/ui/index.js';
 
-/**
- * Props observed from actual rendered avatar elements, including React child nodes.
- */
-type ObservedProps = { children?: React.ReactNode; [key: string]: unknown };
-
-/**
- * Invokes the existing avatar forwardRef renderer to inspect its real output.
- */
-function renderForwardRef(component: unknown, props: Record<string, unknown>): React.ReactElement<ObservedProps> {
-	return (
-		component as {
-			render: (props: Record<string, unknown>, ref: null) => React.ReactElement<ObservedProps>;
-		}
-	).render(props, null);
-}
+// TYPES
+import type { ObservedProps } from '../helpers/element-inspection.js';
 
 /*//////////////////////////////////////////////////
 TESTS

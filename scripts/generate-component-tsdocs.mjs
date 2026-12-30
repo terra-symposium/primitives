@@ -11,6 +11,8 @@ IMPORTS
 import ts from 'typescript';
 import { join, relative, resolve, sep } from 'node:path';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -370,6 +372,10 @@ for (const { slug, sourcePath } of entries) {
 	};
 }
 await mkdir(join(root, 'dist/cache'), { recursive: true });
+// Cache the matching Docs reference payload locally; published consumers need no sibling checkout.
+const localDocsBlocks = join(root, '../docs/dist/cache/blocks-api.json');
+const installedDocsBlocks = resolve(fileURLToPath(import.meta.resolve('@terra-symposium/docs')), '../../../cache/blocks-api.json');
+await writeFile(join(root, 'dist/cache/docs-blocks-api.json'), await readFile(process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(localDocsBlocks) ? localDocsBlocks : installedDocsBlocks));
 // hygiene-ignore single-use -- Keep the slugType serialization stage materialized once before assembling the generated component reference cache.
 const slugType = Object.keys(cache)
 	.map(

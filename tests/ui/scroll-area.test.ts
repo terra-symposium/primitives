@@ -44,19 +44,21 @@ test('ScrollArea routes layout utilities to its viewport and keeps surface class
 
 // @terra-test-id styling.components.ui.scroll-area.scrollbar
 test('ScrollBar forwards horizontal orientation, attributes, and its track geometry', () => {
-	const markup = renderToStaticMarkup(
-		React.createElement(
-			RadixScrollArea.Root,
-			{ type: 'always' },
-			React.createElement(RadixScrollArea.Viewport, null, React.createElement('p', null, 'Scrollable content')),
-			React.createElement<React.ComponentProps<typeof ScrollBar> & { 'data-testid': string }>(ScrollBar, {
-				orientation: 'horizontal',
-				forceMount: true,
-				className: 'custom-track',
-				'data-testid': 'horizontal-track',
-			}),
-			React.createElement(RadixScrollArea.Corner),
+	assert.match(
+		renderToStaticMarkup(
+			React.createElement(
+				RadixScrollArea.Root,
+				{ type: 'always' },
+				React.createElement(RadixScrollArea.Viewport, null, React.createElement('p', null, 'Scrollable content')),
+				React.createElement<React.ComponentProps<typeof ScrollBar> & { 'data-testid': string }>(ScrollBar, {
+					orientation: 'horizontal',
+					forceMount: true,
+					className: 'custom-track',
+					'data-testid': 'horizontal-track',
+				}),
+				React.createElement(RadixScrollArea.Corner),
+			),
 		),
+		/<div data-orientation="horizontal" class="[^"]*h-2\.5 flex-col border-t border-t-transparent p-px custom-track" data-testid="horizontal-track" data-state="visible"/u,
 	);
-	assert.match(markup, /<div data-orientation="horizontal" class="[^"]*h-2\.5 flex-col border-t border-t-transparent p-px custom-track" data-testid="horizontal-track" data-state="visible"/u);
 });

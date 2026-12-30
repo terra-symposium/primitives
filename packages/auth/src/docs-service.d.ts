@@ -1,9 +1,6 @@
 /**
  * packages/auth/src/docs-service.d.ts
- * Authentication package implementation and verification source.
- */
-/*
- * packages/auth/src/docs-service.d.ts
+ * Public database lifecycle, configuration and access policy for Docs authentication.
  */
 
 /*//////////////////////////////////////////////////
@@ -14,6 +11,10 @@ IMPORTS
 import type { DatabaseSync } from 'node:sqlite';
 import type { Pool } from 'pg';
 import type { createTerraAuth } from '@terra-symposium/auth/server';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
 
 /**
  * Access levels stored for Docs accounts.
@@ -46,10 +47,19 @@ export type DocsServiceConfig = {
 export type DocsService = { auth: ReturnType<typeof createTerraAuth>; database: DatabaseSync | Pool; registrationEnabled: boolean; close: () => Promise<void> };
 /**
  * Resolves Docs auth package settings and CI environment overrides.
+ *
+ * @param settings - Consumer Docs auth settings.
+ * @param env - Runtime or CI environment overrides.
+ *
+ * @returns Normalized service configuration.
  */
 export function resolveDocsServiceConfig(settings?: Record<string, unknown>, env?: NodeJS.ProcessEnv): DocsServiceConfig;
 /**
  * Opens the configured project database and creates the Docs auth service.
+ *
+ * @param options - Normalized config, database credentials, public origin and OTP delivery.
+ *
+ * @returns Open service with auth instance and database close method.
  */
 export function openDocsAuthService(options: {
 	config: DocsServiceConfig;
@@ -61,6 +71,12 @@ export function openDocsAuthService(options: {
 }): Promise<DocsService>;
 /**
  * Creates or reads the user's Docs access record.
+ *
+ * @param database - Consumer project database.
+ * @param provider - SQLite or PostgreSQL database driver.
+ * @param userId - Authenticated user identifier.
+ *
+ * @returns User access level and decoded path warrants.
  */
 export function ensureDocsServiceAccess(
 	database: DatabaseSync | Pool,
@@ -69,6 +85,10 @@ export function ensureDocsServiceAccess(
 ): Promise<{ role: DocsServiceRole; warrants: Array<{ path: string; permission: 'read' | 'write' }> }>;
 /**
  * Resolves the effective read and write access for one Docs path.
+ *
+ * @param options - User role, requested path and optional warrant/role policy.
+ *
+ * @returns Effective read and write permissions.
  */
 export function resolveDocsServicePathAccess(options: {
 	role: DocsServiceRole;

@@ -1,5 +1,5 @@
 /**
- * astro/src/components/dashboard/Auth.tsx
+ * packages/auth/src/astro-flow.tsx
  * Authentication flow component handling sign-in, sign-up, and verification.
  * @remarks
  * The diagram is the contract for every user-visible auth transition. Network
@@ -92,7 +92,7 @@ import { AUTH_SUBMIT_CLASS } from '@terra-symposium/auth/ui';
 
 // TYPES
 import type { AuthSocialProvider } from '@terra-symposium/auth/ui';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent, JSX, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -116,31 +116,26 @@ type AuthSharedProps = {
 	signUpSubmitLabel?: string;
 };
 
-/*//////////////////////////////////////////////////
-CLASSES
-//////////////////////////////////////////////////*/
-
-// PROVIDERS
-const authErrStatus = (err: unknown, fallback = 0): number => {
-	if (err && typeof err === 'object' && 'status' in err && typeof err.status === 'number') return err.status;
-	return fallback;
-};
-const authErrMsg = (_status: number, fallback = 'Authentication failed.'): string => fallback;
-function useHydrated(): boolean {
-	const [hydrated, setHydrated] = useState(false);
-	useEffect(() => setHydrated(true), []);
-	return hydrated;
-}
+/**
+ * Identity, verification and destination fields returned by host authentication operations.
+ */
+type Result = { data?: { exists?: boolean; hasPassword?: boolean; isVerified?: boolean; twoFactorRequired?: boolean; redirectUrl?: string | null } | null; error?: unknown };
+/**
+ * Host-supplied asynchronous operations for the shared authentication workflow.
+ */
 export type AuthOperations = {
-	checkEmail: (input: { email: string }) => Promise<{ data?: any; error?: unknown }>;
-	signIn: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
-	signUp: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
-	verifyEmail: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
-	verifyMfa: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
-	resetPassword: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
-	forgotPassword: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
-	socialInit: (input: Record<string, unknown>) => Promise<{ data?: any; error?: unknown }>;
+	checkEmail: (input: { email: string }) => Promise<Result>;
+	signIn: (input: Record<string, unknown>) => Promise<Result>;
+	signUp: (input: Record<string, unknown>) => Promise<Result>;
+	verifyEmail: (input: Record<string, unknown>) => Promise<Result>;
+	verifyMfa: (input: Record<string, unknown>) => Promise<Result>;
+	resetPassword: (input: Record<string, unknown>) => Promise<Result>;
+	forgotPassword: (input: Record<string, unknown>) => Promise<Result>;
+	socialInit: (input: Record<string, unknown>) => Promise<Result>;
 };
+/**
+ * Props combining shared auth page copy with host operations and provider configuration.
+ */
 export type AuthFlowProps = AuthSharedProps & {
 	operations: AuthOperations;
 	initialInfo?: string | null;
@@ -148,6 +143,78 @@ export type AuthFlowProps = AuthSharedProps & {
 	signUpSubmitLabel?: string;
 	signUpExtra?: ReactNode;
 };
+
+/**
+ * Field definition for host-customised profile and account setup stages.
+ */
+export type AuthProfileField = {
+	name: string;
+	label: string;
+	step: number;
+	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio';
+	required?: boolean;
+	readOnly?: boolean;
+	value?: string;
+	defaultValue?: string;
+	placeholder?: string;
+	autoComplete?: string;
+	minLength?: number;
+	maxLength?: number;
+	rows?: number;
+	pattern?: string;
+	options?: readonly { value: string; label: string }[];
+};
+
+/**
+ * Response envelope used by shared profile, invitation and verification operations.
+ */
+export type AuthUiResult = { data?: { ok?: boolean; redirectTo?: string; redirectUrl?: string; message?: string; needsLicence?: boolean } | null; error?: unknown };
+/**
+ * Editable profile input values indexed by their configured field names.
+ */
+type AuthVals = Record<string, string>;
+
+/*//////////////////////////////////////////////////
+CLASSES
+//////////////////////////////////////////////////*/
+
+// PROVIDERS
+/**
+ * Reads the numeric HTTP status carried by an authentication failure.
+ *
+ * @param err - Failure received from the host authentication operation.
+ * @param fallback - Status to use if the failure has no numeric status.
+ *
+ * @returns The reported status or fallback.
+ */
+const authErrStatus = (err: unknown, fallback = 0): number => {
+	if (err && typeof err === 'object' && 'status' in err && typeof err.status === 'number') return err.status;
+	return fallback;
+};
+/**
+ * Returns the authored user-visible fallback for an auth operation without leaking its raw error.
+ *
+ * @param _status - Status retained by the operation contract.
+ * @param fallback - Safe message shown to the user.
+ *
+ * @returns The supplied fallback message.
+ */
+const authErrMsg = (_status: number, fallback = 'Authentication failed.'): string => fallback;
+/**
+ * Tracks the first browser commit so server output stays consistent before hydration.
+ *
+ * @returns Whether the component has mounted on the client.
+ */
+function useHydrated(): boolean {
+	const [hydrated, setHydrated] = useState(false);
+	useEffect(() => setHydrated(true), []);
+	return hydrated;
+}
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
 const CLASS_TEXT_SM_TEXT_PRIMARY_11 = 'text-sm text-muted-foreground';
 const CLASS_TEXT_LG_FONT_BOLD = 'text-lg font-bold';
 const CLASS_FLEX_FLEX_COL = 'flex flex-col gap-4';
@@ -242,17 +309,29 @@ COMPONENT
 //////////////////////////////////////////////////*/
 
 /**
- * Renders the auth component.
+ * Accepts trace calls without emitting auth form values or browser diagnostics.
  *
- * @param mode - Whether the page is handling sign-in or sign-up.
- * @param referer - Optional return path preserved after authentication.
- * @param initialErr - Initial authentication error, if one was supplied.
- * @param initialInfo - Initial informational message, if one was supplied.
- * @param initialEmail - Email address supplied when the auth page was rendered.
- *
- * @return The authentication flow for the selected sign-in or sign-up mode, or `null` while a redirect is pending.
+ * @param _args - Trace values deliberately discarded by this no-op adapter.
  */
 const traceAuth = (..._args: unknown[]): void => {};
+
+/**
+ * Renders the multi-stage authentication flow.
+ *
+ * @param mode - Whether the page handles sign-in or sign-up.
+ * @param referer - Optional return path after authentication.
+ * @param initialErr - Initial authentication error.
+ * @param initialInfo - Initial informational message.
+ * @param initialEmail - Email supplied when the auth page was rendered.
+ * @param emailPlaceholder - Placeholder for the initial email input.
+ * @param emailContinueLabel - Label on the email-step submit action.
+ * @param ops - Host authentication operations.
+ * @param providers - External identity providers offered in the flow.
+ * @param signUpSubmitLabel - Text for the registration submit action.
+ * @param signUpExtra - Host-supplied content appended to account registration.
+ *
+ * @returns The selected authentication stage, or null while navigation is pending.
+ */
 export default function Auth({
 	mode,
 	referer,
@@ -923,33 +1002,26 @@ export default function Auth({
 }
 
 /**
- * Field definition for host-customised profile and account setup stages.
+ * Extracts a user-facing Error message or falls back to authored copy.
+ *
+ * @param err - Caught operation failure.
+ * @param fallback - Message when the value is not an Error with text.
+ *
+ * @returns Displayable error message.
  */
-export type AuthProfileField = {
-	name: string;
-	label: string;
-	step: number;
-	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio';
-	required?: boolean;
-	readOnly?: boolean;
-	value?: string;
-	defaultValue?: string;
-	placeholder?: string;
-	autoComplete?: string;
-	minLength?: number;
-	maxLength?: number;
-	rows?: number;
-	pattern?: string;
-	options?: readonly { value: string; label: string }[];
-};
-
-export type AuthUiResult = { data?: { ok?: boolean; redirectTo?: string; redirectUrl?: string; message?: string; needsLicence?: boolean } | null; error?: unknown };
-type AuthVals = Record<string, string>;
-
 function authUiErr(err: unknown, fallback: string): string {
 	return err instanceof Error && err.message ? err.message : fallback;
 }
 
+/**
+ * Handles failed operation results and navigates on a successful result with a destination.
+ *
+ * @param result - Result returned by the host operation.
+ * @param setErr - Callback updating the shared form error.
+ * @param fallback - Default copy when the host did not provide a message.
+ *
+ * @returns Whether the host operation succeeded.
+ */
 function followAuthResult(result: AuthUiResult, setErr: (msg: string) => void, fallback: string): boolean {
 	if (result.error) {
 		setErr(authUiErr(result.error, fallback));
@@ -964,6 +1036,15 @@ function followAuthResult(result: AuthUiResult, setErr: (msg: string) => void, f
 	return true;
 }
 
+/**
+ * Renders host-defined profile field controls and routes edits to one handler.
+ *
+ * @param fields - Ordered field metadata for the current step.
+ * @param vals - Current editable values indexed by field name.
+ * @param onChange - Callback receiving the changed field and value.
+ *
+ * @returns The shared field controls.
+ */
 function AuthProfileFields({ fields, values: vals, onChange }: { fields: readonly AuthProfileField[]; values: AuthVals; onChange: (name: string, val: string) => void }): JSX.Element {
 	return (
 		<>
@@ -1024,6 +1105,19 @@ function AuthProfileFields({ fields, values: vals, onChange }: { fields: readonl
 
 /**
  * Terra-owned multi-step profile workflow with host-defined fields and persistence.
+ *
+ * @param fields - Static or value-dependent field definitions.
+ * @param configuredSteps - Optional ordered stages and required field names.
+ * @param initialVals - Prepopulated profile values.
+ * @param verifiedEmail - Email already verified by the host.
+ * @param initialErr - Initial error displayed in the wizard.
+ * @param title - Heading displayed above the profile form.
+ * @param completeLabel - Final submit action label.
+ * @param onComplete - Host operation saving all submitted values.
+ * @param validStep - Optional additional validation for each step.
+ * @param renderStepExtra - Optional host content for the active step.
+ *
+ * @returns Interactive profile wizard.
  */
 export function AuthProfileWizard({
 	fields,
@@ -1132,6 +1226,14 @@ export function AuthProfileWizard({
 
 /**
  * Terra-owned invitation and recovery link confirmation form.
+ *
+ * @param tokenHash - Verification token included in the received link.
+ * @param type - Whether this link is for invitation or password recovery.
+ * @param next - Return destination after confirmation.
+ * @param onConfirm - Host operation validating the token and continuation.
+ * @param submitLabel - Label displayed on the confirmation action.
+ *
+ * @returns Shared link confirmation form.
  */
 export function AuthLinkConfirmationForm({
 	tokenHash,
@@ -1170,6 +1272,12 @@ export function AuthLinkConfirmationForm({
 
 /**
  * Terra-owned password creation form for invitation and recovery continuation.
+ *
+ * @param inviteToken - Optional invitation token forwarded to password setup.
+ * @param onSetPassword - Host operation persisting the password and confirmation.
+ * @param submitLabel - Label displayed on the password submit action.
+ *
+ * @returns Controlled password setup and confirmation form.
  */
 export function AuthPasswordSetupForm({
 	inviteToken = '',
@@ -1218,6 +1326,19 @@ export function AuthPasswordSetupForm({
 
 /**
  * Terra-owned provisional profile review/edit flow connected to host operations.
+ *
+ * @param draft - Stored provisional email, expiration and editable values.
+ * @param fields - Field definitions used when editing the profile.
+ * @param editing - Whether to show editing controls or review actions.
+ * @param notice - Initial status message shown to the user.
+ * @param editHref - Navigation destination for editing the draft.
+ * @param cancelHref - Navigation destination when editing is cancelled.
+ * @param onSave - Host operation persisting updated draft values.
+ * @param onResend - Host operation resending verification instructions.
+ * @param onLeave - Host operation ending the provisional session.
+ * @param copy - Optional labels and headings customized by the host.
+ *
+ * @returns Profile review or edit surface with verification actions.
  */
 export function AuthProvisionalProfile({
 	draft,
@@ -1308,6 +1429,13 @@ export function AuthProvisionalProfile({
 
 /**
  * Terra-owned email verification form for host-managed provisional accounts.
+ *
+ * @param token - Email verification token supplied by the host.
+ * @param onVerify - Host operation validating the token and password.
+ * @param desc - Instructions shown above the password control.
+ * @param initialErr - Initial verification error displayed by the form.
+ *
+ * @returns Password-backed email verification form.
  */
 export function AuthProvisionalVerifyForm({
 	token,
@@ -1359,6 +1487,18 @@ export function AuthProvisionalVerifyForm({
 
 /**
  * Terra-owned invitation acceptance stage connected to host invitation operations.
+ *
+ * @param stage - Whether the user is continuing or claiming the invitation.
+ * @param token - Invitation token passed to the host.
+ * @param available - Whether the invitation can currently be used.
+ * @param initialErr - Initial invitation error shown by the stage.
+ * @param needsLicence - Whether claiming is waiting for an active licence.
+ * @param onContinue - Host operation preparing invitation continuation.
+ * @param onClaim - Host operation claiming the invitation.
+ * @param signInHref - Sign-in destination if the invitation is unavailable.
+ * @param licenceHref - Destination to choose the required active licence.
+ *
+ * @returns Invitation continuation or claim form, including unavailable-link and licence states.
  */
 export function AuthInvitationStage({
 	stage,

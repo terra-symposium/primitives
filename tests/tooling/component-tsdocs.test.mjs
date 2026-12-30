@@ -41,8 +41,11 @@ test('component entries are grouped, named, and sorted consistently', () => {
 	);
 	const typedCache = readFileSync('dist/cache/component-tsdocs.ts', 'utf8').match(/^type ComponentDocs = Record<([\s\S]*?), \{ title: string;/mu)?.[1];
 	assert.ok(typedCache, 'generated TypeScript should declare the component cache key union');
-	const typedSlugs = [...typedCache.matchAll(/"([^"]+)"/gu)].map(m => m[1]);
-	assert.deepEqual(typedSlugs, slugs, 'the generated TypeScript key union should match the cache entries');
+	assert.deepEqual(
+		[...typedCache.matchAll(/"([^"]+)"/gu)].map(m => m[1]),
+		slugs,
+		'the generated TypeScript key union should match the cache entries',
+	);
 	assert.deepEqual(Object.fromEntries(['checkbox', 'alert', 'dialog', 'accordion', 'data-table'].map(s => [s, docs[s].group])), {
 		checkbox: 'Actions and forms',
 		alert: 'Content and feedback',

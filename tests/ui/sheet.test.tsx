@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { propsOf, renderForwarded } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
@@ -16,28 +17,8 @@ import { it } from 'node:test';
 import React from 'react';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '../../src/components/ui/sheet.js';
 
-/**
- * Props observed from the real wrapped element, with children kept as React nodes.
- */
-type ElementProps = { children?: React.ReactNode; [key: string]: unknown };
-
-/**
- * Reads an actual element produced by the component under test.
- */
-function propsOf(element: React.ReactElement): ElementProps {
-	return element.props as ElementProps;
-}
-
-/**
- * Invokes the actual forwardRef renderer to inspect its composed output.
- */
-function renderForwarded(component: unknown, props: ElementProps): React.ReactElement<ElementProps> {
-	return (
-		component as {
-			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement<ElementProps>;
-		}
-	).render(props, null);
-}
+// TYPES
+import type { ObservedProps as ElementProps } from '../helpers/element-inspection.js';
 
 /*//////////////////////////////////////////////////
 TESTS

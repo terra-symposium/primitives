@@ -105,10 +105,11 @@ function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & Ca
 
 	// @terra-test-source styling.components.ui.carousel.remove-selection-listener
 	/**
-	 * Removes the Embla selection listener when the carousel unmounts.
+	 * Removes both Embla selection and reinitialization listeners on effect cleanup.
 	 */
 	function removeCarouselSelectionListener(): void {
 		api?.off('select', onSelect);
+		api?.off('reInit', onSelect);
 	}
 	React.useEffect(subscribeToCarouselSelection, [api, onSelect]);
 

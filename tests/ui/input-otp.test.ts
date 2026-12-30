@@ -42,29 +42,30 @@ test('InputOTP forwards its value contract and separates input from container cl
 
 // @terra-test-id styling.components.ui.input-otp.group
 test('InputOTPGroup keeps its slot layout and forwards caller attributes', () => {
-	const markup = renderToStaticMarkup(
-		React.createElement<React.ComponentProps<typeof InputOTPGroup> & { 'data-testid': string }>(InputOTPGroup, { className: 'custom-group', 'data-testid': 'otp-group' }),
+	assert.match(
+		renderToStaticMarkup(React.createElement<React.ComponentProps<typeof InputOTPGroup> & { 'data-testid': string }>(InputOTPGroup, { className: 'custom-group', 'data-testid': 'otp-group' })),
+		/^<div class="group flex size-full items-center custom-group" data-testid="otp-group"><\/div>$/u,
 	);
-	assert.match(markup, /^<div class="group flex size-full items-center custom-group" data-testid="otp-group"><\/div>$/u);
 });
 
 // @terra-test-id styling.components.ui.input-otp.slot
 test('InputOTPSlot renders context character and active fake caret state', () => {
-	const markup = renderToStaticMarkup(
-		React.createElement(
-			OTPInputContext.Provider,
-			{ value: { slots: [{ char: '7', hasFakeCaret: true, isActive: true, placeholderChar: null }], isFocused: true, isHovering: false } },
-			React.createElement<React.ComponentProps<typeof InputOTPSlot> & { 'data-testid': string }>(InputOTPSlot, { index: 0, className: 'custom-slot', 'data-testid': 'otp-slot' }),
-		),
-	);
 	assert.match(
-		markup,
+		renderToStaticMarkup(
+			React.createElement(
+				OTPInputContext.Provider,
+				{ value: { slots: [{ char: '7', hasFakeCaret: true, isActive: true, placeholderChar: null }], isFocused: true, isHovering: false } },
+				React.createElement<React.ComponentProps<typeof InputOTPSlot> & { 'data-testid': string }>(InputOTPSlot, { index: 0, className: 'custom-slot', 'data-testid': 'otp-slot' }),
+			),
+		),
 		/^<div class="[^"]*ring-2 ring-primary-6 custom-slot" data-testid="otp-slot">7<div class="pointer-events-none absolute inset-0 flex items-center justify-center"><div class="h-4 w-px animate-blink bg-primary-12 duration-1000"><\/div><\/div><\/div>$/u,
 	);
 });
 
 // @terra-test-id styling.components.ui.input-otp.separator
 test('InputOTPSeparator exposes a separator role and keeps its dot decorative', () => {
-	const markup = renderToStaticMarkup(React.createElement(InputOTPSeparator, { className: 'custom-separator', 'aria-label': 'Code group break' }));
-	assert.match(markup, /^<div role="separator" class="custom-separator" aria-label="Code group break"><svg[^>]*aria-hidden="true"[^>]*>/u);
+	assert.match(
+		renderToStaticMarkup(React.createElement(InputOTPSeparator, { className: 'custom-separator', 'aria-label': 'Code group break' })),
+		/^<div role="separator" class="custom-separator" aria-label="Code group break"><svg[^>]*aria-hidden="true"[^>]*>/u,
+	);
 });

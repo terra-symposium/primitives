@@ -47,7 +47,5 @@ test('Skeleton exposes a named status and forwards attributes and classes', () =
 
 // @terra-test-id styling.components.ui.skeleton.explicit-visibility
 test('Skeleton allows an explicit aria-hidden override', () => {
-	const markup = renderToStaticMarkup(React.createElement(Skeleton, { 'aria-hidden': false }));
-
-	assert.match(markup, /role="status" aria-hidden="false" aria-label="Loading\.\.\."/u);
+	assert.match(renderToStaticMarkup(React.createElement(Skeleton, { 'aria-hidden': false })), /role="status" aria-hidden="false" aria-label="Loading\.\.\."/u);
 });

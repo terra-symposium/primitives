@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { propsOf, renderForwarded } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
@@ -25,28 +26,8 @@ import {
 	DropdownMenuSubTrigger,
 } from '../../src/components/ui/index.js';
 
-/**
- * Observed element props and real React children from the wrapper renderer.
- */
-type Props = { children?: React.ReactNode; [key: string]: unknown };
-
-/**
- * Reads the real rendered properties.
- */
-function propsOf(element: React.ReactElement): Props {
-	return element.props as Props;
-}
-
-/**
- * Invokes the actual forwardRef renderer for the assertions.
- */
-function renderForwarded(component: unknown, props: Props): React.ReactElement<Props> {
-	return (
-		component as {
-			render: (props: Props, ref: React.ForwardedRef<unknown>) => React.ReactElement<Props>;
-		}
-	).render(props, null);
-}
+// TYPES
+import type { ObservedProps as Props } from '../helpers/element-inspection.js';
 
 /*//////////////////////////////////////////////////
 TESTS

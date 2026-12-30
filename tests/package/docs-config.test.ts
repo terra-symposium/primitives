@@ -11,6 +11,10 @@ IMPORTS
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { join } from 'node:path';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import config, { toStylingAliasEntry } from '../../config/styling-docs-astro.mjs';
 
 /*//////////////////////////////////////////////////
@@ -29,13 +33,14 @@ test('docs-site config maps the local catalog, catchall, and stylesheet entries'
 	assert.ok(Array.isArray(aliases));
 	const findAlias = (find: string) => aliases.find(a => a.find === find);
 
-	assert.match(config.srcDir, /\/src\/site\/src$/);
+	assert.match(config.srcDir, /\/(?:src\/)?site\/src$/);
 	assert.equal(findAlias('@terra-symposium/docs-site-catalog')?.replacement, join(config.srcDir, 'lib/catalog.ts'));
 	assert.equal(findAlias('@terra-symposium/docs-site-catchall')?.replacement, join(config.srcDir, 'pages/[...slug].astro'));
-	assert.match(findAlias('@terra-symposium/docs-site-catalog')?.replacement ?? '', /\/src\/site\/src\/lib\/catalog\.ts$/);
+	assert.match(findAlias('@terra-symposium/docs-site-catalog')?.replacement ?? '', /\/(?:src\/)?site\/src\/lib\/catalog\.ts$/);
 	assert.match(findAlias('@terra-symposium/docs-site-catchall')?.replacement ?? '', /\/site\/src\/pages\/\[\.\.\.slug\]\.astro$/);
-	assert.match(findAlias('@terra-symposium/docs-site-style')?.replacement ?? '', /\/dist\/lib\/style\.css$/);
-	assert.ok(aliases.some(a => a.find instanceof RegExp && a.find.test('../../dist/lib/style.css')));
+	assert.match(findAlias('@terra-symposium/docs-site-prose')?.replacement ?? '', /\/dist\/lib\/prose\.css$/);
+	assert.match(findAlias('@terra-symposium/docs-site-utilities')?.replacement ?? '', /\/dist\/lib\/utilities\.css$/);
+	for (const name of ['catalog', 'catchall', 'prose', 'utilities']) assert.ok(existsSync(findAlias(`@terra-symposium/docs-site-${name}`)?.replacement ?? ''), `real Docs ${name} target exists`);
 });
 
 test('docs-site config preserves unique React and SSR resolver requirements', () => {
@@ -65,5 +70,31 @@ test('browser test integration injects its harness route only when enabled', asy
 	} finally {
 		if (prev === undefined) delete process.env.STYLING_BROWSER_TESTS;
 		else process.env.STYLING_BROWSER_TESTS = prev;
+	}
+});
+
+// @terra-test-id styling.config.docs.published-fallback
+test('docs configuration resolves the installed package when a sibling Docs checkout is absent', () => {
+	const root = mkdtempSync(join(tmpdir(), 'styling-docs-config-'));
+	try {
+		mkdirSync(join(root, 'docs'));
+		writeFileSync(join(root, 'package.json'), readFileSync('package.json'));
+		const moduleUrl = pathToFileURL(join(process.cwd(), 'config/styling-docs-astro.mjs'));
+		const result = spawnSync(
+			process.execPath,
+			['--input-type=module', '-e', `import cfg from ${JSON.stringify(moduleUrl.href)}; console.log(JSON.stringify({dir:cfg.srcDir, aliases:cfg.vite.resolve.alias}));`],
+			{
+				cwd: root,
+				env: { ...process.env, DOCS_ROOT: root },
+				encoding: 'utf8',
+			},
+		);
+		assert.equal(result.status, 0, result.stderr);
+		const { dir, aliases } = JSON.parse(result.stdout.trim().split('\n').at(-1) ?? '{}') as { dir: string; aliases: { find: string; replacement: string }[] };
+		assert.match(dir, /\/node_modules\/@terra-symposium\/docs\/site\/src$/);
+		for (const name of ['catalog', 'catchall', 'prose', 'utilities'])
+			assert.ok(existsSync(aliases.find(a => a.find === `@terra-symposium/docs-site-${name}`)?.replacement ?? ''), `installed Docs ${name} target exists`);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
 	}
 });

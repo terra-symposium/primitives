@@ -22,9 +22,10 @@ TESTS
 
 // @terra-test-id styling.components.ui.label.default
 test('Label renders shared form typography and disabled-aware peer styling', () => {
-	const markup = renderToStaticMarkup(React.createElement(Label, { htmlFor: 'email' }, 'Email address'));
-
-	assert.match(markup, /^<label class="[^"]*text-sm[^"]*font-medium[^"]*peer-disabled:cursor-not-allowed peer-disabled:opacity-70" for="email">Email address<\/label>$/u);
+	assert.match(
+		renderToStaticMarkup(React.createElement(Label, { htmlFor: 'email' }, 'Email address')),
+		/^<label class="[^"]*text-sm[^"]*font-medium[^"]*peer-disabled:cursor-not-allowed peer-disabled:opacity-70" for="email">Email address<\/label>$/u,
+	);
 });
 
 // @terra-test-id styling.components.ui.label.forwarded-props

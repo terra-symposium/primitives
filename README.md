@@ -103,6 +103,8 @@ pnpm run docs
 
 The Docs server uses port `2030`; stop it with `Ctrl+C`. Run `pnpm run docs:build` to generate the static site.
 
+For a published-dependency Docs build without using a sibling checkout, set `STYLING_DOCS_SOURCE=published`. Use `DOCS_OUT` to direct the generated preview to a separate output directory.
+
 ### Checks
 
 | Cmd                     | Checks                                        |

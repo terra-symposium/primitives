@@ -30,17 +30,24 @@ TESTS
 
 test.describe('PowerPoint template package conversion', powerpointTemplateConversion);
 
+/**
+ * Registers the successful and invalid package conversion cases.
+ */
 function powerpointTemplateConversion(): void {
 	// @terra-test-id styling.scripts.powerpoint-template.convert.presentation-type
 	test('rewrites only the presentation content type and retains package entries', async () => {
-		const contentTypes = await convertsPresentationPackage();
-		assert.match(contentTypes, /PartName="\/ppt\/presentation\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.presentationml\.template\.main\+xml"/u);
+		assert.match(await convertsPresentationPackage(), /PartName="\/ppt\/presentation\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.presentationml\.template\.main\+xml"/u);
 	});
 	test('rejects packages without content types', rejectsMissingContentTypes);
 	test('rejects content types without a presentation override', rejectsMissingPresentationOverride);
 	test('surfaces destination write failures', rejectsUnwritableDest);
 }
 
+/**
+ * Converts a minimal native presentation package and verifies retained entries.
+ *
+ * @returns The converted package content-type declaration.
+ */
 async function convertsPresentationPackage(): Promise<string> {
 	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-'));
 	try {
@@ -67,6 +74,9 @@ async function convertsPresentationPackage(): Promise<string> {
 	}
 }
 
+/**
+ * Ensures a package without a content-type manifest is rejected.
+ */
 async function rejectsMissingContentTypes(): Promise<void> {
 	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-invalid-'));
 	try {
@@ -78,6 +88,9 @@ async function rejectsMissingContentTypes(): Promise<void> {
 	}
 }
 
+/**
+ * Ensures a package without a presentation content-type override is rejected.
+ */
 async function rejectsMissingPresentationOverride(): Promise<void> {
 	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-invalid-'));
 	try {
@@ -89,6 +102,9 @@ async function rejectsMissingPresentationOverride(): Promise<void> {
 	}
 }
 
+/**
+ * Verifies that writing to a missing destination directory surfaces the error.
+ */
 async function rejectsUnwritableDest(): Promise<void> {
 	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-write-'));
 	try {

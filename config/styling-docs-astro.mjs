@@ -27,16 +27,18 @@ export function toStylingAliasEntry(s) {
 }
 
 const localDocsRoot = resolve(projectRoot, '../docs');
-const docsRoot = existsSync(resolve(localDocsRoot, 'src/site/config/astro.config.mjs')) ? localDocsRoot : resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..');
-const localDocsCatalog = resolve(projectRoot, '../docs/src/site/src/lib/catalog.ts');
-const docsStyle = resolve(docsRoot, 'dist/lib/style.css');
-const { default: docsCfg } = await import(/* @vite-ignore */ pathToFileURL(resolve(docsRoot, 'src/site/config/astro.config.mjs')).href);
+const docsRoot =
+	process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(resolve(localDocsRoot, 'src/site/config/astro.config.mjs'))
+		? localDocsRoot
+		: resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..');
+const docsSiteRoot = resolve(docsRoot, docsRoot === localDocsRoot ? 'src/site' : 'site');
+const { default: docsCfg } = await import(/* @vite-ignore */ pathToFileURL(resolve(docsSiteRoot, 'config/astro.config.mjs')).href);
 const configuredAliases = docsCfg.vite?.resolve?.alias ?? [];
 const stylingAliases = [
-	{ find: '@terra-symposium/docs-site-catalog', replacement: existsSync(localDocsCatalog) ? localDocsCatalog : resolve(docsRoot, 'src/site/src/lib/catalog.ts') },
-	{ find: '@terra-symposium/docs-site-catchall', replacement: resolve(docsRoot, 'src/site/src/pages/[...slug].astro') },
-	{ find: /^\.\.\/\.\.\/dist\/lib\/style\.css$/, replacement: docsStyle },
-	{ find: '@terra-symposium/docs-site-style', replacement: docsStyle },
+	{ find: '@terra-symposium/docs-site-catalog', replacement: resolve(docsSiteRoot, 'src/lib/catalog.ts') },
+	{ find: '@terra-symposium/docs-site-catchall', replacement: resolve(docsSiteRoot, 'src/pages/[...slug].astro') },
+	{ find: '@terra-symposium/docs-site-prose', replacement: resolve(docsRoot, 'dist/lib/prose.css') },
+	{ find: '@terra-symposium/docs-site-utilities', replacement: resolve(docsRoot, 'dist/lib/utilities.css') },
 ];
 export default {
 	...docsCfg,

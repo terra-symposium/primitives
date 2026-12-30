@@ -10,17 +10,13 @@ IMPORTS
 // API
 import { componentTsDocs } from '../../../../dist/cache/component-tsdocs.js';
 import { componentNotes } from './_demos/notes.js';
-import blockApi from '../../../../../docs/dist/cache/blocks-api.json' with { type: 'json' };
+import blockApi from '../../../../dist/cache/docs-blocks-api.json' with { type: 'json' };
 
 // COMPONENTS
-import { DocsMd, DocsRichBlock } from '@terra-symposium/docs';
 import * as React from 'react';
 
 // DATA
 import * as UI from '../../../../src/components/ui/index.js';
-
-// TYPES
-import type { RichBlock } from '@terra-symposium/docs';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -30,7 +26,11 @@ TYPES
  * Component slugs generated from the public Styling API reference.
  */
 type CompSlug = keyof typeof componentTsDocs;
-type BlockSlug = keyof typeof blockApi;
+/**
+ * Block slugs emitted by the current Docs package or sibling source checkout.
+ */
+export type BlockSlug = keyof typeof blockApi;
+
 export const COMPONENTS_SLUG = 'styling/1-styling/2-components';
 export const BLOCK_SLUG = `${COMPONENTS_SLUG}/block`;
 
@@ -38,7 +38,6 @@ export const BLOCK_SLUG = `${COMPONENTS_SLUG}/block`;
 CONFIG
 //////////////////////////////////////////////////*/
 
-const MIN_W_0_MAX_W_FULL_OVERFLOW_X_AUTO_CLASS = 'min-w-0 max-w-full overflow-x-auto';
 const H_AUTO_PX_1_PY_1_CLASS = '!h-auto !px-1 !py-1';
 const P_1_ALIGN_TOP_CLASS = '!p-1 align-top';
 
@@ -154,6 +153,8 @@ COMPONENTS
 /**
  * A compact index; interactive examples and API details live on each component page.
  *
+ * @param baseProp - Optional documentation base path for catalog links.
+ *
  * @return Searchable links grouped by component purpose.
  */
 export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {}): React.JSX.Element {
@@ -223,109 +224,6 @@ export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {
 					</section>
 				) : null,
 			)}
-		</div>
-	);
-}
-
-export function BlockReference({ block: slug }: { block: BlockSlug }): React.JSX.Element {
-	const entry = blockApi[slug];
-	const demo = 'demo' in entry ? entry.demo : undefined;
-	const renderedExample = entry.renderedExample.replace(
-		'/_docs/assets/0-consumer/1-authoring/2-blocks/_docs-authoring-ui.png',
-		'/_docs/assets/styling/1-styling/2-components/block/images/assets/docs-authoring-ui.png',
-	);
-	const srcCode = entry.code.replace(/^```mdx\n/, '').replace(/\n```$/, '');
-
-	return (
-		<div className='flow'>
-			<section className='flow' aria-labelledby='block-purpose-heading'>
-				<h2 id='block-purpose-heading'>Purpose</h2>
-				<p>{entry.useWhen}</p>
-				<p>{entry.summary}</p>
-
-				<h2>Preview</h2>
-				<div className='not-prose rounded-lg border border-primary-6 bg-primary-1 p-4'>{demo ? <DocsRichBlock block={demo as RichBlock} /> : <DocsMd markdown={renderedExample} />}</div>
-
-				<h2>Authoring</h2>
-				<h3>Constraints</h3>
-				<ul>
-					{entry.constraints.map(i => (
-						<li key={i}>{i}</li>
-					))}
-				</ul>
-				<h3>Recommended</h3>
-				<ul>
-					{entry.dos.map(i => (
-						<li key={i}>{i}</li>
-					))}
-				</ul>
-				<h3>Avoid</h3>
-				<ul>
-					{entry.donts.map(i => (
-						<li key={i}>{i}</li>
-					))}
-				</ul>
-				<h3>Insert</h3>
-				<ol>
-					{entry.insertionSteps.map(i => (
-						<li key={i}>{i}</li>
-					))}
-				</ol>
-
-				<h2>API</h2>
-				{entry.parameters.length ? (
-					<UI.Table>
-						<UI.TableHeader>
-							<UI.TableRow>
-								<UI.TableHead>Name</UI.TableHead>
-								<UI.TableHead>Type</UI.TableHead>
-								<UI.TableHead>Description</UI.TableHead>
-							</UI.TableRow>
-						</UI.TableHeader>
-						<UI.TableBody>
-							{entry.parameters.map(p => (
-								<UI.TableRow key={p.name}>
-									<UI.TableCell className='align-top'>
-										<code>{p.name}</code>
-									</UI.TableCell>
-									<UI.TableCell className='align-top'>
-										<code className='break-all'>{p.type}</code>
-									</UI.TableCell>
-									<UI.TableCell className='align-top'>{p.description || 'No description supplied.'}</UI.TableCell>
-								</UI.TableRow>
-							))}
-						</UI.TableBody>
-					</UI.Table>
-				) : (
-					<p>No parameters are documented for this block.</p>
-				)}
-
-				<h2>Examples</h2>
-				<UI.Tabs defaultValue='mdx' className='min-w-0 max-w-full'>
-					<UI.TabsList aria-label='Block example format'>
-						<UI.TabsTrigger value='mdx'>MDX</UI.TabsTrigger>
-						<UI.TabsTrigger value='react'>React</UI.TabsTrigger>
-					</UI.TabsList>
-					<UI.TabsContent value='mdx' className={MIN_W_0_MAX_W_FULL_OVERFLOW_X_AUTO_CLASS}>
-						<CopyableCode code={srcCode} lang='mdx' />
-					</UI.TabsContent>
-					<UI.TabsContent value='react' className={MIN_W_0_MAX_W_FULL_OVERFLOW_X_AUTO_CLASS}>
-						<CopyableCode code={entry.codeUsage} lang='tsx' />
-					</UI.TabsContent>
-				</UI.Tabs>
-
-				<h2>Implementation</h2>
-				<p>
-					<code>{entry.symbol}</code> is implemented in{' '}
-					<a href={`https://github.com/Terra-Symposium/docs/blob/development/${entry.source}`}>
-						<code>{entry.source}</code>
-					</a>
-					.
-				</p>
-				<p>
-					See the <a href='/1-developer/1-components/3-blocks/'>Blocks API</a> and the <a href='/0-consumer/1-authoring/2-blocks/'>authoring reference</a>.
-				</p>
-			</section>
 		</div>
 	);
 }
@@ -578,7 +476,7 @@ function DemoSwitch({ label, checked, onChange }: { label: string; checked: bool
  *
  * @return The formatted, copyable code example.
  */
-function CopyableCode({ code, lang = 'tsx', className }: { code: string; lang?: string; className?: string }): React.JSX.Element {
+export function CopyableCode({ code, lang = 'tsx', className }: { code: string; lang?: string; className?: string }): React.JSX.Element {
 	return (
 		<UI.CodeBlock className={className}>
 			<UI.CodeBlockHeader>
@@ -741,7 +639,7 @@ export function ComponentReference({ component: comp }: { component: CompSlug })
 									appearanceProps,
 								)}
 							</UI.TabsContent>
-							<UI.TabsContent value='code' className={MIN_W_0_MAX_W_FULL_OVERFLOW_X_AUTO_CLASS}>
+							<UI.TabsContent value='code' className='min-w-0 max-w-full overflow-x-auto'>
 								<CopyableCode
 									code={DEMO_REGISTRY[comp].code.replace(new RegExp(`<${tgtMember}(?=[\\s/>])([^>]*?)(\\s*/?)>`, 'g'), (_match, attrs: string, close: string) => {
 										let nextAttrs = attrs;

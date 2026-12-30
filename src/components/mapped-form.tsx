@@ -29,11 +29,43 @@ import type { FormLayout, MappedFormField, MappedFormFieldGroup, MappedFormField
 import type { ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Async schema contract returning parsed input or path-specific validation issues.
+ */
+export type MappedFormSchema<TInput> = {
+	safeParseAsync: (val: unknown) => Promise<{ success: true; data: TInput } | { success: false; error: { issues: readonly { path: readonly PropertyKey[]; message: string; code: string }[] } }>;
+};
+
+/**
+ * A mapped field whose optional name must resolve to a path in its form's input type.
+ */
+export type MappedFormFieldFor<TInput extends FieldValues> = MappedFormField & Partial<{ name: FieldPath<TInput> }>;
+
+/**
+ * Mapped field groups narrowed to paths in their parent form's input type.
+ */
+type MappedFormFieldsDataFor<TInput extends FieldValues> = Omit<MappedFormFieldsData, 'groups'> & {
+	groups: readonly (Omit<MappedFormFieldGroup, 'fields'> & { fields: readonly MappedFormFieldFor<TInput>[] })[];
+};
+
+/**
+ * Flat or grouped mapped fields constrained to the matching form's input paths.
+ */
+type MappedFormFieldsFor<TInput extends FieldValues> = readonly MappedFormFieldFor<TInput>[] | MappedFormFieldsDataFor<TInput>;
+
+/*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
 
 /**
  * Returns whether an action result explicitly represents a handled failure.
+ *
+ * @param result - Value returned by the async action.
+ *
+ * @returns Whether the result carries an explicit false ok value.
  */
 export function actionResultFailed(result: unknown): result is { ok: false } {
 	return Boolean(result && typeof result === 'object' && 'ok' in result && result.ok === false);
@@ -41,6 +73,11 @@ export function actionResultFailed(result: unknown): result is { ok: false } {
 
 /**
  * Restores a hidden value's original primitive or structured type after input registration.
+ *
+ * @param val - Original typed value before registration.
+ * @param raw - Browser or form library value to decode.
+ *
+ * @returns Value decoded according to the original type, preserving it when parsing fails.
  */
 export function decodeMappedFormHiddenValue(val: unknown, raw: unknown): unknown {
 	if (val === null) return null;
@@ -57,20 +94,12 @@ export function decodeMappedFormHiddenValue(val: unknown, raw: unknown): unknown
 }
 
 /**
- * Registers an action-only value with the current form without exposing it as a visible field.
- */
-function MappedFormHiddenInput({ name, value: val }: { name: string; value: unknown }): React.JSX.Element | null {
-	const form = useFormContext<FieldValues>();
-	React.useEffect(() => {
-		if (!form || val === undefined) return;
-		form.setValue(name as never, val as never, { shouldDirty: false });
-	}, [form, name, val]);
-	if (val === undefined) return null;
-	return <Input type='hidden' name={name} value={val === null ? '' : typeof val === 'string' ? val : JSON.stringify(val)} setValueAs={raw => decodeMappedFormHiddenValue(val, raw)} />;
-}
-
-/**
- * Converts an action failure into a short safe message while logging only its status.
+ * Converts a recognized action failure status into a short safe message.
+ *
+ * @param err - Unknown error or failure result carrying a status or code.
+ * @param fallback - Safe generic copy for unrecognized failures.
+ *
+ * @returns User-facing message without exposing raw exception details.
  */
 function actionErrMsg(err: unknown, fallback = 'The change could not be saved. Please try again.'): string {
 	const status =
@@ -105,6 +134,12 @@ function actionErrMsg(err: unknown, fallback = 'The change could not be saved. P
 
 /**
  * Maps a validation issue to a brief message using the matching mapped field label.
+ *
+ * @param name - Name of the field receiving the issue.
+ * @param issue - Validation issue returned by the schema.
+ * @param fields - Mapped fields used to resolve its label and constraints.
+ *
+ * @returns Contextual field validation message.
  */
 function fieldErrMsg(name: string, issue: unknown, fields: readonly MappedFormField[]): string {
 	const field = fields.find(i => 'name' in i && i.name === name);
@@ -121,6 +156,10 @@ function fieldErrMsg(name: string, issue: unknown, fields: readonly MappedFormFi
 
 /**
  * Returns mapped fields from either the flat or grouped field configuration.
+ *
+ * @param data - Flat field list or grouped field configuration.
+ *
+ * @returns Flat field list in declared group order.
  */
 function flattenFields(data: readonly MappedFormField[] | MappedFormFieldsData): MappedFormField[] {
 	if (isGroupedFields(data)) return data.groups.flatMap(g => g.fields);
@@ -129,6 +168,10 @@ function flattenFields(data: readonly MappedFormField[] | MappedFormFieldsData):
 
 /**
  * Narrows mapped field data to the grouped configuration shape.
+ *
+ * @param data - Flat or grouped field configuration.
+ *
+ * @returns Whether the data is not a flat array.
  */
 function isGroupedFields(data: readonly MappedFormField[] | MappedFormFieldsData): data is MappedFormFieldsData {
 	return !Array.isArray(data);
@@ -136,6 +179,11 @@ function isGroupedFields(data: readonly MappedFormField[] | MappedFormFieldsData
 
 /**
  * Connects controlled mapped values to form state and adds errors without changing field grouping.
+ *
+ * @param data - Mapped field config before form callbacks are attached.
+ * @param form - Current React Hook Form instance.
+ *
+ * @returns Mapped fields retaining group structure and exposing current validation and change callbacks.
  */
 function withFieldErrs<TInput extends FieldValues>(data: readonly MappedFormField[] | MappedFormFieldsData, form: UseFormReturn<TInput>): readonly MappedFormField[] | MappedFormFieldsData {
 	const applyErrs = (fields: readonly MappedFormField[]) =>
@@ -196,31 +244,13 @@ function withFieldErrs<TInput extends FieldValues>(data: readonly MappedFormFiel
 	return isGroupedFields(data) ? { ...data, groups: data.groups.map(g => ({ ...g, fields: applyErrs(g.fields) })) } : applyErrs(data);
 }
 
-/*//////////////////////////////////////////////////
-COMPONENTS
-//////////////////////////////////////////////////*/
-
-export type MappedFormSchema<TInput> = {
-	safeParseAsync: (val: unknown) => Promise<{ success: true; data: TInput } | { success: false; error: { issues: readonly { path: readonly PropertyKey[]; message: string; code: string }[] } }>;
-};
-
 /**
- * A mapped field whose optional name must resolve to a path in its form's input type.
+ * Adapts schema validation to the React Hook Form resolver contract.
+ *
+ * @param schema - Async schema parsing incoming field values.
+ *
+ * @returns Resolver returning typed values on success or nested form errors on failure.
  */
-export type MappedFormFieldFor<TInput extends FieldValues> = MappedFormField & Partial<{ name: FieldPath<TInput> }>;
-
-/**
- * Mapped field groups narrowed to paths in their parent form's input type.
- */
-type MappedFormFieldsDataFor<TInput extends FieldValues> = Omit<MappedFormFieldsData, 'groups'> & {
-	groups: readonly (Omit<MappedFormFieldGroup, 'fields'> & { fields: readonly MappedFormFieldFor<TInput>[] })[];
-};
-
-/**
- * Flat or grouped mapped fields constrained to the matching form's input paths.
- */
-type MappedFormFieldsFor<TInput extends FieldValues> = readonly MappedFormFieldFor<TInput>[] | MappedFormFieldsDataFor<TInput>;
-
 function createResolver<TInput extends FieldValues>(schema: MappedFormSchema<TInput>): Resolver<TInput> {
 	return async vals => {
 		const result = await schema.safeParseAsync(vals);
@@ -237,24 +267,46 @@ function createResolver<TInput extends FieldValues>(schema: MappedFormSchema<TIn
 	};
 }
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Registers an action-only value with the current form without exposing it as a visible field.
+ *
+ * @param name - Registered form field name.
+ * @param val - Original typed value, omitted when undefined.
+ *
+ * @returns Hidden input or null for an absent value.
+ */
+function MappedFormHiddenInput({ name, value: val }: { name: string; value: unknown }): React.JSX.Element | null {
+	const form = useFormContext<FieldValues>();
+	React.useEffect(() => {
+		if (!form || val === undefined) return;
+		form.setValue(name as never, val as never, { shouldDirty: false });
+	}, [form, name, val]);
+	if (val === undefined) return null;
+	return <Input type='hidden' name={name} value={val === null ? '' : typeof val === 'string' ? val : JSON.stringify(val)} setValueAs={raw => decodeMappedFormHiddenValue(val, raw)} />;
+}
+
 /**
  * Validates typed form values, renders mapped fields, and submits one async action.
  *
  * @param schema Async parser used to validate submitted form values.
  * @param action Async operation invoked with validated values.
  * @param children Controls or a render function receiving current form state.
- * @param data Styling field definitions rendered before custom children, or a callback that derives them from form state.
+ * @param dataCfg Styling field definitions rendered before custom children, or a callback that derives them from form state.
  * @param dataLayout Layout used for mapped fields; defaults to contents.
  * @param hiddenFields Typed values registered without visible controls.
- * @param submit Submit-button label and Styling variants for its footer.
+ * @param submitCfg Submit-button label and Styling variants for its footer.
  * @param layout Named Styling layout applied to the form.
  * @param className Additional class applied to the form element.
  * @param onSuccess Callback invoked after a successful action.
- * @param onError Callback invoked when the action throws or returns a failure.
+ * @param onErr Callback invoked when the action throws or returns a failure.
  * @param onInvalid React Hook Form callback invoked when schema validation fails.
- * @param noValidate Whether schema validation replaces native validation.
+ * @param noValid Whether schema validation replaces native validation.
  * @param formRef Optional ref used by submit controls rendered outside the form.
- * @param defaultValues Initial field values passed to React Hook Form.
+ * @param defaultVals Initial field values passed to React Hook Form.
  *
  * @return A validated form with mapped controls and shared action feedback.
  */

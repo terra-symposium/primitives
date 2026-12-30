@@ -173,7 +173,7 @@ function FormDescRender(attrs: React.HTMLAttributes<HTMLParagraphElement>, ref: 
 	const { formDescriptionId: formDescId } = useFormField();
 	return <p ref={ref} id={formDescId} className={cn('text-sm text-primary-9', className)} {...otherAttrs} />;
 }
-const FormDesc = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormDescRender);
+const FormDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormDescRender);
 
 // @terra-test-source styling.components.ui.form.message
 // hygiene-ignore single-use -- Keep FormMessageRender as a named React component to preserve its identity. TSDoc: Renders validation feedback, returning nothing when no message exists.
@@ -193,15 +193,15 @@ function FormMsgRender(attrs: React.HTMLAttributes<HTMLParagraphElement>, ref: R
 	// prettier-ignore
 	return (<p ref={ref} id={formMsgId} role='alert' aria-live='polite' className={cn('text-sm font-medium text-rose-600', className)} {...otherAttrs}>{body}</p>);
 }
-const FormMsg = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormMsgRender);
+const FormMessage = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormMsgRender);
 FormItem.displayName = 'FormItem';
 FormLabel.displayName = 'FormLabel';
 FormControl.displayName = 'FormControl';
-FormDesc.displayName = 'FormDescription';
-FormMsg.displayName = 'FormMessage';
+FormDescription.displayName = 'FormDescription';
+FormMessage.displayName = 'FormMessage';
 /**
  * @docsId form
  * @docsUseWhen Use a form provider when controls need shared validation or submission state.
  * @docsDont Avoid duplicated provider, registration, and error wiring; use Form for its shared styling and behavior.
  */
-export { Form, FormControl, FormDesc as FormDescription, FormField, FormItem, FormLabel, FormMsg as FormMessage, useOptionalFormCtx };
+export { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, useOptionalFormCtx };

@@ -125,7 +125,7 @@ function DrawerDescRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPri
 /**
  * Drawer accessible description text primitive.
  */
-const DrawerDesc = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Description>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>>(DrawerDescRender);
+const DrawerDescription = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Description>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>>(DrawerDescRender);
 
 // @terra-test-source styling.components.ui.drawer.root
 /**
@@ -170,7 +170,7 @@ DrawerOverlay.displayName = 'DrawerOverlay';
 DrawerContent.displayName = 'DrawerContent';
 DrawerHeader.displayName = 'DrawerHeader';
 DrawerTitle.displayName = 'DrawerTitle';
-DrawerDesc.displayName = 'DrawerDescription';
+DrawerDescription.displayName = 'DrawerDescription';
 
 // EXPORTS
 /**
@@ -178,4 +178,4 @@ DrawerDesc.displayName = 'DrawerDescription';
  * @docsUseWhen Use for short contextual tasks and give the drawer a title.
  * @docsDont Avoid a fixed panel and backdrop with local state; use Drawer for its shared styling and behavior.
  */
-export { Drawer, DrawerPortal, DrawerOverlay, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDesc as DrawerDescription };
+export { Drawer, DrawerPortal, DrawerOverlay, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDescription };

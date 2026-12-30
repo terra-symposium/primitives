@@ -1081,6 +1081,10 @@
 				{
 					"id": "styling.components.ui.calendar.render",
 					"file": "tests/ui/calendar.test.tsx"
+				},
+				{
+					"id": "styling.components.ui.calendar.embedded-narrow",
+					"file": "tests/ui/calendar-focus.spec.ts"
 				}
 			]
 		},

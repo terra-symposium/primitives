@@ -3,6 +3,11 @@
  * Small, testable process adapters shared by the Styling Docs runner.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { spawnSync as nodeSpawnSync } from 'node:child_process';
 import process from 'node:process';
 
@@ -33,6 +38,10 @@ export function run(cmd, args, dependencies = {}, overrides = {}) {
 // @terra-test-source styling.scripts.docs-site-process.child-exit
 /**
  * Propagates the Docs child process result to its parent.
+ *
+ * @param processApi - Parent process receiving the child result.
+ * @param code - Child exit code when it exits normally.
+ * @param signal - Termination signal when it exits by signal.
  */
 export function handleChildExit(processApi, code, signal) {
 	if (signal) processApi.kill(processApi.pid, signal);
@@ -42,6 +51,11 @@ export function handleChildExit(processApi, code, signal) {
 // @terra-test-source styling.scripts.docs-site-process.spawn-error
 /**
  * Logs a child launch failure and marks the parent process as failed.
+ *
+ * @param mode - Docs command being launched.
+ * @param consoleApi - Logger receiving the launch failure.
+ * @param processApi - Parent process whose exit code is set.
+ * @param err - Child process launch error.
  */
 export function handleSpawnErr(mode, { consoleApi = console, processApi = process }, err) {
 	consoleApi.error(`Could not start the Styling Docs ${mode} server: ${err.message}`);
@@ -51,6 +65,10 @@ export function handleSpawnErr(mode, { consoleApi = console, processApi = proces
 // @terra-test-source styling.scripts.docs-site-process.signal-forwarder
 /**
  * Forwards one parent termination signal to its Docs server child.
+ *
+ * @param signal - Parent signal being registered.
+ * @param child - Spawned Docs process receiving the signal.
+ * @param processApi - Parent process where the handler is registered.
  */
 export function registerSignalForwarder(signal, child, processApi = process) {
 	// @terra-test-source styling.scripts.docs-site-process.forward-signal

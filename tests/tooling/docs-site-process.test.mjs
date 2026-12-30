@@ -23,22 +23,23 @@ TESTS
 test('run applies defaults, allows overrides, and returns successful spawn results', () => {
 	const result = { status: 0 };
 	let call;
-	const actual = run(
-		'node',
-		['build'],
-		{
-			spawnSync: (...args) => {
-				call = args;
-				return result;
+	assert.equal(
+		run(
+			'node',
+			['build'],
+			{
+				spawnSync: (...args) => {
+					call = args;
+					return result;
+				},
+				cwd: '/repo',
+				env: { MODE: 'test' },
+				exit: code => assert.fail(`unexpected exit ${code}`),
 			},
-			cwd: '/repo',
-			env: { MODE: 'test' },
-			exit: code => assert.fail(`unexpected exit ${code}`),
-		},
-		{ stdio: 'pipe', windowsHide: true },
+			{ stdio: 'pipe', windowsHide: true },
+		),
+		result,
 	);
-
-	assert.equal(actual, result);
 	assert.deepEqual(call, ['node', ['build'], { cwd: '/repo', env: { MODE: 'test' }, stdio: 'pipe', windowsHide: true }]);
 });
 

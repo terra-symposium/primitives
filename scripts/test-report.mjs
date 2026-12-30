@@ -17,6 +17,11 @@ import pptxgen from 'pptxgenjs';
 
 // COMPONENTS
 import ExcelJS from 'exceljs';
+/**
+ * Creates the regular expression that identifies literal glob characters requiring escaping.
+ *
+ * @returns A fresh global matcher for regex metacharacters.
+ */
 const GU_REGEX = () => /[|\\{}()[\]^$+?.]/gu;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,6 +30,10 @@ const testPlan = JSON.parse(fs.readFileSync(path.join(root, 'config/tests.json')
 // @terra-test-source styling.scripts.test-report.files-for-domain
 /**
  * Expands the canonical suite ownership patterns to Node test files.
+ *
+ * @param domain - Suite name selected in the canonical test plan.
+ *
+ * @returns List of files owned by that suite.
  */
 export function filesForDomain(domain) {
 	const suite = testPlan.suites.find(
@@ -62,6 +71,11 @@ export function filesForDomain(domain) {
 // @terra-test-source styling.scripts.test-report.matches-owner
 /**
  * Matches a repository-relative test path against the plan's supported globs.
+ *
+ * @param file - Repository-relative test path.
+ * @param pattern - Supported glob pattern declared by the suite.
+ *
+ * @returns Whether the path is owned by the glob.
  */
 function matchesOwner(file, pattern) {
 	let expr = '^';
@@ -79,6 +93,11 @@ function matchesOwner(file, pattern) {
 // @terra-test-source styling.scripts.test-report.report-domain
 /**
  * Resolves the reporting domain from the suite that owns a test file.
+ *
+ * @param file - Path whose result is being classified.
+ * @param fallback - Domain to use when no owning suite matches.
+ *
+ * @returns Domain name from the canonical suite, or the fallback.
  */
 function reportDomainForFile(file, fallback) {
 	const owner = testPlan.suites.find(
@@ -95,6 +114,11 @@ function reportDomainForFile(file, fallback) {
 // @terra-test-source styling.scripts.test-report.infer-owned-file
 /**
  * Infers an owned path when Playwright JUnit provides only the spec basename.
+ *
+ * @param className - Reported JUnit file or class name.
+ * @param suiteName - Canonical suite selected for the current report.
+ *
+ * @returns Matching owned path or the unmodified class name.
  */
 function inferOwnedFile(className, suiteName) {
 	const suite = testPlan.suites.find(
@@ -112,7 +136,7 @@ function inferOwnedFile(className, suiteName) {
 /**
  * Decodes the XML entities emitted in JUnit attributes and text.
  *
- * @param value XML attribute or text content.
+ * @param val XML attribute or text content.
  *
  * @return The decoded text.
  */
@@ -134,8 +158,8 @@ const attr = (tag, name) => decode(tag.match(new RegExp(`\\b${name}="([^"]*)"`))
  * Converts JUnit test cases into stable Styling domain result records.
  *
  * @param xml JUnit XML produced by Node's test runner.
- * @param domain Owning Styling test domain.
-
+ * @param suiteName Owning Styling test suite.
+ *
  * @return Parsed test case results.
  */
 export const parseJUnit = (xml, suiteName) => {
@@ -175,8 +199,8 @@ export const parseJUnit = (xml, suiteName) => {
  *
  * @param prior Previously saved result records.
  * @param next New records from the selected domain.
- * @param removeFiles Previously owned paths retired by an explicit migration.
-
+ * @param opts Replacement and retirement paths supplied for an explicit migration.
+ *
  * @return Merged and stably sorted result records.
  */
 export const mergeTestResults = (prior, next, opts = {}) => {
@@ -207,6 +231,10 @@ export const mergeTestResults = (prior, next, opts = {}) => {
 // @terra-test-source styling.scripts.test-report.has-domain
 /**
  * Returns whether the requested test domain exists in the canonical plan.
+ *
+ * @param domain - Requested suite name.
+ *
+ * @returns Whether the suite is registered in the plan.
  */
 export function hasTestDomain(domain) {
 	for (const suite of testPlan.suites) {
@@ -222,7 +250,8 @@ export function hasTestDomain(domain) {
  *
  * @param records Latest normalized test records.
  * @param outputDir Destination directory for the canonical artifacts.
-
+ * @param opts Replacement files, retired files and visual captures for this run.
+ *
  * @return Resolves after all artifacts are written.
  */
 export const writeReports = async (records, outputDir = path.join(root, 'tests/results'), opts = {}) => {

@@ -22,19 +22,20 @@ TESTS
 
 // @terra-test-id styling.components.ui.message.group
 test('message group renders its slot, children, and caller attributes', () => {
-	const markup = renderToStaticMarkup(
-		React.createElement(
-			MessageGroup,
-			{
-				id: 'conversation',
-				className: 'space-y-4',
-				'aria-label': 'Conversation',
-			},
-			'Messages',
+	assert.match(
+		renderToStaticMarkup(
+			React.createElement(
+				MessageGroup,
+				{
+					id: 'conversation',
+					className: 'space-y-4',
+					'aria-label': 'Conversation',
+				},
+				'Messages',
+			),
 		),
+		/^<div data-slot="message-group" class="flex min-w-0 flex-col gap-2 space-y-4" id="conversation" aria-label="Conversation">Messages<\/div>$/u,
 	);
-
-	assert.match(markup, /^<div data-slot="message-group" class="flex min-w-0 flex-col gap-2 space-y-4" id="conversation" aria-label="Conversation">Messages<\/div>$/u);
 });
 
 // @terra-test-id styling.components.ui.message.row
@@ -48,20 +49,22 @@ test('message row defaults to start alignment and supports end alignment', () =>
 
 // @terra-test-id styling.components.ui.message.content
 test('message content forwards classes and data attributes around readable content', () => {
-	const markup = renderToStaticMarkup(
-		React.createElement<React.ComponentProps<typeof MessageContent> & { 'data-kind': string }>(
-			MessageContent,
-			{ className: 'content-extra', 'data-kind': 'markdown' },
-			React.createElement('p', null, 'Body text'),
+	assert.match(
+		renderToStaticMarkup(
+			React.createElement<React.ComponentProps<typeof MessageContent> & { 'data-kind': string }>(
+				MessageContent,
+				{ className: 'content-extra', 'data-kind': 'markdown' },
+				React.createElement('p', null, 'Body text'),
+			),
 		),
+		/^<div data-slot="message-content" class="flex w-full min-w-0 flex-col gap-1\.5 break-words content-extra" data-kind="markdown"><p>Body text<\/p><\/div>$/u,
 	);
-
-	assert.match(markup, /^<div data-slot="message-content" class="flex w-full min-w-0 flex-col gap-1\.5 break-words content-extra" data-kind="markdown"><p>Body text<\/p><\/div>$/u);
 });
 
 // @terra-test-id styling.components.ui.message.header
 test('message header provides a compact slot and forwards metadata props', () => {
-	const markup = renderToStaticMarkup(React.createElement(MessageHeader, { className: 'header-extra', 'aria-live': 'polite' }, 'Ari · 10:30'));
-
-	assert.match(markup, /^<div data-slot="message-header" class="flex min-w-0 max-w-full items-center px-3 text-xs text-primary-11 header-extra" aria-live="polite">Ari · 10:30<\/div>$/u);
+	assert.match(
+		renderToStaticMarkup(React.createElement(MessageHeader, { className: 'header-extra', 'aria-live': 'polite' }, 'Ari · 10:30')),
+		/^<div data-slot="message-header" class="flex min-w-0 max-w-full items-center px-3 text-xs text-primary-11 header-extra" aria-live="polite">Ari · 10:30<\/div>$/u,
+	);
 });

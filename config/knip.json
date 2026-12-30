@@ -18,6 +18,8 @@
 		"config/tailwind.postcss.config.cjs",
 		"docs/styling/**/*.mdx",
 		"docs/styling/1-styling/2-components/_components.tsx",
+		"docs/styling/1-styling/2-components/_block-reference.tsx",
+		"docs/styling/1-styling/_variant-matrix.tsx",
 		"docs/styling/1-styling/2-components/_demos/*.tsx",
 		"tests/**/*.{ts,tsx}",
 		"config/**/*.{js,mjs,cjs,ts}"

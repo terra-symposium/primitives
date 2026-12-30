@@ -1,6 +1,6 @@
 ---
 name: terra-secret-management
-description: Choose, scope, authenticate, and operate secret managers safely across Terra projects.
+description: Choose, scope, authenticate and operate secret managers safely across Terra projects.
 metadata:
   related-files:
     - docs/styling/1-styling/6-authentication.mdx

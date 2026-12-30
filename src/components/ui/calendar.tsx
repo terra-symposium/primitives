@@ -264,7 +264,7 @@ function Calendar({
 					defaultClassNames.caption_label,
 				),
 				month_grid: cn(
-					'border-collapse',
+					'border-collapse !min-w-0', // Embedded calendar grids must not inherit generic Docs table minimum widths.
 					isResponsive && 'w-full', // table is only full-width in responsive mode
 					!isCompact && 'space-y-1',
 				),

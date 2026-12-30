@@ -105,7 +105,7 @@ function renderAlertDesc(descProps: React.HTMLAttributes<HTMLParagraphElement>, 
 	const { className, ...elementProps } = descProps;
 	return <div ref={ref} className={cn('text-sm [&_p]:leading-relaxed', className)} {...elementProps} />;
 }
-const AlertDesc = React.forwardRef(renderAlertDesc);
+const AlertDescription = React.forwardRef(renderAlertDesc);
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -119,7 +119,7 @@ HELPERS
  * @param defaultTitle - Status title used when no custom title is supplied.
  * @param className Optional classes applied to the alert surface.
  * @param children Fallback body content when no description is supplied.
- * @param description Supporting text shown below the status title.
+ * @param desc Supporting text shown below the status title.
  * @param id Optional id assigned to the alert.
  * @param title Custom status title, defaulting to the status-specific label.
  *
@@ -133,7 +133,7 @@ function statusAlert(
 	return (
 		<Alert id={id} variant={variant} className={cn('block my-0 mb-2 flow-root', className)}>
 			<AlertTitle>{title}</AlertTitle>
-			<AlertDesc>{desc ?? children}</AlertDesc>
+			<AlertDescription>{desc ?? children}</AlertDescription>
 		</Alert>
 	);
 }
@@ -190,6 +190,6 @@ export function AlertInfo(alertProps: AlertStatusProps): React.JSX.Element {
 }
 Alert.displayName = 'Alert';
 AlertTitle.displayName = 'AlertTitle';
-AlertDesc.displayName = 'AlertDescription';
+AlertDescription.displayName = 'AlertDescription';
 AlertError.displayName = 'AlertError';
-export { Alert, AlertTitle, AlertDesc as AlertDescription };
+export { Alert, AlertTitle, AlertDescription };

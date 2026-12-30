@@ -446,7 +446,7 @@ function CardDescRender(
 /**
  * Subordinate description text within a card.
  */
-const CardDesc = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { tooltip?: React.ReactNode }>(CardDescRender);
+const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { tooltip?: React.ReactNode }>(CardDescRender);
 
 // @terra-test-source styling.components.ui.card.action
 /**
@@ -626,7 +626,7 @@ Card.displayName = 'Card';
 CardHeader.displayName = 'CardHeader';
 CardTitle.displayName = 'CardTitle';
 CardHeading.displayName = 'CardHeading';
-CardDesc.displayName = 'CardDescription';
+CardDescription.displayName = 'CardDescription';
 CardText.displayName = 'CardText';
 CardQuote.displayName = 'CardQuote';
 CardMeta.displayName = 'CardMeta';
@@ -639,4 +639,4 @@ CardAction.displayName = 'CardAction';
  * @docsUseWhen Use a card for grouped content; enable interaction only when the whole surface acts as a control.
  * @docsDont Avoid a styled article or clickable div; use Card for its shared styling and behavior.
  */
-export { Card, CardSummary, CardHeader, CardFooter, CardTitle, CardHeading, CardDesc as CardDescription, CardAction, CardText, CardQuote, CardMeta, CardContent };
+export { Card, CardSummary, CardHeader, CardFooter, CardTitle, CardHeading, CardDescription, CardAction, CardText, CardQuote, CardMeta, CardContent };

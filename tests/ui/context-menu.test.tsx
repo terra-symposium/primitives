@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { propsOf, renderForwarded } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
@@ -25,28 +26,8 @@ import {
 	CtxMenuSubTrigger as ContextMenuSubTrigger,
 } from '../../src/components/ui/context-menu.js';
 
-/**
- * Props observed from the real wrapped element, with children kept as React nodes.
- */
-type Props = { children?: React.ReactNode; [key: string]: unknown };
-
-/**
- * Reads an actual element produced by the component under test.
- */
-function propsOf(element: React.ReactElement): Props {
-	return element.props as Props;
-}
-
-/**
- * Invokes the actual forwardRef renderer to inspect its composed output.
- */
-function renderForwarded(component: unknown, props: Props): React.ReactElement<Props> {
-	return (
-		component as {
-			render: (props: Props, ref: React.ForwardedRef<unknown>) => React.ReactElement<Props>;
-		}
-	).render(props, null);
-}
+// TYPES
+import type { ObservedProps as Props } from '../helpers/element-inspection.js';
 
 /*//////////////////////////////////////////////////
 TESTS

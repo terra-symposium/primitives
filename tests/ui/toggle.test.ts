@@ -22,10 +22,10 @@ TESTS
 
 // @terra-test-id styling.components.ui.toggle.render
 test('Toggle renders Radix pressed state and applies shared variant props', () => {
-	const off = renderToStaticMarkup(
-		React.createElement<React.ComponentProps<typeof Toggle> & { 'data-testid': string }>(Toggle, { 'aria-label': 'Emphasize', 'data-testid': 'emphasis-toggle' }, 'Bold'),
+	assert.match(
+		renderToStaticMarkup(React.createElement<React.ComponentProps<typeof Toggle> & { 'data-testid': string }>(Toggle, { 'aria-label': 'Emphasize', 'data-testid': 'emphasis-toggle' }, 'Bold')),
+		/^<button type="button" aria-pressed="false" data-state="off" class="[^"]*" aria-label="Emphasize" data-testid="emphasis-toggle">Bold<\/button>$/u,
 	);
-	assert.match(off, /^<button type="button" aria-pressed="false" data-state="off" class="[^"]*" aria-label="Emphasize" data-testid="emphasis-toggle">Bold<\/button>$/u);
 
 	const on = renderToStaticMarkup(React.createElement(Toggle, { pressed: true, variant: 'outline', size: 'sm', disabled: true, className: 'custom-toggle', 'aria-label': 'Emphasize' }, 'Bold'));
 	assert.match(on, /^<button type="button" aria-pressed="true" data-state="on" data-disabled="" class="[^"]*custom-toggle" disabled="" aria-label="Emphasize">Bold<\/button>$/u);

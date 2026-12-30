@@ -58,6 +58,8 @@ test('public FieldError handles empty, explicit, unique, and multiple messages',
 		'<div role="alert" data-slot="field-error" class="text-sm font-normal text-red-700">Use a valid address</div>',
 	);
 
-	const multiple = renderToStaticMarkup(React.createElement(FieldError, { errors: [{ message: 'Required' }, { message: 'Invalid format' }, { message: 'Required' }] }));
-	assert.match(multiple, /^<div role="alert" data-slot="field-error" class="[^"]*"><ul class="ml-4 flex list-disc flex-col gap-1"><li>Required<\/li><li>Invalid format<\/li><\/ul><\/div>$/);
+	assert.match(
+		renderToStaticMarkup(React.createElement(FieldError, { errors: [{ message: 'Required' }, { message: 'Invalid format' }, { message: 'Required' }] })),
+		/^<div role="alert" data-slot="field-error" class="[^"]*"><ul class="ml-4 flex list-disc flex-col gap-1"><li>Required<\/li><li>Invalid format<\/li><\/ul><\/div>$/,
+	);
 });

@@ -58,13 +58,12 @@ export function resolveDocsServiceConfig(settings = {}, env = process.env) {
 /**
  * Opens the configured project database and creates the shared auth instance.
  *
- * @param {object} options Resolved configuration and Better Auth server options.
- * @param {object} options.config Normalized Docs auth configuration.
- * @param {string} options.baseURL Public Docs origin.
- * @param {string[]} [options.trustedOrigins] Browser origins allowed by the auth server.
- * @param {string} options.secret Better Auth signing secret.
- * @param {Function} [options.sendVerificationOTP] Consumer OTP delivery callback.
- * @param {NodeJS.ProcessEnv} [options.env] Runtime settings and database connection values.
+ * @param {object} cfg Normalized Docs auth configuration.
+ * @param {string} baseURL Public Docs origin.
+ * @param {string[]} [trustedOrigins] Browser origins allowed by the auth server.
+ * @param {string} secret Better Auth signing secret.
+ * @param {Function} [sendVerificationOTP] Consumer OTP delivery callback.
+ * @param {NodeJS.ProcessEnv} [env] Runtime settings and database connection values.
  *
  * @returns {Promise<object>} Auth instance, project database, registration policy, and close method.
  */
@@ -126,12 +125,11 @@ export async function ensureDocsServiceAccess(database, provider, userId) {
 /**
  * Resolves a user's effective path permission from role and warrants.
  *
- * @param {object} options Role, warrant list, target path, and policy settings.
- * @param {string} options.role Configured reader, editor, or owner role.
- * @param {Array<object>} [options.warrants] Path grants for the user.
- * @param {string} options.path Target Docs path.
- * @param {boolean} [options.warrantsEnabled] Whether matching warrants are required.
- * @param {object} [options.roles] Effective role capabilities.
+ * @param {string} role Configured reader, editor, or owner role.
+ * @param {Array<object>} [warrants] Path grants for the user.
+ * @param {string} path Target Docs path.
+ * @param {boolean} [warrantsEnabled] Whether matching warrants are required.
+ * @param {object} [roles] Effective role capabilities.
  *
  * @returns {{read: boolean, write: boolean}} Effective path permissions.
  */

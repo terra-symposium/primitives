@@ -25,7 +25,10 @@ await mkdir(resolve(root, 'dist/cache/astro-types'), { recursive: true });
 await mkdir(resolve(root, 'dist/cache/docs/astro-types'), { recursive: true });
 const docs = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).docs ?? {};
 const localDocsRoot = resolve(root, '../docs');
-const docsRoot = existsSync(resolve(localDocsRoot, 'src/site/config/astro.config.mjs')) ? localDocsRoot : resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..');
+const docsRoot =
+	process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(resolve(localDocsRoot, 'src/site/config/astro.config.mjs'))
+		? localDocsRoot
+		: resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..');
 const mode = process.argv[2] ?? 'dev';
 const port = process.argv[3] ?? '2030';
 const env = {
@@ -33,7 +36,7 @@ const env = {
 	DOCS_ROOT: root,
 	DOCS_SITE: docs.site ?? '',
 	DOCS_BASE: docs.base ?? '/',
-	DOCS_OUT: docs.out ?? 'dist/site',
+	DOCS_OUT: process.env.DOCS_OUT ?? docs.out ?? 'dist/site',
 	PUBLIC_DOCS_TITLE: docs.title ?? 'Documentation',
 	PUBLIC_DOCS_DESCRIPTION: docs.description ?? '',
 	PUBLIC_DOCS_INCLUDE_AGENTS: String(docs.includeAgents ?? docs.includeSkills ?? true),

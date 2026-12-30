@@ -19,6 +19,10 @@ import { AuthField, AuthForm, AuthCodeField, AuthLinkButton, AuthMessage, AuthSo
 
 /**
  * Renders the reusable staged email, password, OTP, and provider form.
+ *
+ * @param providers - External identity providers offered on the sign-in form.
+ *
+ * @returns Static HTML for the shared authentication form.
  */
 export function renderAuthForm({ providers = [] } = {}) {
 	const field = (id, label, props = {}) => createElement(AuthField, { id, label, ...props });
@@ -46,6 +50,10 @@ export function renderAuthForm({ providers = [] } = {}) {
 
 /**
  * Renders the registration link below the sign-in dialog when registration is enabled.
+ *
+ * @param registrationEnabled - Whether the consumer permits account registration.
+ *
+ * @returns Static footer HTML, or an empty string when registration is disabled.
  */
 export function renderAuthFooter({ registrationEnabled = true } = {}) {
 	if (!registrationEnabled) return '';
@@ -54,6 +62,8 @@ export function renderAuthFooter({ registrationEnabled = true } = {}) {
 
 /**
  * Renders the shared accessible auth error alert.
+ *
+ * @returns HTML containing the replaceable error message placeholder.
  */
 export function renderAuthError() {
 	return renderToStaticMarkup(createElement(AuthMessage, { error: '__AUTH_ERROR_MESSAGE__' }));
@@ -61,6 +71,10 @@ export function renderAuthError() {
 
 /**
  * Escapes untrusted text before inserting it into rendered markup.
+ *
+ * @param val - Text or value inserted into the HTML.
+ *
+ * @returns Text with HTML-sensitive characters encoded.
  */
 function html(val) {
 	return String(val ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -69,11 +83,10 @@ function html(val) {
 /**
  * Renders the reusable full-page Docs authentication experience.
  *
- * @param {object} options Application name, resolved auth policy, stylesheet links, and theme.
- * @param {string} [options.appName] Product name shown in the sign-in heading.
- * @param {object} options.config Resolved package auth configuration.
- * @param {string[]} [options.stylesheets] Stylesheet links included on the page.
- * @param {string} [options.themeStyle] Generated inline theme declarations.
+ * @param {string} [appName] Product name shown in the sign-in heading.
+ * @param {object} cfg Resolved package auth configuration.
+ * @param {string[]} [stylesheetPaths] Stylesheet links included on the page.
+ * @param {string} [themeStyle] Generated inline theme declarations.
  *
  * @returns {string} Complete HTML document for the auth page.
  */
