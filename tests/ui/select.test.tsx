@@ -6,8 +6,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectVal as SelectValue } from '../../src/components/ui/select.js';
 
+/** Properties of the rendered wrapper, including its actual children. */
+type ObservedProps = { children?: React.ReactNode; [key: string]: unknown };
+
 type ForwardRenderer = {
-	render: (props: Record<string, unknown>, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+	render: (props: Record<string, unknown>, ref: React.ForwardedRef<unknown>) => React.ReactElement<ObservedProps>;
 };
 
 // @terra-test-id styling.components.ui.select.root-trigger
@@ -61,8 +64,8 @@ test('SelectContent builds both scroll controls when portals are disabled', () =
 	assert.equal(element.props.position, 'popper');
 	const children = React.Children.toArray(element.props.children);
 	assert.equal(children.length, 3);
-	const up = children[0] as React.ReactElement;
-	const down = children[2] as React.ReactElement;
-	assert.equal((up.type as ForwardRenderer).render(up.props as Record<string, unknown>, null).props['aria-label'], 'Scroll up');
-	assert.equal((down.type as ForwardRenderer).render(down.props as Record<string, unknown>, null).props['aria-label'], 'Scroll down');
+	const up = children[0] as React.ReactElement<ObservedProps>;
+	const down = children[2] as React.ReactElement<ObservedProps>;
+	assert.equal((up.type as unknown as ForwardRenderer).render(up.props as Record<string, unknown>, null).props['aria-label'], 'Scroll up');
+	assert.equal((down.type as unknown as ForwardRenderer).render(down.props as Record<string, unknown>, null).props['aria-label'], 'Scroll down');
 });

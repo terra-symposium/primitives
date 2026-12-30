@@ -3,22 +3,29 @@
  * Covers public Sheet composition, placement, and accessible wrappers.
  */
 
+// ============================================================================
+// IMPORTS
+// ============================================================================
+
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '../../src/components/ui/sheet.js';
 
-type ElementProps = Record<string, unknown>;
+/** Props observed from the real wrapped element, with children kept as React nodes. */
+type ElementProps = { children?: React.ReactNode; [key: string]: unknown };
 
+/** Reads an actual element produced by the component under test. */
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
-function renderForwarded(component: unknown, props: ElementProps): React.ReactElement {
+/** Invokes the actual forwardRef renderer to inspect its composed output. */
+function renderForwarded(component: unknown, props: ElementProps): React.ReactElement<ElementProps> {
 	return (
 		component as {
-			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement<ElementProps>;
 		}
 	).render(props, null);
 }
@@ -30,7 +37,7 @@ it('preserves Radix root and trigger configuration', () => {
 	});
 	assert.equal(propsOf(root).open, true);
 
-	const trigger = React.createElement(SheetTrigger, {
+	const trigger = React.createElement<React.ComponentProps<typeof SheetTrigger> & { 'data-action': string }>(SheetTrigger, {
 		className: 'trigger-extra',
 		'data-action': 'open',
 		children: 'Open sheet',
@@ -50,7 +57,7 @@ it('composes the portal, overlay, edge placement, surface variant, and close aff
 		id: 'settings',
 		children: 'Settings',
 	});
-	const [overlay, content] = propsOf(portal).children as React.ReactElement[];
+	const [overlay, content] = propsOf(portal).children as React.ReactElement<ElementProps>[];
 	assert.equal((overlay.type as { displayName?: string }).displayName, 'SheetOverlay');
 	const renderedOverlay = renderForwarded(overlay.type, propsOf(overlay));
 	assert.match(String(renderedOverlay.props.className), /fixed inset-0/u);
@@ -59,7 +66,7 @@ it('composes the portal, overlay, edge placement, surface variant, and close aff
 	assert.equal(propsOf(content).id, 'settings');
 	assert.match(String(propsOf(content).className), /left-0 h-full w-3\/4/u);
 	assert.match(String(propsOf(content).className), /panel-extra/u);
-	const [panelCopy, close] = React.Children.toArray(propsOf(content).children) as React.ReactElement[];
+	const [panelCopy, close] = React.Children.toArray(propsOf(content).children) as React.ReactElement<ElementProps>[];
 	assert.equal(panelCopy, 'Settings');
 	assert.equal(close.props['aria-label'], 'Close sheet');
 });

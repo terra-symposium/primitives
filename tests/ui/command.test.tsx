@@ -3,6 +3,10 @@
  * Covers public command palette and search dialog composition contracts.
  */
 
+// ============================================================================
+// IMPORTS
+// ============================================================================
+
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -23,14 +27,17 @@ import {
 	SearchEmpty,
 } from '../../src/components/ui/index.js';
 
-type Props = Record<string, unknown>;
+/** Props observed from the real wrapped element, with children kept as React nodes. */
+type Props = { children?: React.ReactNode; [key: string]: unknown };
 
+/** Reads an actual element produced by the component under test. */
 function propsOf(element: React.ReactElement): Props {
 	return element.props as Props;
 }
 
-function elementsOf(children: unknown): React.ReactElement[] {
-	return React.Children.toArray(children).filter(React.isValidElement) as React.ReactElement[];
+/** Collects rendered child elements while excluding text and empty nodes. */
+function elementsOf(children: React.ReactNode): React.ReactElement<Props>[] {
+	return React.Children.toArray(children).filter(React.isValidElement<Props>);
 }
 
 // @terra-test-id styling.components.ui.command.root
@@ -115,7 +122,7 @@ it('wraps a command palette in the shared dialog with caller state and size', ()
 	});
 	assert.equal(dialog.type, Dialog);
 	assert.equal(dialog.props.open, true);
-	const content = propsOf(dialog).children as React.ReactElement;
+	const content = propsOf(dialog).children as React.ReactElement<Props>;
 	assert.equal(content.type, DialogContent);
 	assert.equal(content.props.size, 'md');
 	assert.equal(content.props.closeClassName, 'top-4');

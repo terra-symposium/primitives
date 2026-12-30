@@ -1,4 +1,11 @@
-/** Tests public button and button-link rendering contracts. */
+/**
+ * tests/ui/button.test.ts
+ * Tests public button and button-link rendering contracts.
+ */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
 
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -10,7 +17,7 @@ import { Button, ButtonLink } from '@terra-symposium/styling/ui';
 // @terra-test-id styling.components.ui.button.loading
 // @terra-test-id styling.components.ui.button.as-child
 test('Button renders its native defaults, accessible loading state, and slotted anchor', () => {
-	const defaults = renderToStaticMarkup(React.createElement(Button, { 'data-testid': 'save' }, 'Save'));
+	const defaults = renderToStaticMarkup(React.createElement<React.ComponentProps<typeof Button> & { 'data-testid': string }>(Button, { 'data-testid': 'save' }, 'Save'));
 	assert.match(defaults, /^<button data-slot="button" data-variant="primary-saturated" data-size="md" class="[^"]*" type="button" data-testid="save">Save<\/button>$/u);
 
 	const loading = renderToStaticMarkup(React.createElement(Button, { loading: true, loadingText: 'Saving', 'aria-label': 'Save changes' }, 'Save'));

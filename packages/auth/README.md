@@ -100,35 +100,14 @@ The shared configuration enables verified email/password sign-in, Google and Mic
 
 ### Full-page application gate
 
-Import `AuthGate` from `@terra-symposium/auth/docs/gate` and import
-`@terra-symposium/auth/docs/dialog.css` once. Render application content with
-the gate's child function. It receives `user` and `signOut`.
+Import `AuthGate` from `@terra-symposium/auth/docs/gate` and import `@terra-symposium/auth/docs/dialog.css` once. Render application content with the gate's child function. It receives `user` and `signOut`.
 
 ```jsx
-<AuthGate>
-  {({ user, signOut }) => <Application user={user} signOut={signOut} />}
-</AuthGate>
+<AuthGate>{({ user, signOut }) => <Application user={user} signOut={signOut} />}</AuthGate>
 ```
 
-The gate owns session loading, sign-in, registration, verification, sign-out,
-and the full-page presentation. Mount the shared auth handler at
-`/api/auth/[...all]` and the hosted email check at
-`/api/docs/auth/check-email`. Configure providers on the server and pass
-the enabled provider names to the gate. The dialog uses host primary palette
-tokens in light mode and supplies a dark page palette by default.
+The gate owns session loading, sign-in, registration, verification, sign-out, and the full-page presentation. Mount the shared auth handler at `/api/auth/[...all]` and the hosted email check at `/api/docs/auth/check-email`. Configure providers on the server and pass the enabled provider names to the gate. The dialog uses host primary palette tokens in light mode and supplies a dark page palette by default.
 
 ### Single sign-on defaults
 
-Google and Microsoft are enabled automatically when their respective
-`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and
-`MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` are configured.
-Docs settings can explicitly disable a provider with
-`providers.google.enabled` or `providers.microsoft.enabled` set to false.
-The corresponding `DOCS_AUTH_GOOGLE_ENABLED` and
-`DOCS_AUTH_MICROSOFT_ENABLED` environment settings override package settings.
-The shared AuthGate discovers configured providers through
-`GET /api/auth/terra-providers`. The auth handler must be mounted at
-`/api/auth/[...all]`. Register each application's exact
-`/api/auth/callback/google` and `/api/auth/callback/microsoft` URLs with
-the respective identity provider. Supply credentials through the application's
-secret store. Providers without complete credentials are hidden by default.
+Google and Microsoft are enabled automatically when their respective `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` are configured. Docs settings can explicitly disable a provider with `providers.google.enabled` or `providers.microsoft.enabled` set to false. The corresponding `DOCS_AUTH_GOOGLE_ENABLED` and `DOCS_AUTH_MICROSOFT_ENABLED` environment settings override package settings. The shared AuthGate discovers configured providers through `GET /api/auth/terra-providers`. The auth handler must be mounted at `/api/auth/[...all]`. Register each application's exact `/api/auth/callback/google` and `/api/auth/callback/microsoft` URLs with the respective identity provider. Supply credentials through the application's secret store. Providers without complete credentials are hidden by default.

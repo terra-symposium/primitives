@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectRoot = process.cwd();
 
+// @terra-test-source styling.config.docs.alias-entry
 /**
  * Converts a Vite alias record to the key-value pair accepted by Object.fromEntries.
  *
@@ -21,7 +22,6 @@ const projectRoot = process.cwd();
  *
  * @return {[string, string]} Alias key and replacement path.
  */
-// @terra-test-source styling.config.docs.alias-entry
 export function toStylingAliasEntry(s) {
 	return [s.find, s.replacement];
 }
@@ -38,16 +38,6 @@ const stylingAliases = [
 	{ find: /^\.\.\/\.\.\/dist\/lib\/style\.css$/, replacement: docsStyle },
 	{ find: '@terra-symposium/docs-site-style', replacement: docsStyle },
 ];
-const testRoutes = {
-	name: 'styling-test-routes',
-	hooks: {
-		// @terra-test-source styling.config.docs.browser-test-route
-		'astro:config:setup': ({ injectRoute }) => {
-			if (process.env.STYLING_BROWSER_TESTS !== 'true') return;
-			injectRoute({ pattern: '/browser-test/[name]', entrypoint: resolve(projectRoot, 'tests/harnesses/browser-test.astro') });
-		},
-	},
-};
 export default {
 	...docsCfg,
 	vite: {
@@ -59,5 +49,17 @@ export default {
 			alias: Array.isArray(configuredAliases) ? [...stylingAliases, ...configuredAliases] : { ...Object.fromEntries(stylingAliases.map(toStylingAliasEntry)), ...configuredAliases },
 		},
 	},
-	integrations: [...(docsCfg.integrations ?? []), testRoutes],
+	integrations: [
+		...(docsCfg.integrations ?? []),
+		{
+			name: 'styling-test-routes',
+			hooks: {
+				// @terra-test-source styling.config.docs.browser-test-route
+				'astro:config:setup': ({ injectRoute }) => {
+					if (process.env.STYLING_BROWSER_TESTS !== 'true') return;
+					injectRoute({ pattern: '/browser-test/[name]', entrypoint: resolve(projectRoot, 'tests/harnesses/browser-test.astro') });
+				},
+			},
+		},
+	],
 };

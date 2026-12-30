@@ -16,7 +16,7 @@ test('Label renders shared form typography and disabled-aware peer styling', () 
 // @terra-test-id styling.components.ui.label.forwarded-props
 test('Label preserves native association, caller class, and accessibility attributes', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(
+		React.createElement<React.ComponentProps<typeof Label> & { 'data-testid': string }>(
 			Label,
 			{
 				htmlFor: 'consent',

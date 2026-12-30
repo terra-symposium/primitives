@@ -27,7 +27,7 @@ function propsOf(element: React.ReactElement): Record<string, unknown> {
 test('alert dialog root adds its slot and forwards root props', () => {
 	const element = AlertDialog({
 		open: true,
-		'data-state': 'confirming',
+		...{ 'data-state': 'confirming' },
 		children: <span>Confirm deletion</span>,
 	});
 	const props = propsOf(element);
@@ -48,7 +48,7 @@ test('alert dialog root adds its slot and forwards root props', () => {
 test('alert dialog composition renders portal, overlay, sized content, and semantic copy', () => {
 	const portal = AlertDialogPortal({
 		children: <span>Portal child</span>,
-		'data-testid': 'portal',
+		...{ 'data-testid': 'portal' },
 	});
 	const portalProps = propsOf(portal);
 	assert.equal(portalProps['data-slot'], 'alert-dialog-portal');
@@ -56,7 +56,7 @@ test('alert dialog composition renders portal, overlay, sized content, and seman
 
 	const overlay = AlertDialogOverlay({
 		className: 'overlay-extra',
-		'data-backdrop': 'confirm',
+		...{ 'data-backdrop': 'confirm' },
 	});
 	const overlayProps = propsOf(overlay);
 	assert.equal(overlayProps['data-slot'], 'alert-dialog-overlay');
@@ -116,7 +116,7 @@ test('alert dialog actions preserve Radix semantics and expose busy copy', () =>
 		AlertDialogAction({
 			loading: true,
 			loadingText: 'Deleting…',
-			'data-action': 'confirm',
+			...{ 'data-action': 'confirm' },
 			children: 'Delete',
 		}),
 	);
@@ -129,7 +129,7 @@ test('alert dialog actions preserve Radix semantics and expose busy copy', () =>
 	assert.equal(actionProps['data-action'], 'confirm');
 	assert.equal(actionProps.children, 'Deleting…');
 
-	const cancel = propsOf(AlertDialogCancel({ 'data-action': 'cancel', children: 'Keep course' }));
+	const cancel = propsOf(AlertDialogCancel({ ...{ 'data-action': 'cancel' }, children: 'Keep course' }));
 	assert.equal(cancel.variant, 'gray-outline');
 	assert.equal(cancel.size, 'md');
 	const cancelChild = cancel.children as React.ReactElement;

@@ -24,11 +24,27 @@ function Fixture() {
 	const [open, setOpen] = useState(true);
 	const [changed, setChanged] = useState(0);
 	if (query.has('profile-wizard'))
-		return <main><AuthProfileWizard fields={[{ name: 'firstName', label: 'First name', step: 1, required: true }, { name: 'lastName', label: 'Last name', step: 1, required: true }]} onComplete={async () => (query.has('profile-wizard-failure') ? { data: { ok: false, message: 'Profile completion failed.' } } : { data: { redirectTo: '/signed-in' } })} /></main>;
+		return (
+			<main>
+				<AuthProfileWizard
+					fields={[
+						{ name: 'firstName', label: 'First name', step: 1, required: true },
+						{ name: 'lastName', label: 'Last name', step: 1, required: true },
+					]}
+					onComplete={async () => (query.has('profile-wizard-failure') ? { data: { ok: false, message: 'Profile completion failed.' } } : { data: { redirectTo: '/signed-in' } })}
+				/>
+			</main>
+		);
 	if (query.has('flow'))
 		return (
 			<main className='mx-auto mt-20 max-w-md rounded-xl border p-8'>
-				<AuthFlow mode={mode} operations={operations} providers={query.has('no-social') ? [] : undefined} emailPlaceholder={query.has('custom-copy') ? 'john.doe@example.com' : undefined} emailContinueLabel={query.has('custom-copy') ? 'Continue with my email' : undefined} />
+				<AuthFlow
+					mode={mode}
+					operations={operations}
+					providers={query.has('no-social') ? [] : undefined}
+					emailPlaceholder={query.has('custom-copy') ? 'john.doe@example.com' : undefined}
+					emailContinueLabel={query.has('custom-copy') ? 'Continue with my email' : undefined}
+				/>
 				<AuthFooter mode={mode} />
 			</main>
 		);

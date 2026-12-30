@@ -8,7 +8,9 @@ import { ResizableGrip } from '@terra-symposium/styling/ui';
 
 // @terra-test-id styling.components.ui.resizable.grip
 test('ResizableGrip exposes a vertical separator and optional decorative grip', () => {
-	const plain = renderToStaticMarkup(React.createElement(ResizableGrip, { className: 'custom-grip', 'data-testid': 'resize-handle' }));
+	const plain = renderToStaticMarkup(
+		React.createElement<React.ComponentProps<typeof ResizableGrip> & { 'data-testid': string }>(ResizableGrip, { className: 'custom-grip', 'data-testid': 'resize-handle' }),
+	);
 	assert.match(plain, /^<div role="separator" aria-orientation="vertical" class="[^"]*custom-grip" data-testid="resize-handle"><\/div>$/u);
 	assert.doesNotMatch(plain, /<svg/u);
 

@@ -10,7 +10,7 @@ import { ScrollArea, ScrollBar } from '@terra-symposium/styling/ui';
 // @terra-test-id styling.components.ui.scroll-area.layout
 test('ScrollArea routes layout utilities to its viewport and keeps surface classes on the root', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(
+		React.createElement<React.ComponentProps<typeof ScrollArea> & { 'data-testid': string }>(
 			ScrollArea,
 			{ className: 'flex h-20 gap-2 rounded-xl border md:grid', viewportClassName: 'overflow-y-auto', 'data-testid': 'lesson-list', type: 'always' },
 			React.createElement('p', null, 'Lessons'),
@@ -35,7 +35,12 @@ test('ScrollBar forwards horizontal orientation, attributes, and its track geome
 			RadixScrollArea.Root,
 			{ type: 'always' },
 			React.createElement(RadixScrollArea.Viewport, null, React.createElement('p', null, 'Scrollable content')),
-			React.createElement(ScrollBar, { orientation: 'horizontal', forceMount: true, className: 'custom-track', 'data-testid': 'horizontal-track' }),
+			React.createElement<React.ComponentProps<typeof ScrollBar> & { 'data-testid': string }>(ScrollBar, {
+				orientation: 'horizontal',
+				forceMount: true,
+				className: 'custom-track',
+				'data-testid': 'horizontal-track',
+			}),
 			React.createElement(RadixScrollArea.Corner),
 		),
 	);

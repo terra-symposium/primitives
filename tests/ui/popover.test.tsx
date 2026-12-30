@@ -5,7 +5,14 @@ import React from 'react';
 import test from 'node:test';
 import { PopoverContent } from '@terra-symposium/styling/ui';
 
-const renderContent = (PopoverContent as unknown as { render: (props: React.ComponentProps<typeof PopoverContent>, ref: React.Ref<HTMLDivElement>) => React.ReactElement }).render;
+const renderContent = (
+	PopoverContent as unknown as {
+		render: (
+			props: React.ComponentProps<typeof PopoverContent> & { 'data-testid'?: string },
+			ref: React.Ref<HTMLDivElement>,
+		) => React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
+	}
+).render;
 
 // @terra-test-id styling.components.ui.popover.content
 // @terra-test-id styling.components.ui.popover.stop-scroll
@@ -19,7 +26,7 @@ test('PopoverContent supplies overlay defaults and contains wheel and touch scro
 				className: 'custom-panel',
 			},
 			ref,
-		).props.children as React.ReactElement<Record<string, unknown>>
+		).props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>
 	).props;
 
 	assert.equal(props.align, 'center');
@@ -36,7 +43,9 @@ test('PopoverContent supplies overlay defaults and contains wheel and touch scro
 	for (const handler of [props.onWheel, props.onTouchMove] as Array<(event: React.SyntheticEvent<HTMLDivElement>) => void>) {
 		let stopped = false;
 		handler({
-			stopPropagation: () => (stopped = true),
+			stopPropagation: () => {
+				stopped = true;
+			},
 		} as React.SyntheticEvent<HTMLDivElement>);
 		assert.equal(stopped, true);
 	}

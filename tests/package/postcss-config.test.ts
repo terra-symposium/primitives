@@ -9,9 +9,12 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import postcss from 'postcss';
+
+// TYPES
+import type { AcceptedPlugin } from 'postcss';
 import test from 'node:test';
 
-const cfg = createRequire(import.meta.url)('../../config/tailwind.postcss.config.cjs') as { plugins: Array<{ postcssPlugin?: string }> };
+const cfg = createRequire(import.meta.url)('../../config/tailwind.postcss.config.cjs') as { plugins: Array<AcceptedPlugin & { postcssPlugin?: string }> };
 
 // @terra-test-id styling.config.tailwind-postcss.pipeline.behavior
 test('PostCSS config expands imports and flattens nested selectors in plugin order', async () => {

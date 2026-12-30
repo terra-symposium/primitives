@@ -3,21 +3,28 @@
  * Covers the public Drawer wrappers and their Vaul composition contracts.
  */
 
+// ============================================================================
+// IMPORTS
+// ============================================================================
+
 import assert from 'node:assert/strict';
 import React from 'react';
 import { it } from 'node:test';
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '../../src/components/ui/index.js';
 
-type ElementProps = Record<string, unknown>;
+/** Props observed from the real wrapped element, with children kept as React nodes. */
+type ElementProps = { children?: React.ReactNode; [key: string]: unknown };
 
+/** Reads an actual element produced by the component under test. */
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
-function renderForwarded(component: unknown, props: ElementProps): React.ReactElement {
+/** Invokes the actual forwardRef renderer to inspect its composed output. */
+function renderForwarded(component: unknown, props: ElementProps): React.ReactElement<ElementProps> {
 	return (
 		component as {
-			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement<ElementProps>;
 		}
 	).render(props, null);
 }
@@ -28,7 +35,7 @@ it('defaults background scaling and forwards root state', () => {
 	assert.equal(defaultRoot.shouldScaleBackground, true);
 	assert.equal(defaultRoot.open, true);
 
-	const unscaledRoot = propsOf(Drawer({ shouldScaleBackground: false, 'data-state': 'closed' }));
+	const unscaledRoot = propsOf(Drawer({ shouldScaleBackground: false, ...{ 'data-state': 'closed' } }));
 	assert.equal(unscaledRoot.shouldScaleBackground, false);
 	assert.equal(unscaledRoot['data-state'], 'closed');
 });
@@ -41,7 +48,7 @@ it('composes the portal panel, overlay, handle, and forwarded content props', ()
 		id: 'drawer-panel',
 		children: <p>Panel copy</p>,
 	});
-	const [overlay, panel] = propsOf(content).children as React.ReactElement[];
+	const [overlay, panel] = propsOf(content).children as React.ReactElement<ElementProps>[];
 	assert.equal((overlay.type as { displayName?: string }).displayName, 'DrawerOverlay');
 	assert.equal(propsOf(panel).id, 'drawer-panel');
 	assert.match(String(propsOf(panel).className), /rounded-t-\[10px\]/u);
@@ -55,9 +62,9 @@ it('composes the portal panel, overlay, handle, and forwarded content props', ()
 	assert.match(String(overlayElement.props.className), /backdrop-extra/u);
 	assert.equal(overlayElement.props['data-backdrop'], 'drawer');
 
-	const panelChildren = React.Children.toArray(propsOf(panel).children) as React.ReactElement[];
-	assert.equal((panelChildren[0] as React.ReactElement).props['aria-hidden'], 'true');
-	assert.equal((panelChildren[1] as React.ReactElement).type, 'p');
+	const panelChildren = React.Children.toArray(propsOf(panel).children) as React.ReactElement<ElementProps>[];
+	assert.equal((panelChildren[0] as React.ReactElement<ElementProps>).props['aria-hidden'], 'true');
+	assert.equal((panelChildren[1] as React.ReactElement<ElementProps>).type, 'p');
 });
 
 // @terra-test-id styling.components.ui.drawer.title

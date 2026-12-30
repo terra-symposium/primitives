@@ -1,8 +1,8 @@
-// @terra-test-source styling.config.tailwind-global.package-config
 /**
  * config/tailwind.global.config.mjs
  * Configures Tailwind for the shared global stylesheet.
  */
+// @terra-test-source styling.config.tailwind-global.package-config
 
 /*//////////////////////////////////////////////////
 IMPORTS

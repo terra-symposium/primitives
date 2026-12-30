@@ -10,7 +10,7 @@ import { ToggleGroup, ToggleGroupItem } from '@terra-symposium/styling/ui';
 // @terra-test-id styling.components.ui.toggle-group.render-item.inheritance
 test('ToggleGroup supplies its variant and size to public items', () => {
 	const html = renderToStaticMarkup(
-		React.createElement(
+		React.createElement<React.ComponentProps<typeof ToggleGroup> & { 'data-testid': string }>(
 			ToggleGroup,
 			{ type: 'single', variant: 'outline', size: 'sm', 'aria-label': 'Text style', 'data-testid': 'style-group' },
 			React.createElement(ToggleGroupItem, { value: 'bold', 'aria-label': 'Bold' }, 'B'),
@@ -28,7 +28,11 @@ test('ToggleGroupItem overrides inherited variants and preserves controlled stat
 		React.createElement(
 			ToggleGroup,
 			{ type: 'single', value: 'italic', variant: 'outline', size: 'sm', 'aria-label': 'Text style' },
-			React.createElement(ToggleGroupItem, { value: 'italic', variant: 'ghost', size: 'lg', disabled: true, 'aria-label': 'Italic', 'data-testid': 'italic' }, 'I'),
+			React.createElement<React.ComponentProps<typeof ToggleGroupItem> & { 'data-testid': string }>(
+				ToggleGroupItem,
+				{ value: 'italic', variant: 'ghost', size: 'lg', disabled: true, 'aria-label': 'Italic', 'data-testid': 'italic' },
+				'I',
+			),
 		),
 	);
 

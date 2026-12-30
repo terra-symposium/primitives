@@ -119,7 +119,15 @@ export function AuthSocialButtons({ providers = ['google', 'microsoft'], loading
 			<p className='text-primary-11 mx-auto my-6 text-sm'>OR</p>
 			<div className='flex flex-col space-y-2'>
 				{providers.map(provider => (
-					<Button key={provider} type='button' variant='tonal' className='w-full' loading={loadingProvider === provider || loading} disabled={disabled || Boolean(loadingProvider) || loading} onClick={event => onSelect(provider, event)}>
+					<Button
+						key={provider}
+						type='button'
+						variant='tonal'
+						className='w-full'
+						loading={loadingProvider === provider || loading}
+						disabled={disabled || Boolean(loadingProvider) || loading}
+						onClick={event => onSelect(provider, event)}
+					>
 						Continue with {{ google: 'Google', microsoft: 'Microsoft', github: 'GitHub' }[provider]}
 					</Button>
 				))}

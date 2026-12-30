@@ -18,16 +18,19 @@ import {
 	DropdownMenuSubTrigger,
 } from '../../src/components/ui/index.js';
 
-type Props = Record<string, unknown>;
+/** Observed element props and real React children from the wrapper renderer. */
+type Props = { children?: React.ReactNode; [key: string]: unknown };
 
+/** Reads the real rendered properties. */
 function propsOf(element: React.ReactElement): Props {
 	return element.props as Props;
 }
 
-function renderForwarded(component: unknown, props: Props): React.ReactElement {
+/** Invokes the actual forwardRef renderer for the assertions. */
+function renderForwarded(component: unknown, props: Props): React.ReactElement<Props> {
 	return (
 		component as {
-			render: (props: Props, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+			render: (props: Props, ref: React.ForwardedRef<unknown>) => React.ReactElement<Props>;
 		}
 	).render(props, null);
 }
@@ -46,7 +49,7 @@ it('sets submenu and panel positioning defaults while forwarding overrides', () 
 	assert.match(String(trigger.props.className), /pl-8/u);
 	assert.match(String(trigger.props.className), /trigger-extra/u);
 	assert.equal(React.Children.toArray(trigger.props.children).length, 2);
-	const [label, chevron] = React.Children.toArray(trigger.props.children) as React.ReactElement[];
+	const [label, chevron] = React.Children.toArray(trigger.props.children) as React.ReactElement<Props>[];
 	assert.equal(label, 'More');
 	assert.equal(chevron.props['aria-hidden'], 'true');
 
@@ -65,7 +68,7 @@ it('sets submenu and panel positioning defaults while forwarding overrides', () 
 		sideOffset: 9,
 		children: 'Actions',
 	});
-	const content = propsOf(portal).children as React.ReactElement;
+	const content = propsOf(portal).children as React.ReactElement<Props>;
 	assert.equal(content.props.collisionPadding, 12);
 	assert.equal(content.props.sideOffset, 9);
 	assert.match(String(content.props.className), /overflow-y-auto/u);
@@ -73,7 +76,7 @@ it('sets submenu and panel positioning defaults while forwarding overrides', () 
 	const defaults = renderForwarded(DropdownMenuContent, {
 		children: 'Default positioning',
 	});
-	const defaultContent = propsOf(defaults).children as React.ReactElement;
+	const defaultContent = propsOf(defaults).children as React.ReactElement<Props>;
 	assert.equal(defaultContent.props.collisionPadding, 8);
 	assert.equal(defaultContent.props.sideOffset, 4);
 });
@@ -109,15 +112,15 @@ it('applies item intent/inset branches and preserves selected checkbox and radio
 	assert.equal(checkbox.props.checked, true);
 	assert.match(String(checkbox.props.className), /pl-8 pr-2/u);
 	assert.match(String(checkbox.props.className), /check-extra/u);
-	const checkboxChildren = React.Children.toArray(checkbox.props.children) as React.ReactElement[];
+	const checkboxChildren = React.Children.toArray(checkbox.props.children) as React.ReactElement<Props>[];
 	assert.equal(checkboxChildren.length, 2);
-	assert.equal((checkboxChildren[0] as React.ReactElement).type, 'span');
-	const checkIndicator = (checkboxChildren[0] as React.ReactElement).props.children as React.ReactElement;
+	assert.equal((checkboxChildren[0] as React.ReactElement<Props>).type, 'span');
+	const checkIndicator = (checkboxChildren[0] as React.ReactElement<Props>).props.children as React.ReactElement<Props>;
 	assert.ok(React.isValidElement(checkIndicator));
-	const checkIcon = checkIndicator.props.children as React.ReactElement;
+	const checkIcon = checkIndicator.props.children as React.ReactElement<Props>;
 	assert.equal(checkIcon.props['aria-hidden'], 'true');
 	assert.match(String(checkIcon.props.className), /size-4/u);
-	assert.equal(checkboxChildren[1] as React.ReactElement, 'Pinned');
+	assert.equal(checkboxChildren[1] as React.ReactElement<Props>, 'Pinned');
 
 	const radio = renderForwarded(DropdownMenuRadioItem, {
 		value: 'compact',
@@ -127,9 +130,9 @@ it('applies item intent/inset branches and preserves selected checkbox and radio
 	assert.equal(radio.props.value, 'compact');
 	assert.match(String(radio.props.className), /pl-8 pr-2/u);
 	assert.match(String(radio.props.className), /radio-extra/u);
-	const radioChildren = React.Children.toArray(radio.props.children) as React.ReactElement[];
+	const radioChildren = React.Children.toArray(radio.props.children) as React.ReactElement<Props>[];
 	assert.equal(radioChildren.length, 2);
-	assert.equal(radioChildren[1] as React.ReactElement, 'Compact');
+	assert.equal(radioChildren[1] as React.ReactElement<Props>, 'Compact');
 });
 
 // @terra-test-id styling.components.ui.dropdown-menu.label

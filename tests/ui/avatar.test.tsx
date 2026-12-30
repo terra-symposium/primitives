@@ -1,6 +1,11 @@
 /**
+ * tests/ui/avatar.test.tsx
  * Verifies public avatar wrappers and their image/fallback contracts.
  */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
 
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -8,10 +13,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { Avatar, AvatarFallback, AvatarImg, OrganisationAvatar, UserAvatar } from '../../src/components/ui/index.js';
 
-function renderForwardRef(component: unknown, props: Record<string, unknown>): React.ReactElement {
+/** Props observed from actual rendered avatar elements, including React child nodes. */
+type ObservedProps = { children?: React.ReactNode; [key: string]: unknown };
+
+/** Invokes the existing avatar forwardRef renderer to inspect its real output. */
+function renderForwardRef(component: unknown, props: Record<string, unknown>): React.ReactElement<ObservedProps> {
 	return (
 		component as {
-			render: (props: Record<string, unknown>, ref: null) => React.ReactElement;
+			render: (props: Record<string, unknown>, ref: null) => React.ReactElement<ObservedProps>;
 		}
 	).render(props, null);
 }
@@ -57,7 +66,7 @@ test('user avatar builds an encoded profile route, appends a version, and format
 		},
 		pictureVersion: 'v2',
 	});
-	const [img, fallback] = React.Children.toArray(tree.props.children) as React.ReactElement[];
+	const [img, fallback] = React.Children.toArray(tree.props.children) as React.ReactElement<ObservedProps>[];
 
 	assert.equal(img.props.src, '/api/auth?action=profile-picture&userId=user%20%2F%3F&v=v2');
 	assert.equal(img.props.alt, 'Ada Lovelace');
@@ -74,7 +83,7 @@ test('organisation avatar uses the encoded organisation route and safe display f
 		},
 		pictureVersion: 4,
 	});
-	const [img, fallback] = React.Children.toArray(tree.props.children) as React.ReactElement[];
+	const [img, fallback] = React.Children.toArray(tree.props.children) as React.ReactElement<ObservedProps>[];
 
 	assert.equal(img.props.src, '/api/auth?action=organisation-picture&orgId=org%20%2F%3F?v=4');
 	assert.equal(img.props.alt, 'Terra Group');

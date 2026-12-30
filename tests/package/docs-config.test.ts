@@ -5,6 +5,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { join } from 'node:path';
 import config, { toStylingAliasEntry } from '../../config/styling-docs-astro.mjs';
 
 // @terra-test-id styling.config.docs.alias-entry.shapes
@@ -19,8 +20,10 @@ test('docs-site config maps the local catalog, catchall, and stylesheet entries'
 	assert.ok(Array.isArray(aliases));
 	const findAlias = (find: string) => aliases.find(alias => alias.find === find);
 
-	assert.ok(config.srcDir.endsWith('/styling/docs-site-src'));
-	assert.match(findAlias('@terra-symposium/docs-site-catalog')?.replacement ?? '', /\/docs\/site\/src\/lib\/catalog\.ts$/);
+	assert.match(config.srcDir, /\/src\/site\/src$/);
+	assert.equal(findAlias('@terra-symposium/docs-site-catalog')?.replacement, join(config.srcDir, 'lib/catalog.ts'));
+	assert.equal(findAlias('@terra-symposium/docs-site-catchall')?.replacement, join(config.srcDir, 'pages/[...slug].astro'));
+	assert.match(findAlias('@terra-symposium/docs-site-catalog')?.replacement ?? '', /\/src\/site\/src\/lib\/catalog\.ts$/);
 	assert.match(findAlias('@terra-symposium/docs-site-catchall')?.replacement ?? '', /\/site\/src\/pages\/\[\.\.\.slug\]\.astro$/);
 	assert.match(findAlias('@terra-symposium/docs-site-style')?.replacement ?? '', /\/dist\/lib\/style\.css$/);
 	assert.ok(aliases.some(alias => alias.find instanceof RegExp && alias.find.test('../../dist/lib/style.css')));
@@ -41,7 +44,7 @@ test('browser test integration injects its harness route only when enabled', asy
 	const integration = config.integrations?.find(item => item.name === 'styling-test-routes');
 	assert.ok(integration);
 	const setup = integration.hooks?.['astro:config:setup'];
-	assert.equal(typeof setup, 'function');
+	assert.ok(typeof setup === 'function');
 	const prev = process.env.STYLING_BROWSER_TESTS;
 	const routes: unknown[] = [];
 	try {

@@ -9,7 +9,7 @@ import { Switch, SwitchThumb } from '@terra-symposium/styling/ui';
 
 // @terra-test-id styling.components.ui.switch.state
 test('Switch exposes mixed and boolean checked states without losing the accessible role', () => {
-	const mixed = renderToStaticMarkup(React.createElement(Switch, { 'aria-label': 'Notifications', 'data-testid': 'notifications' }));
+	const mixed = renderToStaticMarkup(React.createElement<React.ComponentProps<typeof Switch> & { 'data-testid': string }>(Switch, { 'aria-label': 'Notifications', 'data-testid': 'notifications' }));
 	assert.match(mixed, /role="switch" aria-checked="mixed" data-state="unchecked"/u);
 	assert.match(mixed, /data-indeterminate="true"/u);
 	assert.match(mixed, /aria-label="Notifications" data-testid="notifications"/u);
@@ -25,7 +25,13 @@ test('Switch exposes mixed and boolean checked states without losing the accessi
 
 // @terra-test-id styling.components.ui.switch.thumb
 test('SwitchThumb forwards native attributes and caller classes inside its Radix root', () => {
-	const markup = renderToStaticMarkup(React.createElement(RadixSwitch.Root, null, React.createElement(SwitchThumb, { className: 'custom-thumb', 'data-testid': 'switch-thumb' })));
+	const markup = renderToStaticMarkup(
+		React.createElement(
+			RadixSwitch.Root,
+			null,
+			React.createElement<React.ComponentProps<typeof SwitchThumb> & { 'data-testid': string }>(SwitchThumb, { className: 'custom-thumb', 'data-testid': 'switch-thumb' }),
+		),
+	);
 	assert.match(markup, /<span data-state="unchecked" class="[^"]*custom-thumb" data-testid="switch-thumb"><\/span>/u);
 	assert.match(markup, /transition-transform data-\[state=checked\]:translate-x-4/u);
 });

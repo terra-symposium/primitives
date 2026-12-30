@@ -45,11 +45,15 @@ test('shared sign in keeps invalid-password feedback in the auth alert', async (
 test('auth flow accepts email copy and gives email and password matching labels', async ({ page }) => {
 	await page.goto('/?flow&mode=signIn&custom-copy');
 	await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('placeholder', 'john.doe@example.com');
-	const emailLabelStyle = await page.locator('label[for="email"]').evaluate(label => ({ color: getComputedStyle(label).color, fontSize: getComputedStyle(label).fontSize, fontWeight: getComputedStyle(label).fontWeight }));
+	const emailLabelStyle = await page
+		.locator('label[for="email"]')
+		.evaluate(label => ({ color: getComputedStyle(label).color, fontSize: getComputedStyle(label).fontSize, fontWeight: getComputedStyle(label).fontWeight }));
 	await page.getByLabel('Email', { exact: true }).fill('auth-ui@example.com');
 	await page.getByRole('button', { name: 'Continue with my email', exact: true }).click();
 	await expect(page.getByLabel('Password', { exact: true })).toHaveCount(1);
-	const passwordLabelStyle = await page.locator('label[for="password"]:visible').evaluate(label => ({ color: getComputedStyle(label).color, fontSize: getComputedStyle(label).fontSize, fontWeight: getComputedStyle(label).fontWeight }));
+	const passwordLabelStyle = await page
+		.locator('label[for="password"]:visible')
+		.evaluate(label => ({ color: getComputedStyle(label).color, fontSize: getComputedStyle(label).fontSize, fontWeight: getComputedStyle(label).fontWeight }));
 	expect(passwordLabelStyle).toEqual(emailLabelStyle);
 });
 

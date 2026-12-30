@@ -3,22 +3,29 @@
  * Covers public Dialog composition and accessible wrapper contracts.
  */
 
+// ============================================================================
+// IMPORTS
+// ============================================================================
+
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../src/components/ui/index.js';
 
-type ElementProps = Record<string, unknown>;
+/** Props observed from the real wrapped element, with children kept as React nodes. */
+type ElementProps = { children?: React.ReactNode; [key: string]: unknown };
 
+/** Reads an actual element produced by the component under test. */
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
-function renderForwarded(component: unknown, props: ElementProps): React.ReactElement {
+/** Invokes the actual forwardRef renderer to inspect its composed output. */
+function renderForwarded(component: unknown, props: ElementProps): React.ReactElement<ElementProps> {
 	return (
 		component as {
-			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+			render: (props: ElementProps, ref: React.ForwardedRef<unknown>) => React.ReactElement<ElementProps>;
 		}
 	).render(props, null);
 }
@@ -55,7 +62,7 @@ it('composes a sized modal, styled overlay, optional close action, and scroll po
 		'aria-describedby': 'dialog-copy',
 		children: <DialogHeader>Dialog heading</DialogHeader>,
 	});
-	const [overlay, surface] = propsOf(portal).children as React.ReactElement[];
+	const [overlay, surface] = propsOf(portal).children as React.ReactElement<ElementProps>[];
 	assert.equal((overlay.type as { displayName?: string }).displayName, 'DialogOverlay');
 	assert.match(String(propsOf(overlay).className), /backdrop-extra/u);
 	assert.match(String(propsOf(overlay).className), /print:hidden/u);
@@ -69,12 +76,12 @@ it('composes a sized modal, styled overlay, optional close action, and scroll po
 	assert.equal(surfaceProps['aria-describedby'], 'dialog-copy');
 	assert.match(String(surfaceProps.className), /max-w-\[min\(30rem/u);
 	assert.match(String(surfaceProps.className), /surface-extra/u);
-	const frame = surfaceProps.children as React.ReactElement;
-	const [close, body] = React.Children.toArray(propsOf(frame).children) as React.ReactElement[];
+	const frame = surfaceProps.children as React.ReactElement<ElementProps>;
+	const [close, body] = React.Children.toArray(propsOf(frame).children) as React.ReactElement<ElementProps>[];
 	assert.equal(close.props['aria-label'], 'Close dialog');
 	assert.match(String(propsOf(body).className), /overflow-y-auto overscroll-y-contain/u);
 	assert.match(String(propsOf(body).className), /body-extra/u);
-	const errProvider = propsOf(body).children as React.ReactElement;
+	const errProvider = propsOf(body).children as React.ReactElement<ElementProps>;
 	assert.equal(propsOf(errProvider).value, 'Save failed');
 	const errMarkup = renderToStaticMarkup(React.createElement(Dialog, null, errProvider));
 	assert.match(errMarkup, /role="status"/u);
@@ -87,9 +94,9 @@ it('composes a sized modal, styled overlay, optional close action, and scroll po
 		scrollable: false,
 		children: 'No close',
 	});
-	const [, noCloseSurface] = propsOf(noClose).children as React.ReactElement[];
-	const noCloseFrame = propsOf(noCloseSurface).children as React.ReactElement;
-	const [hiddenOverflowBody] = React.Children.toArray(propsOf(noCloseFrame).children) as React.ReactElement[];
+	const [, noCloseSurface] = propsOf(noClose).children as React.ReactElement<ElementProps>[];
+	const noCloseFrame = propsOf(noCloseSurface).children as React.ReactElement<ElementProps>;
+	const [hiddenOverflowBody] = React.Children.toArray(propsOf(noCloseFrame).children) as React.ReactElement<ElementProps>[];
 	assert.match(String(propsOf(hiddenOverflowBody).className), /overflow-hidden/u);
 	assert.doesNotMatch(String(propsOf(hiddenOverflowBody).className), /overflow-y-auto/u);
 });
@@ -123,10 +130,10 @@ it('renders accessible heading, description, and layout wrappers with caller ove
 		showCloseButton: true,
 		children: 'Actions',
 	});
-	const closeAction = React.Children.toArray(closeFooter.props.children).find(React.isValidElement) as React.ReactElement;
+	const closeAction = React.Children.toArray(closeFooter.props.children).find(React.isValidElement) as React.ReactElement<ElementProps>;
 	assert.equal(closeAction.props.asChild, true);
 	assert.equal(React.isValidElement(closeAction.props.children), true);
-	assert.equal((closeAction.props.children as React.ReactElement).props.variant, 'primary-tonal');
+	assert.equal((closeAction.props.children as React.ReactElement<ElementProps>).props.variant, 'primary-tonal');
 
 	const title = renderForwarded(DialogTitle, {
 		id: 'dialog-title',

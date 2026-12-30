@@ -23,18 +23,24 @@ export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 	useEffect(() => {
 		void Promise.all([
 			refresh(),
-			providers ? Promise.resolve() : fetch('/api/auth/terra-providers', { credentials: 'same-origin' })
-				.then(response => response.ok ? response.json() : { providers: [] })
-				.then(data => setAvailableProviders(Array.isArray(data.providers) ? data.providers : []))
-				.catch(() => {}),
-		]).catch(err => setError(err.message)).finally(() => setLoading(false));
+			providers
+				? Promise.resolve()
+				: fetch('/api/auth/terra-providers', { credentials: 'same-origin' })
+						.then(response => (response.ok ? response.json() : { providers: [] }))
+						.then(data => setAvailableProviders(Array.isArray(data.providers) ? data.providers : []))
+						.catch(() => {}),
+		])
+			.catch(err => setError(err.message))
+			.finally(() => setLoading(false));
 	}, []);
 
 	async function signOut() {
 		try {
 			const response = await fetch('/api/auth/sign-out', {
-				method: 'POST', credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/json' }, body: '{}',
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json' },
+				body: '{}',
 			});
 			if (!response.ok) throw new Error('Could not sign out.');
 			setUser(null);
@@ -44,14 +50,45 @@ export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 		}
 	}
 
-	if (loading) return <main className='auth-loading' role='status'>Loading account…</main>;
-	if (user) return <>{error && <AuthMessage error={error} />}{children({ user, signOut })}</>;
-	if (error) return <main className='auth-loading'><AuthMessage error={error} /><button type='button' onClick={() => { setLoading(true); void Promise.all([
-			refresh(),
-			providers ? Promise.resolve() : fetch('/api/auth/terra-providers', { credentials: 'same-origin' })
-				.then(response => response.ok ? response.json() : { providers: [] })
-				.then(data => setAvailableProviders(Array.isArray(data.providers) ? data.providers : []))
-				.catch(() => {}),
-		]).catch(err => setError(err.message)).finally(() => setLoading(false)); }}>Retry</button></main>;
-	return <AuthDialog open user={null} providers={providers ?? availableProviders} socialMode='local' emailPasswordEnabled={emailPasswordEnabled} presentation='page' onClose={() => {}} onChange={refresh} />;
+	if (loading)
+		return (
+			<main className='auth-loading' role='status'>
+				Loading account…
+			</main>
+		);
+	if (user)
+		return (
+			<>
+				{error && <AuthMessage error={error} />}
+				{children({ user, signOut })}
+			</>
+		);
+	if (error)
+		return (
+			<main className='auth-loading'>
+				<AuthMessage error={error} />
+				<button
+					type='button'
+					onClick={() => {
+						setLoading(true);
+						void Promise.all([
+							refresh(),
+							providers
+								? Promise.resolve()
+								: fetch('/api/auth/terra-providers', { credentials: 'same-origin' })
+										.then(response => (response.ok ? response.json() : { providers: [] }))
+										.then(data => setAvailableProviders(Array.isArray(data.providers) ? data.providers : []))
+										.catch(() => {}),
+						])
+							.catch(err => setError(err.message))
+							.finally(() => setLoading(false));
+					}}
+				>
+					Retry
+				</button>
+			</main>
+		);
+	return (
+		<AuthDialog open user={null} providers={providers ?? availableProviders} socialMode='local' emailPasswordEnabled={emailPasswordEnabled} presentation='page' onClose={() => {}} onChange={refresh} />
+	);
 }

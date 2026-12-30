@@ -62,7 +62,13 @@ test.describe('shared interactive component contracts', () => {
 
 	// @terra-test-id styling.components.ui.spinner.render
 	test('Spinner exposes an accessible loading status and forwards SVG attributes', () => {
-		const icon = renderToStaticMarkup(React.createElement(Spinner, { className: 'text-primary-9', 'data-testid': 'saving-indicator', title: 'Saving profile' })).match(/<svg[^>]*>/u)?.[0];
+		const icon = renderToStaticMarkup(
+			React.createElement<React.ComponentProps<typeof Spinner> & { 'data-testid': string; title: string }>(Spinner, {
+				className: 'text-primary-9',
+				'data-testid': 'saving-indicator',
+				title: 'Saving profile',
+			}),
+		).match(/<svg[^>]*>/u)?.[0];
 
 		assert.ok(icon, 'the loading indicator renders an accessible SVG icon');
 		assert.match(icon, /role="img"/u);

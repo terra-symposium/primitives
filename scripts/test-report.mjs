@@ -429,7 +429,7 @@ export const writeReports = async (records, outputDir = path.join(root, 'tests/r
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	const domain = process.argv[2];
 	if (!hasTestDomain(domain)) {
-		console.error(`Usage: node scripts/test-report.mjs <${Object.keys(domains).join('|')}>`);
+		console.error(`Usage: node scripts/test-report.mjs <${testPlan.suites.map(s => s.name).join('|')}>`);
 		process.exit(2);
 	}
 	const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'styling-junit-'));
@@ -439,7 +439,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 			process.execPath,
 			[
 				'--import',
-				'tsx',
+				import.meta.resolve('tsx'),
 				'--test',
 				'--test-reporter=spec',
 				'--test-reporter-destination=stdout',

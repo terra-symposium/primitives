@@ -21,7 +21,7 @@ TESTS
 
 // @terra-test-id styling.components.field.orientation-and-props
 test('public Field applies the default and requested orientation and forwards div props', () => {
-	const vertical = renderToStaticMarkup(React.createElement(Field, { id: 'vertical-field', 'data-invalid': true }));
+	const vertical = renderToStaticMarkup(React.createElement<React.ComponentProps<typeof Field> & { 'data-invalid': boolean }>(Field, { id: 'vertical-field', 'data-invalid': true }));
 	const horizontal = renderToStaticMarkup(React.createElement(Field, { id: 'horizontal-field', orientation: 'horizontal', 'aria-label': 'Details' }));
 
 	assert.match(vertical, /^<div role="group" data-slot="field" data-orientation="vertical" class="[^"]*flex-col[^"]*" id="vertical-field" data-invalid="true"><\/div>$/);

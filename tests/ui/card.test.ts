@@ -1,4 +1,11 @@
-/** Tests public Card composition, polymorphism, disclosure, and semantic parts. */
+/**
+ * tests/ui/card.test.ts
+ * Tests public Card composition, polymorphism, disclosure, and semantic parts.
+ */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
 
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -8,14 +15,20 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 
 // @terra-test-id styling.components.ui.card.root
 test('Card becomes a noninteractive link when disabled and forwards its destination', () => {
-	const markup = renderToStaticMarkup(React.createElement(Card, { href: '/sessions/terra', disabled: true, size: 'sm', className: 'custom-card', 'data-testid': 'session-card' }, 'Terra session'));
+	const markup = renderToStaticMarkup(
+		React.createElement<React.ComponentProps<typeof Card> & { 'data-testid': string }>(
+			Card,
+			{ href: '/sessions/terra', disabled: true, size: 'sm', className: 'custom-card', 'data-testid': 'session-card' },
+			'Terra session',
+		),
+	);
 	assert.match(
 		markup.replaceAll('&gt;', '>'),
 		/^<a data-slot="card" data-variant="primary-tonal" data-size="sm" class="[^"]*custom-card" href="\/sessions\/terra" data-testid="session-card">Terra session<\/a>$/u,
 	);
 	assert.doesNotMatch(markup, /data-interactive="true"/u);
 
-	const plain = renderToStaticMarkup(React.createElement(Card, { 'data-testid': 'plain-card' }, 'Plain card'));
+	const plain = renderToStaticMarkup(React.createElement<React.ComponentProps<typeof Card> & { 'data-testid': string }>(Card, { 'data-testid': 'plain-card' }, 'Plain card'));
 	assert.match(plain, /^<div data-slot="card" data-variant="primary-tonal" data-size="md" class="[^"]*" data-testid="plain-card">Plain card<\/div>$/u);
 
 	const slotted = renderToStaticMarkup(React.createElement(Card, { asChild: true }, React.createElement('a', { href: '/detail' }, 'Nested link')));
@@ -42,7 +55,15 @@ test('CardSummary configures the collapsible trigger and its expanded content', 
 // @terra-test-id styling.components.ui.card.header
 test('CardHeader aligns its action and forwards section attributes', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(Card, { size: 'lg' }, React.createElement(CardHeader, { variant: 'section', topRight: React.createElement('button', null, 'Edit'), 'data-testid': 'card-header' }, 'Overview')),
+		React.createElement(
+			Card,
+			{ size: 'lg' },
+			React.createElement<React.ComponentProps<typeof CardHeader> & { 'data-testid': string }>(
+				CardHeader,
+				{ variant: 'section', topRight: React.createElement('button', null, 'Edit'), 'data-testid': 'card-header' },
+				'Overview',
+			),
+		),
 	);
 	assert.match(markup, /data-slot="card-header"[^>]*data-testid="card-header"/u);
 	assert.match(markup, /border-primary-4 border-b p-8 pt-6/u);
@@ -81,7 +102,9 @@ test('CardHeading uses the requested heading tag', () => {
 
 // @terra-test-id styling.components.ui.card.description
 test('CardDescription preserves its paragraph semantics and custom class', () => {
-	const markup = renderToStaticMarkup(React.createElement(CardDescription, { className: 'muted-copy', 'data-testid': 'card-description' }, 'A weekly session'));
+	const markup = renderToStaticMarkup(
+		React.createElement<React.ComponentProps<typeof CardDescription> & { 'data-testid': string }>(CardDescription, { className: 'muted-copy', 'data-testid': 'card-description' }, 'A weekly session'),
+	);
 	assert.match(markup, /^<p data-slot="card-description" class="[^"]*muted-copy" data-testid="card-description">A weekly session<\/p>$/u);
 });
 
@@ -93,13 +116,25 @@ test('CardAction exposes its action slot and caller attributes', () => {
 
 // @terra-test-id styling.components.ui.card.text
 test('CardText supports a div tag and keeps the selected card size style', () => {
-	const markup = renderToStaticMarkup(React.createElement(Card, { size: 'xs' }, React.createElement(CardText, { as: 'div', 'data-testid': 'body-copy' }, 'Compact copy')));
+	const markup = renderToStaticMarkup(
+		React.createElement(
+			Card,
+			{ size: 'xs' },
+			React.createElement<React.ComponentProps<typeof CardText> & { 'data-testid': string }>(CardText, { as: 'div', 'data-testid': 'body-copy' }, 'Compact copy'),
+		),
+	);
 	assert.match(markup, /<div class="text-xs leading-snug" data-testid="body-copy">Compact copy<\/div>/u);
 });
 
 // @terra-test-id styling.components.ui.card.quote
 test('CardQuote retains blockquote semantics and inherited typography', () => {
-	const markup = renderToStaticMarkup(React.createElement(Card, { size: 'md' }, React.createElement(CardQuote, { cite: 'https://example.test/source' }, 'A useful claim')));
+	const markup = renderToStaticMarkup(
+		React.createElement(
+			Card,
+			{ size: 'md' },
+			React.createElement<React.ComponentProps<typeof CardQuote> & Pick<React.ComponentProps<'blockquote'>, 'cite'>>(CardQuote, { cite: 'https://example.test/source' }, 'A useful claim'),
+		),
+	);
 	assert.match(markup, /<blockquote class="[^"]*text-base\/snug" cite="https:\/\/example\.test\/source">A useful claim<\/blockquote>/u);
 });
 
@@ -111,12 +146,16 @@ test('CardMeta selects an attribution tag and forwards its citation', () => {
 
 // @terra-test-id styling.components.ui.card.content
 test('CardContent inherits card spacing and renders its content slot', () => {
-	const markup = renderToStaticMarkup(React.createElement(Card, { size: 'sm' }, React.createElement(CardContent, { 'data-testid': 'main-content' }, 'Details')));
+	const markup = renderToStaticMarkup(
+		React.createElement(Card, { size: 'sm' }, React.createElement<React.ComponentProps<typeof CardContent> & { 'data-testid': string }>(CardContent, { 'data-testid': 'main-content' }, 'Details')),
+	);
 	assert.match(markup, /<div data-slot="card-content"[^>]*p-3 pt-2[^>]*data-testid="main-content">Details<\/div>/u);
 });
 
 // @terra-test-id styling.components.ui.card.footer
 test('CardFooter inherits card padding and preserves action content', () => {
-	const markup = renderToStaticMarkup(React.createElement(Card, { size: 'xl' }, React.createElement(CardFooter, { 'data-testid': 'card-footer' }, 'Save')));
+	const markup = renderToStaticMarkup(
+		React.createElement(Card, { size: 'xl' }, React.createElement<React.ComponentProps<typeof CardFooter> & { 'data-testid': string }>(CardFooter, { 'data-testid': 'card-footer' }, 'Save')),
+	);
 	assert.match(markup, /<div data-slot="card-footer"[^>]*p-10 pt-8[^>]*data-testid="card-footer">Save<\/div>/u);
 });

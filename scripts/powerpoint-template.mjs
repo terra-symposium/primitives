@@ -1,3 +1,13 @@
+/**
+ * scripts/powerpoint-template.mjs
+ * Converts an editable PowerPoint presentation archive into an Office template archive.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import JSZip from 'jszip';

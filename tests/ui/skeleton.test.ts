@@ -18,7 +18,14 @@ test('Skeleton is a hidden loading status by default', () => {
 
 // @terra-test-id styling.components.ui.skeleton.accessible-override
 test('Skeleton exposes a named status and forwards attributes and classes', () => {
-	const markup = renderToStaticMarkup(React.createElement(Skeleton, { 'aria-label': 'Loading courses', 'data-state': 'pending', className: 'w-48', 'data-testid': 'course-skeleton' }));
+	const markup = renderToStaticMarkup(
+		React.createElement<React.ComponentProps<typeof Skeleton> & { 'data-state': string; 'data-testid': string }>(Skeleton, {
+			'aria-label': 'Loading courses',
+			'data-state': 'pending',
+			className: 'w-48',
+			'data-testid': 'course-skeleton',
+		}),
+	);
 
 	assert.match(markup, /role="status" aria-label="Loading courses"/u);
 	assert.match(markup, /data-state="pending"/u);

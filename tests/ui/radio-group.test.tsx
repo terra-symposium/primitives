@@ -28,8 +28,8 @@ it('renders an accessible group with controlled selection and caller attributes'
 	assert.match(markup, /role="radio"[^>]*aria-checked="true"[^>]*data-option="email"/u);
 	assert.match(markup, /border-secondary-7/u);
 	const indicator = (
-		RadioGroupIndicator as {
-			render: (props: Record<string, unknown>, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+		RadioGroupIndicator as unknown as {
+			render: (props: Record<string, unknown>, ref: React.ForwardedRef<unknown>) => React.ReactElement<Record<string, unknown>>;
 		}
 	).render({ className: 'indicator-extra', 'data-testid': 'selection-indicator' }, null);
 	assert.equal(indicator.props['data-slot'], 'radio-group-indicator');

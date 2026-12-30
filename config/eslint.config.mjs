@@ -1,8 +1,8 @@
-// @terra-test-source styling.config.eslint.effective-rules
 /**
  * config/eslint.config.mjs
  * Configures ESLint for the Styling source and documentation.
  */
+// @terra-test-source styling.config.eslint.effective-rules
 
 /*//////////////////////////////////////////////////
 IMPORTS

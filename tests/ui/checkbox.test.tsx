@@ -1,3 +1,12 @@
+/**
+ * tests/ui/checkbox.test.tsx
+ * Verifies controlled checkbox state, accessible attributes and indicator forwarding.
+ */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
+
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -8,7 +17,7 @@ import { Checkbox, CheckboxIndicator } from '@terra-symposium/styling/ui';
 // @terra-test-id styling.components.ui.checkbox.public-render
 test('Checkbox renders controlled state, accessible name, and caller props', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(Checkbox, {
+		React.createElement<React.ComponentProps<typeof Checkbox> & { 'data-testid': string }>(Checkbox, {
 			checked: true,
 			disabled: true,
 			'aria-label': 'Accept the terms',
@@ -25,7 +34,11 @@ test('Checkbox renders controlled state, accessible name, and caller props', () 
 // @terra-test-id styling.components.ui.checkbox.indicator-render
 test('CheckboxIndicator forwards its ref-compatible props and caller classes', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(RadixCheckbox.Root, { checked: true }, React.createElement(CheckboxIndicator, { className: 'custom-indicator', 'data-testid': 'indicator' }, '✓')),
+		React.createElement(
+			RadixCheckbox.Root,
+			{ checked: true },
+			React.createElement<React.ComponentProps<typeof CheckboxIndicator> & { 'data-testid': string }>(CheckboxIndicator, { className: 'custom-indicator', 'data-testid': 'indicator' }, '✓'),
+		),
 	);
 
 	assert.match(markup, /class="[^"]*custom-indicator"/u);

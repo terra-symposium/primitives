@@ -64,17 +64,32 @@ test('Tailwind prose defaults use hue-aware tokens and shared link styling', () 
 test('Tailwind preset registers selector variants and restores spaces in child selectors', () => {
 	const registrations: Array<[string, string | string[]]> = [];
 	let childVariant: ((val: string) => string) | undefined;
-	let childOpts: { values: Record<string, string> } | undefined;
-	const variantPlugin = preset.plugins.find(plugin => 'handler' in plugin && plugin.handler.name === 'registerTailwindVariants');
+	let childOpts: unknown;
+	const variantPlugin = preset.plugins?.find(plugin => 'handler' in plugin && plugin.handler.name === 'registerTailwindVariants');
 
 	assert.ok(variantPlugin && 'handler' in variantPlugin);
 	variantPlugin.handler({
-		addVariant: (name, selector) => registrations.push([name, selector]),
+		addVariant: (name, selector) => {
+			assert.ok(typeof selector === 'string' || Array.isArray(selector));
+			registrations.push([name, selector]);
+		},
 		matchVariant: (name, selector, opts) => {
 			assert.equal(name, '*');
-			childVariant = selector;
+			childVariant = value => {
+				const result = selector(value, { modifier: null });
+				assert.equal(typeof result, 'string');
+				return result as string;
+			};
 			childOpts = opts;
 		},
+		addBase: () => assert.fail('unexpected base registration'),
+		addUtilities: () => assert.fail('unexpected utilities registration'),
+		matchUtilities: () => assert.fail('unexpected matching utilities registration'),
+		addComponents: () => assert.fail('unexpected component registration'),
+		matchComponents: () => assert.fail('unexpected matching component registration'),
+		theme: () => assert.fail('unexpected theme lookup'),
+		config: () => assert.fail('unexpected config lookup'),
+		prefix: () => assert.fail('unexpected prefix lookup'),
 	});
 
 	assert.deepEqual(registrations, [

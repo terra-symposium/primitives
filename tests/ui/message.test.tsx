@@ -36,7 +36,13 @@ test('message row defaults to start alignment and supports end alignment', () =>
 
 // @terra-test-id styling.components.ui.message.content
 test('message content forwards classes and data attributes around readable content', () => {
-	const markup = renderToStaticMarkup(React.createElement(MessageContent, { className: 'content-extra', 'data-kind': 'markdown' }, React.createElement('p', null, 'Body text')));
+	const markup = renderToStaticMarkup(
+		React.createElement<React.ComponentProps<typeof MessageContent> & { 'data-kind': string }>(
+			MessageContent,
+			{ className: 'content-extra', 'data-kind': 'markdown' },
+			React.createElement('p', null, 'Body text'),
+		),
+	);
 
 	assert.match(markup, /^<div data-slot="message-content" class="flex w-full min-w-0 flex-col gap-1\.5 break-words content-extra" data-kind="markdown"><p>Body text<\/p><\/div>$/u);
 });

@@ -1,4 +1,11 @@
-/** Tests public message bubble variants, alignment, content, and forwarded props. */
+/**
+ * tests/ui/bubble.test.tsx
+ * Tests public message bubble variants, alignment, content, and forwarded props.
+ */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
 
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -13,7 +20,7 @@ test('Bubble exposes its default and selected surface and alignment', () => {
 	assert.match(defaults, /bg-primary-9 text-primary-1/u);
 
 	const custom = renderToStaticMarkup(
-		React.createElement(Bubble, {
+		React.createElement<React.ComponentProps<typeof Bubble> & { 'data-testid': string }>(Bubble, {
 			variant: 'ghost',
 			align: 'end',
 			className: 'custom-bubble',
@@ -52,7 +59,7 @@ test('Bubble maps every public surface variant to its documented utility classes
 // @terra-test-id styling.components.ui.bubble.content
 test('BubbleContent wraps readable content and forwards attributes and classes', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(
+		React.createElement<React.ComponentProps<typeof BubbleContent> & { 'data-testid': string }>(
 			BubbleContent,
 			{
 				className: 'custom-content',

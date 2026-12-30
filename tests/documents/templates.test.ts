@@ -154,11 +154,15 @@ test('spreadsheet template provides editable inputs and calculated overview', as
 		'COUNTA(Inputs!A6:A25)',
 	);
 	assert.equal(workbook.getWorksheet('Inputs')?.getCell('A6').value, 'Set the purpose');
-	assert.equal(workbook.getWorksheet('Overview')?.getCell('A5').fill.type, 'pattern');
-	assert.match(workbook.getWorksheet('Overview')?.getCell('A5').fill.fgColor?.argb ?? '', /^FF[0-9A-F]{6}$/u);
+	const overviewFill = workbook.getWorksheet('Overview')?.getCell('A5').fill;
+	assert.ok(overviewFill?.type === 'pattern');
+	assert.match(overviewFill.fgColor?.argb ?? '', /^FF[0-9A-F]{6}$/u);
 	assert.equal(workbook.getWorksheet('Overview')?.getCell('A5').border.bottom?.style, 'thin');
 	assert.match(workbook.getWorksheet('Overview')?.getCell('A5').border.bottom?.color?.argb ?? '', /^FF[0-9A-F]{6}$/u);
-	assert.equal(workbook.getWorksheet('Inputs')?.getCell('A1').fill.fgColor?.argb, workbook.getWorksheet('Inputs')?.getCell('E25').fill.fgColor?.argb);
+	const firstFill = workbook.getWorksheet('Inputs')?.getCell('A1').fill;
+	const lastFill = workbook.getWorksheet('Inputs')?.getCell('E25').fill;
+	assert.ok(firstFill?.type === 'pattern' && lastFill?.type === 'pattern');
+	assert.equal(firstFill.fgColor?.argb, lastFill.fgColor?.argb);
 });
 
 // @terra-test-id styling.documents.spreadsheet.edit-template

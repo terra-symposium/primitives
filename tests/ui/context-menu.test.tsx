@@ -3,6 +3,10 @@
  * Covers context-menu wrapper output and forwarded component contracts.
  */
 
+// ============================================================================
+// IMPORTS
+// ============================================================================
+
 import assert from 'node:assert/strict';
 import React from 'react';
 import { it } from 'node:test';
@@ -18,16 +22,19 @@ import {
 	CtxMenuSubTrigger as ContextMenuSubTrigger,
 } from '../../src/components/ui/context-menu.js';
 
-type Props = Record<string, unknown>;
+/** Props observed from the real wrapped element, with children kept as React nodes. */
+type Props = { children?: React.ReactNode; [key: string]: unknown };
 
+/** Reads an actual element produced by the component under test. */
 function propsOf(element: React.ReactElement): Props {
 	return element.props as Props;
 }
 
-function renderForwarded(component: unknown, props: Props): React.ReactElement {
+/** Invokes the actual forwardRef renderer to inspect its composed output. */
+function renderForwarded(component: unknown, props: Props): React.ReactElement<Props> {
 	return (
 		component as {
-			render: (props: Props, ref: React.ForwardedRef<unknown>) => React.ReactElement;
+			render: (props: Props, ref: React.ForwardedRef<unknown>) => React.ReactElement<Props>;
 		}
 	).render(props, null);
 }
@@ -61,7 +68,7 @@ it('renders submenu and content panels with positioning, portal, and caller prop
 		collisionPadding: 12,
 		children: 'Actions',
 	});
-	const content = propsOf(portal).children as React.ReactElement;
+	const content = propsOf(portal).children as React.ReactElement<Props>;
 	assert.equal(content.props.collisionPadding, 12);
 	assert.match(String(content.props.className), /overflow-y-auto/u);
 	assert.match(String(content.props.className), /content-extra/u);
@@ -69,7 +76,7 @@ it('renders submenu and content panels with positioning, portal, and caller prop
 	const defaultPadding = renderForwarded(ContextMenuContent, {
 		children: 'Defaults',
 	});
-	assert.equal(propsOf(propsOf(defaultPadding).children as React.ReactElement).collisionPadding, 8);
+	assert.equal(propsOf(propsOf(defaultPadding).children as React.ReactElement<Props>).collisionPadding, 8);
 });
 
 // @terra-test-id styling.components.ui.context-menu.item

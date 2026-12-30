@@ -13,15 +13,23 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 // @terra-test-id styling.components.ui.pagination.next
 test('Pagination renders a labeled navigation list and page actions', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(
+		React.createElement<React.ComponentProps<typeof Pagination> & { 'data-testid': string }>(
 			Pagination,
 			{ 'aria-label': 'Search results pages', 'data-testid': 'pagination' },
-			React.createElement(
+			React.createElement<React.ComponentProps<typeof PaginationContent> & { 'data-testid': string }>(
 				PaginationContent,
 				{ 'data-testid': 'page-list' },
-				React.createElement(PaginationItem, { 'data-testid': 'previous-item' }, React.createElement(PaginationPrevious, { href: '/results?page=1' })),
+				React.createElement<React.ComponentProps<typeof PaginationItem> & { 'data-testid': string }>(
+					PaginationItem,
+					{ 'data-testid': 'previous-item' },
+					React.createElement(PaginationPrevious, { href: '/results?page=1' }),
+				),
 				React.createElement(PaginationItem, null, React.createElement(PaginationLink, { href: '/results?page=2', isActive: true }, '2')),
-				React.createElement(PaginationItem, { 'data-testid': 'next-item' }, React.createElement(PaginationNext, { href: '/results?page=3' })),
+				React.createElement<React.ComponentProps<typeof PaginationItem> & { 'data-testid': string }>(
+					PaginationItem,
+					{ 'data-testid': 'next-item' },
+					React.createElement(PaginationNext, { href: '/results?page=3' }),
+				),
 			),
 		),
 	);
@@ -61,7 +69,9 @@ test('PaginationLink marks the current page and prevents disabled navigation', (
 	assert.equal(enabledClicks, 0);
 	let prevented = false;
 	disabled.props.onClick?.({
-		preventDefault: () => (prevented = true),
+		preventDefault: () => {
+			prevented = true;
+		},
 	} as React.MouseEvent<HTMLAnchorElement>);
 	assert.equal(prevented, true);
 	assert.equal(enabledClicks, 0, 'disabled link does not invoke the caller navigation callback');

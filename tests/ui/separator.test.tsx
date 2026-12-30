@@ -9,7 +9,7 @@ import { Separator } from '@terra-symposium/styling/ui';
 // @terra-test-id styling.components.ui.separator.default
 test('Separator defaults to a decorative horizontal rule', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(Separator, {
+		React.createElement<React.ComponentProps<typeof Separator> & { 'data-testid': string }>(Separator, {
 			className: 'custom-divider',
 			'data-testid': 'default-divider',
 		}),

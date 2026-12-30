@@ -1,4 +1,11 @@
-/** Tests scoped portal target lookup and forwarding through the public UI API. */
+/**
+ * tests/ui/portal-container.test.ts
+ * Tests scoped portal target lookup and forwarding through the public UI API.
+ */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
 
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -16,8 +23,8 @@ function ContainerProbe(): React.JSX.Element {
 test('portal target lookup is empty outside the provider and follows its current container', () => {
 	const outside = renderToStaticMarkup(React.createElement(ContainerProbe));
 	const tgt = { id: 'dialog-root' } as HTMLElement;
-	const inside = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: tgt }, React.createElement(ContainerProbe)));
-	const pending = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: null }, React.createElement(ContainerProbe)));
+	const inside = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: tgt, children: React.createElement(ContainerProbe) }));
+	const pending = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: null, children: React.createElement(ContainerProbe) }));
 
 	assert.equal(outside, '<output data-container="none"></output>');
 	assert.equal(inside, '<output data-container="dialog-root"></output>');
@@ -34,8 +41,10 @@ test('created portal uses the nearest target by default and preserves an explici
 	const ScopedPortal = createTerraPortal(PortalProbe);
 	const defaultTgt = { id: 'dialog-root' } as HTMLElement;
 	const explicitTgt = { id: 'popover-root' } as HTMLElement;
-	const defaultMarkup = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: defaultTgt }, React.createElement(ScopedPortal, null, 'dialog')));
-	const explicitMarkup = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: defaultTgt }, React.createElement(ScopedPortal, { container: explicitTgt }, 'popover')));
+	const defaultMarkup = renderToStaticMarkup(React.createElement(PortalContainerProvider, { container: defaultTgt, children: React.createElement(ScopedPortal, null, 'dialog') }));
+	const explicitMarkup = renderToStaticMarkup(
+		React.createElement(PortalContainerProvider, { container: defaultTgt, children: React.createElement(ScopedPortal, { container: explicitTgt }, 'popover') }),
+	);
 
 	assert.equal(defaultMarkup, '<section data-portal-target="dialog-root">dialog</section>');
 	assert.equal(explicitMarkup, '<section data-portal-target="popover-root">popover</section>');

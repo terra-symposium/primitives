@@ -69,7 +69,7 @@ test('Input normalizes registered values and forwards form refs, events, and cle
 		string,
 		{
 			options?: { setValueAs?: (val: unknown) => unknown };
-			element?: React.ReactElement<React.ComponentProps<'input'>, 'input'>;
+			element?: React.ReactElement<React.ComponentProps<'input'>>;
 		}
 	>();
 	const setValCalls: unknown[][] = [];
@@ -104,14 +104,21 @@ test('Input normalizes registered values and forwards form refs, events, and cle
 
 	function CaptureInputs(): React.JSX.Element {
 		for (const [name, props] of Object.entries(propsByName)) {
-			const ref = name === 'quantity' ? forwardedRef : name === 'metadata' ? (element: HTMLInputElement | null) => fnRefVals.push(element) : null;
+			const ref =
+				name === 'quantity'
+					? forwardedRef
+					: name === 'metadata'
+						? (element: HTMLInputElement | null) => {
+								fnRefVals.push(element);
+							}
+						: null;
 			const element = renderInput(props, ref);
 			if (element.type === 'input')
 				registrations.set(name, {
 					...registrations.get(name),
 					element: element as React.ReactElement<React.ComponentProps<'input'>, 'input'>,
 				});
-			if (name === 'clearable') registrations.set(name, { ...registrations.get(name), element });
+			if (name === 'clearable') registrations.set(name, { ...registrations.get(name), element: element as React.ReactElement<React.ComponentProps<'input'>> });
 		}
 		return React.createElement(React.Fragment);
 	}
@@ -124,13 +131,19 @@ test('Input normalizes registered values and forwards form refs, events, and cle
 			registrations.set(String(name), { options: opts });
 			return {
 				...registration,
-				ref: element => events.push(`${String(name)}:form-ref:${element ? 'mount' : 'unmount'}`),
-				onChange: () => events.push(`${String(name)}:form-change`),
-				onBlur: () => events.push(`${String(name)}:form-blur`),
+				ref: element => {
+					events.push(`${String(name)}:form-ref:${element ? 'mount' : 'unmount'}`);
+				},
+				onChange: async () => {
+					events.push(`${String(name)}:form-change`);
+				},
+				onBlur: async () => {
+					events.push(`${String(name)}:form-blur`);
+				},
 			};
 		}) as typeof methods.register;
 		methods.setValue = ((...args: unknown[]) => setValCalls.push(args)) as typeof methods.setValue;
-		return React.createElement(Form, methods, React.createElement(CaptureInputs));
+		return React.createElement(Form, { ...methods, children: React.createElement(CaptureInputs) });
 	}
 
 	renderToStaticMarkup(React.createElement(WithForm));

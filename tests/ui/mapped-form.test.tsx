@@ -24,7 +24,8 @@ import type { MappedFormSchema } from '../../src/components/mapped-form.tsx';
 CONFIG
 //////////////////////////////////////////////////*/
 
-type FormInput = { name: string };
+/** All names exercised by the typed fixture, including optional grouped and hidden inputs. */
+type FormInput = { name: string; recordId?: string; email?: string };
 const schema: MappedFormSchema<FormInput> = {
 	safeParseAsync: async val => ({
 		success: true,

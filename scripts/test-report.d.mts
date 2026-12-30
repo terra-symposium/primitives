@@ -9,6 +9,24 @@
 export type TestResult = { domain: string; file: string; id: string; title: string; status: 'passed' | 'failed' | 'skipped'; durationMs: number; error: string };
 
 /**
+ * Returns the unit-test paths owned by a configured report domain.
+ *
+ * @param domain Configured manifest suite name.
+ *
+ * @return Repository-relative test filenames.
+ */
+export function filesForDomain(domain: string): string[];
+
+/**
+ * Checks whether a report domain exists in the manifest.
+ *
+ * @param domain Candidate manifest suite name.
+ *
+ * @return Whether the suite is configured.
+ */
+export function hasTestDomain(domain: string): boolean;
+
+/**
  * Parses Node JUnit output into one record per test case.
  *
  * @param xml JUnit output from Node's test runner.
@@ -38,4 +56,8 @@ export function mergeTestResults(prior: TestResult[], next: TestResult[], opts?:
  *
  * @return Resolves when the artifacts have been written.
  */
-export function writeReports(records: TestResult[], outputDir?: string, opts?: { replaceFiles?: string[]; removeFiles?: string[] }): Promise<void>;
+export function writeReports(
+	records: TestResult[],
+	outputDir?: string,
+	opts?: { replaceFiles?: string[]; removeFiles?: string[]; screenshotsByFile?: Record<string, string | Buffer | { buffer: Buffer; extension?: 'png' | 'jpeg' | 'gif' }> },
+): Promise<void>;

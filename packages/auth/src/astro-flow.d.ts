@@ -38,9 +38,21 @@ export default AuthFlow;
 
 export type AuthUiResult = { data?: { ok?: boolean; redirectTo?: string; redirectUrl?: string; message?: string; needsLicence?: boolean } | null; error?: unknown };
 export type AuthProfileField = {
-	name: string; label: string; step: number; type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio';
-	required?: boolean; readOnly?: boolean; value?: string; defaultValue?: string; placeholder?: string; autoComplete?: string;
-	minLength?: number; maxLength?: number; rows?: number; pattern?: string; options?: readonly { value: string; label: string }[];
+	name: string;
+	label: string;
+	step: number;
+	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio';
+	required?: boolean;
+	readOnly?: boolean;
+	value?: string;
+	defaultValue?: string;
+	placeholder?: string;
+	autoComplete?: string;
+	minLength?: number;
+	maxLength?: number;
+	rows?: number;
+	pattern?: string;
+	options?: readonly { value: string; label: string }[];
 };
 export type AuthProfileWizardProps = {
 	fields: readonly AuthProfileField[] | ((values: Record<string, string>) => readonly AuthProfileField[]);
@@ -56,7 +68,9 @@ export type AuthProfileWizardProps = {
 };
 export function AuthProfileWizard(props: AuthProfileWizardProps): JSX.Element;
 export function AuthLinkConfirmationForm(props: {
-	tokenHash: string; type: 'invite' | 'recovery'; next: string;
+	tokenHash: string;
+	type: 'invite' | 'recovery';
+	next: string;
 	onConfirm: (values: { tokenHash: string; type: 'invite' | 'recovery'; next: string }) => Promise<AuthUiResult>;
 	submitLabel?: string;
 }): JSX.Element;
@@ -67,15 +81,30 @@ export function AuthPasswordSetupForm(props: {
 }): JSX.Element;
 export function AuthProvisionalProfile(props: {
 	draft: { email: string; expiresAt?: string; values: Record<string, string> };
-	fields: readonly AuthProfileField[]; editing: boolean; notice?: string | null; editHref: string; cancelHref: string;
+	fields: readonly AuthProfileField[];
+	editing: boolean;
+	notice?: string | null;
+	editHref: string;
+	cancelHref: string;
 	onSave: (values: Record<string, string>) => Promise<AuthUiResult>;
-	onResend: () => Promise<AuthUiResult>; onLeave: () => Promise<AuthUiResult>;
+	onResend: () => Promise<AuthUiResult>;
+	onLeave: () => Promise<AuthUiResult>;
 	copy?: { title?: string; editTitle?: string; verifyHeading?: string; verifyDescription?: string; saveLabel?: string; resendLabel?: string; leaveLabel?: string };
 }): JSX.Element;
 export function AuthProvisionalVerifyForm(props: {
-	token: string; onVerify: (input: { token: string; password: string }) => Promise<AuthUiResult>; description?: string; initialError?: string | null;
+	token: string;
+	onVerify: (input: { token: string; password: string }) => Promise<AuthUiResult>;
+	description?: string;
+	initialError?: string | null;
 }): JSX.Element;
 export function AuthInvitationStage(props: {
-	stage: 'invitation' | 'claim'; token: string; available?: boolean; error?: string | null; needsLicence?: boolean;
-	onContinue: (token: string) => Promise<AuthUiResult>; onClaim: (token: string) => Promise<AuthUiResult>; signInHref?: string; licenceHref?: string;
+	stage: 'invitation' | 'claim';
+	token: string;
+	available?: boolean;
+	error?: string | null;
+	needsLicence?: boolean;
+	onContinue: (token: string) => Promise<AuthUiResult>;
+	onClaim: (token: string) => Promise<AuthUiResult>;
+	signInHref?: string;
+	licenceHref?: string;
 }): JSX.Element;

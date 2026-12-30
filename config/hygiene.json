@@ -52,7 +52,7 @@
 			"fileHeader": true,
 			"multilineTsdoc": true
 		},
-		"commandRoots": ["."]
+		"cmdRoots": ["."]
 	},
 	"enabledChecks": {
 		"document": true,
@@ -85,7 +85,16 @@
 		"extensions": [".cjs", ".cts", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx"]
 	},
 	"security": {
-		"runtimeRoots": ["scripts", "playwright.config.ts", "packages/auth"],
+		"runtimeRoots": [
+			"scripts",
+			"playwright.config.ts",
+			"packages/auth",
+			"config/styling-docs-astro.mjs",
+			"tests/package/docs-config.test.ts",
+			"tests/theme/playwright.config.ts",
+			"tests/tooling/hygiene-runner.test.mjs",
+			"tests/tooling/preview-server.test.ts"
+		],
 		"clientRoots": ["site/src", "docs/styling/1-styling"]
 	},
 	"github": {

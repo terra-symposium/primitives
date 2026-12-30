@@ -61,15 +61,15 @@ test('Slider track, range, and thumb wrappers apply defaults and forward caller 
 		React.createElement(
 			Slider,
 			{ value: [25], 'aria-label': 'Custom' },
-			React.createElement(
+			React.createElement<React.ComponentProps<typeof SliderTrack> & { 'data-testid': string }>(
 				SliderTrack,
 				{ className: 'custom-track', 'data-testid': 'track' },
-				React.createElement(SliderRange, {
+				React.createElement<React.ComponentProps<typeof SliderRange> & { 'data-testid': string }>(SliderRange, {
 					className: 'custom-range',
 					'data-testid': 'range',
 				}),
 			),
-			React.createElement(SliderThumb, {
+			React.createElement<React.ComponentProps<typeof SliderThumb> & { 'data-testid': string }>(SliderThumb, {
 				className: 'custom-thumb',
 				'data-testid': 'thumb',
 				'aria-label': 'Custom value',

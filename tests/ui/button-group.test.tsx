@@ -1,6 +1,11 @@
 /**
+ * tests/ui/button-group.test.tsx
  * Verifies the public ButtonGroup layout and forwarded group attributes.
  */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
 
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -21,7 +26,13 @@ test('button group renders an accessible group with orientation and forwarded at
 			React.createElement(Button, null, 'Save'),
 		),
 	);
-	const vertical = renderToStaticMarkup(React.createElement(ButtonGroup, { orientation: 'vertical', 'data-testid': 'stacked-actions' }, React.createElement(Button, null, 'Save')));
+	const vertical = renderToStaticMarkup(
+		React.createElement<React.ComponentProps<typeof ButtonGroup> & { 'data-testid': string }>(
+			ButtonGroup,
+			{ orientation: 'vertical', 'data-testid': 'stacked-actions' },
+			React.createElement(Button, null, 'Save'),
+		),
+	);
 
 	assert.match(horizontal, /^<div role="group" data-slot="button-group" class="[^"]*actions-extra" id="actions" aria-label="Record actions">/u);
 	assert.match(horizontal, /rounded-l-none/u);

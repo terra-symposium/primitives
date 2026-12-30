@@ -1,3 +1,13 @@
+/**
+ * tests/harnesses/BrowserHarnesses.tsx
+ * Mounts real Styling controls and exposes state changes for browser interaction assertions.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Form } from '../../src/components/ui/form.js';
@@ -12,10 +22,25 @@ import { RadioGroup, RadioGroupItem } from '../../src/components/ui/radio-group.
 import { DataTableContent } from '../../src/components/data-table.js';
 import { ConfiguredDataTable } from '../../src/components/configured-data-table.js';
 
+// TYPES
+import type { CarouselApi } from '../../src/components/ui/types.js';
+
+/**
+ * Renders the observable harness state under a stable browser-test selector.
+ *
+ * @param props Test selector name and human-readable value.
+ *
+ * @return The native output element used by the browser assertion.
+ */
 function Output({ name, value: val }: { name: string; value: string }) {
 	return <output data-testid={name}>{val}</output>;
 }
 
+/**
+ * Mounts a form-bound checkbox and exposes value, dirty/touched state and callback ordering.
+ *
+ * @return The interactive browser harness.
+ */
 export function CheckboxHarness() {
 	const form = useForm({ defaultValues: { terms: undefined as boolean | undefined } });
 	const [callback, setCallback] = React.useState('none');
@@ -31,11 +56,21 @@ export function CheckboxHarness() {
 	);
 }
 
+/**
+ * Mounts a calendar focused on its selected current day.
+ *
+ * @return The interactive browser harness.
+ */
 export function CalendarHarness() {
 	const today = new Date();
 	return <Calendar autoFocus mode='single' selected={today} onSelect={() => undefined} month={today} today={today} />;
 }
 
+/**
+ * Mounts a three-slide carousel and exposes selection plus listener cleanup on unmount.
+ *
+ * @return The interactive browser harness.
+ */
 export function CarouselHarness() {
 	const [mounted, setMounted] = React.useState(true);
 	const [api, setApi] = React.useState<CarouselApi>(undefined);
@@ -46,11 +81,11 @@ export function CarouselHarness() {
 		(next: CarouselApi) => {
 			if (!next || next === api) return;
 			const originalOff = next.off.bind(next);
-			next.off = ((event: Parameters<CarouselApi['off']>[0], listener: Parameters<CarouselApi['off']>[1]) => {
+			next.off = ((event: Parameters<NonNullable<CarouselApi>['off']>[0], listener: Parameters<NonNullable<CarouselApi>['off']>[1]) => {
 				if (event === 'select') setRemovedSelect(n => n + 1);
 				if (event === 'reInit') setRemovedReInit(n => n + 1);
 				return originalOff(event, listener);
-			}) as CarouselApi['off'];
+			}) as NonNullable<CarouselApi>['off'];
 			next.on('select', () => setSelected(next.selectedScrollSnap()));
 			setApi(next);
 		},
@@ -79,6 +114,11 @@ export function CarouselHarness() {
 	);
 }
 
+/**
+ * Mounts real upload controls and exposes accepted filenames and disabled-state toggles.
+ *
+ * @return The interactive browser harness.
+ */
 export function EmptyHarness() {
 	const [uploads, setUploads] = React.useState<string[]>([]);
 	const [disabled, setDisabled] = React.useState(false);
@@ -93,6 +133,11 @@ export function EmptyHarness() {
 	);
 }
 
+/**
+ * Mounts a reorderable table and exposes the actual drag result and row identities.
+ *
+ * @return The interactive browser harness.
+ */
 export function DataTableHarness() {
 	const [rows, setRows] = React.useState([
 		{ id: 'ada', name: 'Ada' },
@@ -104,7 +149,7 @@ export function DataTableHarness() {
 			<DataTableContent
 				rows={rows}
 				rowKey='id'
-				rowProps={row => ({ 'data-testid': `row-${row.id}` })}
+				rowProps={(row): React.HTMLAttributes<HTMLTableRowElement> & { 'data-testid': string } => ({ 'data-testid': `row-${row.id}` })}
 				onReorder={(draggedKey, tgtKey, position) => {
 					setLastDrop(`${draggedKey}:${tgtKey}:${position}`);
 					setRows(curr => {
@@ -137,6 +182,11 @@ export function DataTableHarness() {
 	);
 }
 
+/**
+ * Mounts a form select and exposes the form value and selection callback.
+ *
+ * @return The interactive browser harness.
+ */
 export function FormSelectHarness() {
 	const form = useForm({ defaultValues: { delivery: 'email' } });
 	const [callback, setCallback] = React.useState('none');
@@ -171,10 +221,20 @@ export function FormSelectHarness() {
 	);
 }
 
+/**
+ * Mounts the password input for visibility and interaction assertions.
+ *
+ * @return The interactive browser harness.
+ */
 export function PasswordHarness() {
 	return <PasswordInput aria-label='Account password' autoComplete='current-password' defaultValue='test-secret' />;
 }
 
+/**
+ * Mounts a form-bound combobox and exposes the selected value and callback.
+ *
+ * @return The interactive browser harness.
+ */
 export function ComboboxHarness() {
 	const [opts, setOpts] = React.useState([
 		{ value: 'au', label: 'Australia' },
@@ -204,6 +264,11 @@ export function ComboboxHarness() {
 	);
 }
 
+/**
+ * Mounts the delivery-method radio control and exposes form state and callback ordering.
+ *
+ * @return The interactive browser harness.
+ */
 export function RadioHarness() {
 	const form = useForm({ defaultValues: { delivery: 'email' } });
 	const [callback, setCallback] = React.useState('none');
@@ -222,6 +287,11 @@ export function RadioHarness() {
 	);
 }
 
+/**
+ * Mounts editable records with validation, save failures and conflict handling.
+ *
+ * @return The interactive browser harness.
+ */
 export function ConfiguredTableHarness() {
 	const [saved, setSaved] = React.useState('none');
 	const [fail, setFail] = React.useState(false);
@@ -233,7 +303,7 @@ export function ConfiguredTableHarness() {
 				rows={Array.from({ length: 12 }, (_, i) => ({ id: `r${i + 1}`, name: `Record ${i + 1}`, amount: i + 1 }))}
 				rowKey={row => row.id}
 				columns={[
-					{ key: 'name', label: 'Name', kind: 'text', editable: true, validate: val => (val.trim() ? undefined : 'Name required') },
+					{ key: 'name', label: 'Name', kind: 'text', editable: true, validate: val => (typeof val === 'string' && val.trim() ? undefined : 'Name required') },
 					{ key: 'amount', label: 'Amount', kind: 'number', editable: true },
 				]}
 				create={() => ({ id: crypto.randomUUID(), name: '', amount: 0 })}
@@ -253,6 +323,11 @@ export function ConfiguredTableHarness() {
 	);
 }
 
+/**
+ * Mounts a server-paginated record table and exposes saved-row state.
+ *
+ * @return The interactive browser harness.
+ */
 export function ServerTableHarness() {
 	const rows = React.useMemo(() => Array.from({ length: 12 }, (_, i) => ({ id: `s${i + 1}`, name: `Server ${i + 1}`, value: i + 1 })), []);
 	const [page, setPage] = React.useState(0);

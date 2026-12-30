@@ -6,7 +6,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { TextTooltip, TooltipContent, TooltipProvider } from '@terra-symposium/styling/ui';
 
-const renderContent = (TooltipContent as unknown as { render: (props: React.ComponentProps<typeof TooltipContent>, ref: React.Ref<HTMLDivElement>) => React.ReactElement }).render;
+const renderContent = (
+	TooltipContent as unknown as {
+		render: (
+			props: React.ComponentProps<typeof TooltipContent> & { 'data-testid'?: string },
+			ref: React.Ref<HTMLDivElement>,
+		) => React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
+	}
+).render;
 
 // @terra-test-id styling.components.ui.tooltip.content
 // @terra-test-id styling.components.ui.tooltip.arrow
@@ -20,9 +27,9 @@ test('TooltipContent applies shared positioning and renders its decorative arrow
 			className: 'custom-tooltip',
 		},
 		ref,
-	).props.children as React.ReactElement<Record<string, unknown>>;
+	).props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	const children = React.Children.toArray(content.props.children);
-	const arrowWrapper = children.find(child => React.isValidElement(child) && child.type !== 'string') as React.ReactElement<Record<string, unknown>>;
+	const arrowWrapper = children.find(child => React.isValidElement(child) && child.type !== 'string') as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 
 	assert.equal(content.props.sideOffset, -8);
 	assert.equal(content.props.collisionPadding, 8);
@@ -36,7 +43,7 @@ test('TooltipContent applies shared positioning and renders its decorative arrow
 	assert.equal(arrowWrapper.props.asChild, true);
 	assert.match(String(arrowWrapper.props.className), /fill-white stroke-gray-6 dark:fill-black/u);
 
-	const arrow = arrowWrapper.props.children as React.ReactElement<Record<string, unknown>>;
+	const arrow = arrowWrapper.props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	const Arrow = arrow.type as React.ComponentType<React.SVGProps<SVGSVGElement>>;
 	const markup = renderToStaticMarkup(React.createElement(Arrow, arrow.props));
 	assert.match(markup, /^<svg[^>]*width="15"[^>]*height="15"[^>]*viewBox="0 0 15 15"[^>]*aria-hidden="true"/u);
@@ -58,11 +65,11 @@ test('TextTooltip returns its child when empty and configures an accessible trig
 		align: 'end',
 		size: 'xl',
 		children: child,
-	}) as React.ReactElement<Record<string, unknown>>;
+	}) as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	assert.equal(tooltip.props.delayDuration, 250);
-	const [trigger, content] = React.Children.toArray(tooltip.props.children) as React.ReactElement<Record<string, unknown>>[];
+	const [trigger, content] = React.Children.toArray(tooltip.props.children) as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>[];
 	assert.equal(trigger.props.asChild, true);
-	const clonedButton = trigger.props.children as React.ReactElement<Record<string, unknown>>;
+	const clonedButton = trigger.props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	assert.equal(clonedButton.props['aria-label'], 'Save help');
 	assert.match(String(clonedButton.props.className), /rounded tooltip-trigger button-class/u);
 	assert.equal(content.props.side, 'bottom');

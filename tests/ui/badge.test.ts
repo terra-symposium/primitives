@@ -1,6 +1,11 @@
 /**
+ * tests/ui/badge.test.ts
  * Tests the public Badge component's variants and polymorphic rendering.
  */
+
+// ============================================================================
+// IMPORTS
+// ============================================================================
 
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -21,7 +26,11 @@ test('Badge renders its default palette, size, shape, and slot marker', () => {
 // @terra-test-id styling.components.ui.badge.props
 test('Badge applies requested variant, size, shape, class, and native attributes', () => {
 	const markup = renderToStaticMarkup(
-		React.createElement(Badge, { variant: 'success-tonal', size: 'xs', rounded: 'none', className: 'custom-badge', 'aria-label': 'Published', 'data-testid': 'published-badge' }, 'Published'),
+		React.createElement<React.ComponentProps<typeof Badge> & { 'data-testid': string }>(
+			Badge,
+			{ variant: 'success-tonal', size: 'xs', rounded: 'none', className: 'custom-badge', 'aria-label': 'Published', 'data-testid': 'published-badge' },
+			'Published',
+		),
 	);
 
 	assert.match(markup, /data-variant="success-tonal"/u);
@@ -33,7 +42,13 @@ test('Badge applies requested variant, size, shape, class, and native attributes
 
 // @terra-test-id styling.components.ui.badge.as-child
 test('Badge uses the child element when asChild is enabled', () => {
-	const markup = renderToStaticMarkup(React.createElement(Badge, { asChild: true, variant: 'gray-outline', 'data-testid': 'linked-badge' }, React.createElement('a', { href: '/updates' }, 'Updates')));
+	const markup = renderToStaticMarkup(
+		React.createElement<React.ComponentProps<typeof Badge> & { 'data-testid': string }>(
+			Badge,
+			{ asChild: true, variant: 'gray-outline', 'data-testid': 'linked-badge' },
+			React.createElement('a', { href: '/updates' }, 'Updates'),
+		),
+	);
 
 	assert.match(markup, /^<a href="\/updates" data-slot="badge" data-variant="gray-outline"/u);
 	assert.match(markup, /data-testid="linked-badge"/u);

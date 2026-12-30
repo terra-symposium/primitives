@@ -190,7 +190,9 @@ test('Terra Auth enables configured Google and Microsoft without provider option
 	try {
 		for (const key of keys) process.env[key] = 'test-' + key;
 		const auth = createTerraAuth({
-			database, baseURL: 'http://127.0.0.1:3000', trustedOrigins: ['http://127.0.0.1:3000'],
+			database,
+			baseURL: 'http://127.0.0.1:3000',
+			trustedOrigins: ['http://127.0.0.1:3000'],
 			secret: 'default-social-provider-test-secret-32-characters',
 		});
 		const context = await auth.$context;
@@ -250,7 +252,8 @@ test('Docs explicitly disabled providers stay disabled in the auth instance', as
 	const database = new DatabaseSync(':memory:');
 	try {
 		const { auth } = createDocsAuth({
-			database, secret: 'disabled-provider-test-secret-32-characters',
+			database,
+			secret: 'disabled-provider-test-secret-32-characters',
 			settings: { providers: { google: { enabled: false } } },
 			env: { GOOGLE_CLIENT_ID: 'test-id', GOOGLE_CLIENT_SECRET: 'test-secret' },
 		});

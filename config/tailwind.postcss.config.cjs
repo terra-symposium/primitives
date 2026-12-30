@@ -1,8 +1,8 @@
-// @terra-test-source styling.config.tailwind-postcss.pipeline
 /**
  * config/tailwind.postcss.config.cjs
  * Configures PostCSS and legacy Tailwind processing for Styling.
  */
+// @terra-test-source styling.config.tailwind-postcss.pipeline
 // hygiene-ignore single-use -- Load postcss-import before constructing the plugin list so require side effects keep their original order.
 const postcssImport = require('postcss-import');
 const tailwindNesting = require('tailwindcss-legacy/nesting');

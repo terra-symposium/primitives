@@ -288,7 +288,11 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			}}
 		>
 			<section className='auth-card' role='dialog' aria-modal='true' aria-labelledby='auth-title'>
-				{presentation !== 'page' && <button className='auth-close' type='button' onClick={onClose} aria-label='Close' disabled={busy}>×</button>}
+				{presentation !== 'page' && (
+					<button className='auth-close' type='button' onClick={onClose} aria-label='Close' disabled={busy}>
+						×
+					</button>
+				)}
 				{flow === 'account' ? (
 					<>
 						<h2 id='auth-title'>Your account</h2>
@@ -454,8 +458,8 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 								)}
 								<AuthSubmitButton
 									className={AUTH_SUBMIT_CLASS}
-					loading={busyAction === flow || (emailFlow && busyAction === 'email')}
-					disabled={busy || (flow === 'verify' && otp.length < 6) || (flow === 'mfa' && (mfaMethod === 'totp' ? otp.length !== 6 : !otp.trim())) || (flow === 'reset' && otp.length < 6)}
+									loading={busyAction === flow || (emailFlow && busyAction === 'email')}
+									disabled={busy || (flow === 'verify' && otp.length < 6) || (flow === 'mfa' && (mfaMethod === 'totp' ? otp.length !== 6 : !otp.trim())) || (flow === 'reset' && otp.length < 6)}
 								>
 									{emailFlow
 										? 'Continue'
