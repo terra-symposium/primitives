@@ -106,7 +106,7 @@ function renderRadioGroup(
 			ref={ref}
 			data-slot='radio-group'
 			name={name}
-			value={typeof formVal === 'string' ? formVal : (val ?? defaultVal)}
+			value={typeof formVal === 'string' ? formVal : form && name ? (val ?? defaultVal) : val}
 			defaultValue={form && name ? undefined : defaultVal}
 			onValueChange={handleRadioValChange}
 			className={cn('grid gap-2', className)}
