@@ -18,10 +18,6 @@ import * as React from 'react';
 // DATA
 import { OVERLAY_MOTION_VARIANTS, OVERLAY_SURFACE_VARIANTS, RADIX_SIDE_POSITION_VARIANTS } from './variants.js';
 
-/*//////////////////////////////////////////////////
-TYPES
-//////////////////////////////////////////////////*/
-
 // TYPES
 import type { PopoverContentProps } from '../../lib/types.js';
 

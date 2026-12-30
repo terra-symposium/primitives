@@ -1,7 +1,18 @@
 /**
  * packages/auth/tests/auth-ui.spec.ts
+ * Exercises the actual shared authentication forms and failure states in the browser.
  */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 test('shared signup validates profile and passwords, displays failures, and verifies six digits', async ({ page }) => {
 	await page.goto('/?flow&mode=signUp');

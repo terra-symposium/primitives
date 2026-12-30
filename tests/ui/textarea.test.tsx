@@ -16,6 +16,13 @@ import test from 'node:test';
 import React from 'react';
 import { Textarea } from '@terra-symposium/styling/ui';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Rendered native textarea element and its observable props.
+ */
 type TextareaElement = React.ReactElement<React.ComponentProps<'textarea'>, 'textarea'>;
 const renderTextarea = (Textarea as unknown as { render: (props: React.ComponentProps<typeof Textarea>, ref: React.Ref<HTMLTextAreaElement>) => TextareaElement }).render;
 

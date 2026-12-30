@@ -13,6 +13,10 @@ IMPORTS
 // API
 import { expect, test } from '@playwright/test';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('hosted Docs auth stages name, password confirmation, and six-digit verification', async ({ page }) => {
 	const calls: string[] = [];
 	await page.route('**/api/**', async route => {

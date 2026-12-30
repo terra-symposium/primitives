@@ -32,9 +32,7 @@ test('Switch exposes mixed and boolean checked states without losing the accessi
 	const unchecked = renderToStaticMarkup(React.createElement(Switch, { checked: false, 'aria-label': 'Notifications' }));
 	assert.match(unchecked, /role="switch" aria-checked="false" data-state="unchecked"/u);
 	assert.doesNotMatch(unchecked, /data-indeterminate=/u);
-
-	const checked = renderToStaticMarkup(React.createElement(Switch, { checked: true, 'aria-label': 'Notifications' }));
-	assert.match(checked, /role="switch" aria-checked="true" data-state="checked"/u);
+	assert.match(renderToStaticMarkup(React.createElement(Switch, { checked: true, 'aria-label': 'Notifications' })), /role="switch" aria-checked="true" data-state="checked"/u);
 });
 
 // @terra-test-id styling.components.ui.switch.thumb

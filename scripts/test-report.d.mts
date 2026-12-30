@@ -3,6 +3,10 @@
  * Type declarations for the Styling test reporter adapter.
  */
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Normalized case result written to Styling's stable evidence files.
  */

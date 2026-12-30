@@ -15,6 +15,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { openDocsAuthService, resolveDocsServiceConfig, resolveDocsServicePathAccess } from '../src/docs-service.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('Docs service uses project settings with CI overrides', () => {
 	const cfg = resolveDocsServiceConfig(
 		{ enabled: true, database: { provider: 'sqlite', pathEnv: 'PROJECT_DB' }, warrants: { enabled: true }, methods: { emailPassword: false } },

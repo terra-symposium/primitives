@@ -3,9 +3,18 @@
  * Verifies package-owned GitHub sign-in, session, and sign-out helpers.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getGitHubSession, signOutTerraAuth, startGitHubSignIn } from '../src/github.mjs';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 test('GitHub OAuth sign-in uses the Better Auth instance and callback URL', async () => {
 	let input;

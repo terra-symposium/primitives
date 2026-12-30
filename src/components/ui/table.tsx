@@ -14,8 +14,13 @@ import { cn } from '../../lib/cn.js';
 import * as React from 'react';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
+
+/**
+ * Supported density treatments for the shared table.
+ */
+export type TableSize = 'default' | 'xs';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -206,5 +211,3 @@ TableCell.displayName = 'TableCell';
  * @docsDont Avoid CSS grid used to align tabular data; use Table for its shared styling and behavior.
  */
 export { Table, TableHeader, TableBody, TableHead, TableRow, TableCell, TableFooter, TableCaption };
-
-export type TableSize = 'default' | 'xs';

@@ -16,15 +16,14 @@ import { cn } from '../../lib/cn.js';
 
 // TYPES
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
-
-/*//////////////////////////////////////////////////
-TYPES
-//////////////////////////////////////////////////*/
-
 /**
  * Configuration for repeated text, animation, interaction, and responsive row layout.
  */
 import type { MarqueeProps } from '../../lib/types.js';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
 
 const SPEEDS = [0.86, 1.08, 0.93, 1.17, 0.98, 1.12, 0.9, 1.04];
 

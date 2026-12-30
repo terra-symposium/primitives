@@ -37,12 +37,13 @@ it('defaults background scaling and forwards root state', () => {
 // @terra-test-id styling.components.ui.drawer.overlay
 // @terra-test-id styling.components.ui.drawer.content
 it('composes the portal panel, overlay, handle, and forwarded content props', () => {
-	const content = renderForwarded(DrawerContent, {
-		className: 'panel-extra',
-		id: 'drawer-panel',
-		children: <p>Panel copy</p>,
-	});
-	const [overlay, panel] = propsOf(content).children as React.ReactElement<ElementProps>[];
+	const [overlay, panel] = propsOf(
+		renderForwarded(DrawerContent, {
+			className: 'panel-extra',
+			id: 'drawer-panel',
+			children: <p>Panel copy</p>,
+		}),
+	).children as React.ReactElement<ElementProps>[];
 	assert.equal((overlay.type as { displayName?: string }).displayName, 'DrawerOverlay');
 	assert.equal(propsOf(panel).id, 'drawer-panel');
 	assert.match(String(propsOf(panel).className), /rounded-t-\[10px\]/u);

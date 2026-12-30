@@ -21,7 +21,6 @@ import { TEXT_VARIANTS } from './ui/variants.js';
 
 // TYPES
 import type { VariantProps } from 'class-variance-authority';
-import type { FieldOrientation } from '../lib/types.js';
 
 // ORIENTATION RECIPE
 const fieldVariants = cva('', {
@@ -36,11 +35,6 @@ const fieldVariants = cva('', {
 	defaultVariants: { orientation: 'vertical' },
 });
 
-/*//////////////////////////////////////////////////
-TYPES
-//////////////////////////////////////////////////*/
-
-// TYPES
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/

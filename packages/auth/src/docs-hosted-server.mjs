@@ -12,6 +12,11 @@ import { checkTerraAuthEmail, completeTerraAuthHandoff, startTerraAuthHandoff } 
 
 /**
  * Creates a no-store JSON response for a hosted auth route.
+ *
+ * @param data - JSON payload sent to the browser.
+ * @param status - HTTP response status, defaulting to 200.
+ *
+ * @returns A no-store JSON response.
  */
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -45,8 +50,7 @@ export function resolveHostedDocsMailTransport(env = process.env) {
  * Creates the configured SMTP verification sender for a hosted Docs instance.
  *
  * @param {NodeJS.ProcessEnv} [env] SMTP and DKIM settings.
- * @param {{appName?: string}} [options] Message branding options.
- * @param {string} [options.appName] Product name included in the email subject and body.
+ * @param appName - Product name included in the email subject and body.
  *
  * @returns {((payload: {email: string, otp: string}) => Promise<void>)|undefined} OTP delivery callback, when SMTP is configured.
  */

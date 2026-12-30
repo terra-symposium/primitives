@@ -65,7 +65,3 @@ if (reviewOutput) {
 	await fs.copyFile(docxDemo, path.join(reviewOutput, path.basename(docxDemo)));
 }
 console.log(JSON.stringify({ packageTemplates, reviewOutput: reviewOutput ?? null, files: await fs.readdir(packageTemplates) }, null, 2));
-
-/*//////////////////////////////////////////////////
-HELPERS
-//////////////////////////////////////////////////*/

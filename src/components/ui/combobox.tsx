@@ -58,7 +58,7 @@ COMPONENTS
  * @param onValChange Called when selection changes or is cleared.
  * @param search Controlled search query.
  * @param onSearchChange Called when the search query changes.
- * @param emptyMessage Content displayed when no options match.
+ * @param emptyMsg Content displayed when no options match.
  * @param renderOpt Optional custom option content renderer.
  * @param placeholder Text displayed in the trigger when no option is selected.
  * @param attrs Remaining properties forwarded to the trigger button.

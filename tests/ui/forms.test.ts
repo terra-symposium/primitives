@@ -44,6 +44,9 @@ test('mapped input, textarea, slider, and checkbox controls forward values', () 
 // @terra-test-id styling.components.forms.confirmation-actions
 test('confirmation actions render busy and disabled states and preserve callbacks', () => assert.doesNotThrow(confirmationActionsExposeStatesAndCallbacks));
 
+/**
+ * Checks every supported named form layout against its actual utility classes.
+ */
 function formLayoutsResToClasses(): void {
 	assert.equal(formLayoutClassName('stacked'), 'grid gap-4');
 	assert.equal(formLayoutClassName('compact'), 'grid gap-2');
@@ -58,6 +61,9 @@ function formLayoutsResToClasses(): void {
 	assert.equal(formLayoutClassName('contents'), 'contents');
 }
 
+/**
+ * Checks label and feedback associations in both supported field orientations.
+ */
 function fieldLayoutAssociatesFeedback(): void {
 	for (const orientation of ['vertical', 'horizontal'] as const) {
 		const markup = renderToStaticMarkup(
@@ -77,6 +83,9 @@ function fieldLayoutAssociatesFeedback(): void {
 	}
 }
 
+/**
+ * Checks absent, unlinked, and explicitly identified mapped-field errors.
+ */
 function mappedFieldErrHasOptionalLinkedAlert(): void {
 	const empty = renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email' } }));
 	const err = renderToStaticMarkup(React.createElement(MappedFormFieldError, { field: { type: 'input', label: 'Email', name: 'email', error: 'Required.' } }));
@@ -86,6 +95,9 @@ function mappedFieldErrHasOptionalLinkedAlert(): void {
 	assert.match(idErr, /id="email-id-error"/);
 }
 
+/**
+ * Checks that the mapped input retains labels, descriptions, and error accessibility attributes.
+ */
 function mappedInputForwardsAccessibilityProps(): void {
 	const markup = renderToStaticMarkup(
 		React.createElement(MappedFormControl, {
@@ -99,6 +111,9 @@ function mappedInputForwardsAccessibilityProps(): void {
 	assert.match(markup, /value="a@example\.com"/);
 }
 
+/**
+ * Exercises mapped input, checkbox, and selection callbacks with actual control values.
+ */
 function mappedControlsForwardChanges(): void {
 	const inputVals: string[] = [];
 	const input = MappedFormControl({ field: { type: 'input', label: 'Name', onValueChange: val => inputVals.push(val) } }) as React.ReactElement<{
@@ -129,6 +144,9 @@ function mappedControlsForwardChanges(): void {
 	assert.deepEqual(checkboxVals, [false, true]);
 }
 
+/**
+ * Checks confirmation actions preserve disabled and busy states and both callbacks.
+ */
 function confirmationActionsExposeStatesAndCallbacks(): void {
 	let cancelled = 0;
 	let confirmed = 0;

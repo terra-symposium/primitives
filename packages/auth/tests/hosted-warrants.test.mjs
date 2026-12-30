@@ -15,6 +15,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hasWarrant, normalizeWarrantTarget, warrantAccess } from '../src/docs-legacy-warrants.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.hosted-warrants.global-access
 test('hosted Docs global write and admin warrants grant both read and write', () => {
 	for (const warrant of ['docs:admin', 'docs:write', 'docs/*', 'docs/write/*']) {

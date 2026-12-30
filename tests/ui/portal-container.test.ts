@@ -17,6 +17,11 @@ import { createTerraPortal, usePortalContainer } from '@terra-symposium/styling/
 import React from 'react';
 import { PortalContainerProvider } from '@terra-symposium/styling/ui';
 
+/**
+ * Displays the actual portal container selected by the provider.
+ *
+ * @returns A stable output element carrying the container identifier.
+ */
 function ContainerProbe(): React.JSX.Element {
 	const container = usePortalContainer();
 	return React.createElement('output', { 'data-container': container?.id ?? 'none' });

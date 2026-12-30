@@ -108,6 +108,7 @@ export const AUTH_SUBMIT_CLASS = 'mt-4 w-full';
  * @param {'google'|'microsoft'|'github'} [loadingProvider] - Provider whose request is pending.
  * @param {boolean} [disabled] - Whether all provider buttons are disabled by another request.
  * @param {(provider: 'google'|'microsoft'|'github', event: import('react').MouseEvent<HTMLButtonElement>) => void} onSelect - Provider callback.
+ * @param loading - Whether an authentication request is in flight.
  *
  * @returns {import('react').ReactElement} The divider and provider buttons.
  */

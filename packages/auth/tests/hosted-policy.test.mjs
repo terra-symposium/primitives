@@ -15,6 +15,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hostedDocsCanManageUsers, hostedDocsCanRead, hostedDocsCanWrite, mergeHostedDocsAuthSettings, resolveHostedDocsPolicy } from '../src/docs-hosted-policy.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('hosted Docs reads package auth settings with config-file overrides', () => {
 	assert.deepEqual(mergeHostedDocsAuthSettings({ title: 'Docs', auth: { workflow: 'api' } }, { auth: { enabled: true, workflow: 'form' } }), {
 		title: 'Docs',

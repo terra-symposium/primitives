@@ -59,22 +59,23 @@ it('sets submenu and panel positioning defaults while forwarding overrides', () 
 	assert.equal(subContent.props.sideOffset, 6);
 	assert.match(String(subContent.props.className), /overflow-hidden/u);
 	assert.match(String(subContent.props.className), /sub-extra/u);
-
-	const portal = renderForwarded(DropdownMenuContent, {
-		className: 'panel-extra',
-		collisionPadding: 12,
-		sideOffset: 9,
-		children: 'Actions',
-	});
-	const content = propsOf(portal).children as React.ReactElement<Props>;
+	const content = propsOf(
+		renderForwarded(DropdownMenuContent, {
+			className: 'panel-extra',
+			collisionPadding: 12,
+			sideOffset: 9,
+			children: 'Actions',
+		}),
+	).children as React.ReactElement<Props>;
 	assert.equal(content.props.collisionPadding, 12);
 	assert.equal(content.props.sideOffset, 9);
 	assert.match(String(content.props.className), /overflow-y-auto/u);
 	assert.match(String(content.props.className), /panel-extra/u);
-	const defaults = renderForwarded(DropdownMenuContent, {
-		children: 'Default positioning',
-	});
-	const defaultContent = propsOf(defaults).children as React.ReactElement<Props>;
+	const defaultContent = propsOf(
+		renderForwarded(DropdownMenuContent, {
+			children: 'Default positioning',
+		}),
+	).children as React.ReactElement<Props>;
 	assert.equal(defaultContent.props.collisionPadding, 8);
 	assert.equal(defaultContent.props.sideOffset, 4);
 });
@@ -95,12 +96,16 @@ it('applies item intent/inset branches and preserves selected checkbox and radio
 	assert.match(String(item.props.className), /pl-8/u);
 	assert.match(String(item.props.className), /item-extra/u);
 	assert.match(String(item.props.className), /text-red-600/u);
-	const variantWins = renderForwarded(DropdownMenuItem, {
-		intent: 'primary',
-		variant: 'destructive',
-		children: 'Remove',
-	});
-	assert.match(String(variantWins.props.className), /text-red-600/u);
+	assert.match(
+		String(
+			renderForwarded(DropdownMenuItem, {
+				intent: 'primary',
+				variant: 'destructive',
+				children: 'Remove',
+			}).props.className,
+		),
+		/text-red-600/u,
+	);
 
 	const checkbox = renderForwarded(DropdownMenuCheckboxItem, {
 		checked: true,

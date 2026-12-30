@@ -18,6 +18,13 @@ import test from 'node:test';
 const root = process.cwd();
 const script = path.join(root, 'scripts/clean-build.mjs');
 
+/**
+ * Copies the actual clean-build utility into an isolated test workspace.
+ *
+ * @param parent - Temporary fixture repository root.
+ *
+ * @returns Path to the copied runnable script.
+ */
 async function installScript(parent: string) {
 	const fixtureScript = path.join(parent, 'scripts/clean-build.mjs');
 	await mkdir(path.dirname(fixtureScript), { recursive: true });

@@ -58,6 +58,11 @@ export function resolveHostedDocsPolicy(settings, env = process.env) {
 
 /**
  * Checks whether a hosted user has the legacy global admin grant.
+ *
+ * @param user - Hosted identity and legacy warrant list.
+ * @param adminEmails - Normalized email addresses granted legacy administration.
+ *
+ * @returns Whether the user has an explicit legacy administrator grant.
  */
 function legacyAdmin(user, adminEmails) {
 	const email = String(user?.email ?? '')

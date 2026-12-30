@@ -12,6 +12,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import preset from '../../src/lib/tailwind-preset.ts';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Tailwind color resolver accepting an optional opacity value.
+ */
 type ColorCallback = (opts?: { opacityValue?: number }) => string;
 
 const colors = preset.theme?.extend?.colors as Record<string, unknown>;

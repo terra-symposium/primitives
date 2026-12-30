@@ -16,11 +16,18 @@ import test from 'node:test';
 import React from 'react';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectVal as SelectValue } from '../../src/components/ui/select.js';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Properties of the rendered wrapper, including its actual children.
  */
 type ObservedProps = { children?: React.ReactNode; [key: string]: unknown };
 
+/**
+ * React forward-ref renderer used to examine actual select wrapper composition.
+ */
 type ForwardRenderer = {
 	render: (props: Record<string, unknown>, ref: React.ForwardedRef<unknown>) => React.ReactElement<ObservedProps>;
 };

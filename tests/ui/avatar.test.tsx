@@ -56,16 +56,17 @@ test('avatar primitives preserve size, slots, image inputs, fallback content, an
 
 // @terra-test-id styling.components.ui.avatar.user
 test('user avatar builds an encoded profile route, appends a version, and formats alt text', () => {
-	const tree = UserAvatar({
-		user: {
-			id: 'user /?',
-			profilePictureKey: 'avatar-key',
-			firstName: 'Ada',
-			lastName: 'Lovelace',
-		},
-		pictureVersion: 'v2',
-	});
-	const [img, fallback] = React.Children.toArray(tree.props.children) as React.ReactElement<ObservedProps>[];
+	const [img, fallback] = React.Children.toArray(
+		UserAvatar({
+			user: {
+				id: 'user /?',
+				profilePictureKey: 'avatar-key',
+				firstName: 'Ada',
+				lastName: 'Lovelace',
+			},
+			pictureVersion: 'v2',
+		}).props.children,
+	) as React.ReactElement<ObservedProps>[];
 
 	assert.equal(img.props.src, '/api/auth?action=profile-picture&userId=user%20%2F%3F&v=v2');
 	assert.equal(img.props.alt, 'Ada Lovelace');
@@ -74,15 +75,16 @@ test('user avatar builds an encoded profile route, appends a version, and format
 
 // @terra-test-id styling.components.ui.avatar.organisation
 test('organisation avatar uses the encoded organisation route and safe display fallback', () => {
-	const tree = OrganisationAvatar({
-		organisation: {
-			id: 'org /?',
-			name: 'Terra Group',
-			profilePictureKey: 'org-key',
-		},
-		pictureVersion: 4,
-	});
-	const [img, fallback] = React.Children.toArray(tree.props.children) as React.ReactElement<ObservedProps>[];
+	const [img, fallback] = React.Children.toArray(
+		OrganisationAvatar({
+			organisation: {
+				id: 'org /?',
+				name: 'Terra Group',
+				profilePictureKey: 'org-key',
+			},
+			pictureVersion: 4,
+		}).props.children,
+	) as React.ReactElement<ObservedProps>[];
 
 	assert.equal(img.props.src, '/api/auth?action=organisation-picture&orgId=org%20%2F%3F?v=4');
 	assert.equal(img.props.alt, 'Terra Group');

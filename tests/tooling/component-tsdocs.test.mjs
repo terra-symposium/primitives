@@ -73,18 +73,14 @@ test('component exports retain their source, demo choice, signature, and JSDoc t
 	const button = docs.button.members.find(m => m.name === 'Button');
 	assert.ok(button?.signature.includes('React.ButtonHTMLAttributes<HTMLButtonElement>'), 'public component signatures should retain inherited button props');
 	assert.ok(button?.signature.includes('React.RefAttributes<HTMLButtonElement>'), 'public component signatures should retain ref props');
-	const alertErr = docs.alert.members.find(m => m.name === 'AlertError');
-	assert.equal(alertErr?.tags.find(t => t.name === 'return')?.text, 'A destructive alert titled `Error` unless a custom title is provided.');
+	assert.equal(docs.alert.members.find(m => m.name === 'AlertError')?.tags.find(t => t.name === 'return')?.text, 'A destructive alert titled `Error` unless a custom title is provided.');
 });
 
 // @terra-test-id styling.tooling.component-tsdocs.props
 test('component props retain literal defaults and finite string choices', () => {
-	const button = docs.button.members.find(m => m.name === 'Button');
-	assert.equal(button?.props.find(prop => prop.name === 'disabled')?.defaultValue, 'false');
-	const accordion = docs.accordion.members.find(m => m.name === 'Accordion');
-	assert.deepEqual(accordion?.props.find(prop => prop.name === 'type')?.choices, ['single', 'multiple']);
-	const toggleGroup = docs['toggle-group'].members.find(m => m.name === 'ToggleGroup');
-	assert.deepEqual(toggleGroup?.props.find(prop => prop.name === 'size')?.choices, ['sm', 'xs', 'md', 'lg', 'xl']);
+	assert.equal(docs.button.members.find(m => m.name === 'Button')?.props.find(prop => prop.name === 'disabled')?.defaultValue, 'false');
+	assert.deepEqual(docs.accordion.members.find(m => m.name === 'Accordion')?.props.find(prop => prop.name === 'type')?.choices, ['single', 'multiple']);
+	assert.deepEqual(docs['toggle-group'].members.find(m => m.name === 'ToggleGroup')?.props.find(prop => prop.name === 'size')?.choices, ['sm', 'xs', 'md', 'lg', 'xl']);
 });
 
 // @terra-test-id styling.tooling.component-tsdocs.summaries

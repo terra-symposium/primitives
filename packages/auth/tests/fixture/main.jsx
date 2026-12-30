@@ -1,11 +1,23 @@
 /**
  * packages/auth/tests/fixture/main.jsx
+ * Synthetic auth fixture application for browser verification of the shared flows.
  */
-import React, { useState } from 'react';
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+
+// COMPONENTS
+import React from 'react';
 import AuthFlow, { AuthFooter, AuthProfileWizard } from '@terra-symposium/auth/astro-flow';
 import { AuthDialog } from '@terra-symposium/auth/docs/dialog';
 import { ErrorBoundary as TerraRootErrorBoundary } from '@terra-symposium/boundaries/react';
+
+// STYLES
 import '@terra-symposium/auth/docs/dialog.css';
 import '@terra-symposium/styling/global.css';
 
@@ -22,6 +34,16 @@ const ops = {
 	forgotPassword: async () => ({ data: {} }),
 	socialInit: async () => ({ error: { status: 503 } }),
 };
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Renders the selected synthetic auth fixture for browser verification.
+ *
+ * @returns The auth flow, wizard, or hosted dialog chosen by the test URL.
+ */
 function Fixture() {
 	const [open, setOpen] = useState(true);
 	const [changed, setChanged] = useState(0);

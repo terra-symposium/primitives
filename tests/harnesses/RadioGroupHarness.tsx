@@ -15,6 +15,15 @@ import React from 'react';
 import { Form } from '../../src/components/ui/form.js';
 import { RadioGroup, RadioGroupItem } from '../../src/components/ui/radio-group.js';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Exercises a real controlled radio group within its form.
+ *
+ * @returns The group and observable selection state for browser assertions.
+ */
 export default function RadioGroupHarness() {
 	const form = useForm({ defaultValues: { delivery: 'email' } });
 	const [callback, setCallback] = React.useState('none');

@@ -56,21 +56,26 @@ it('renders submenu and content panels with positioning, portal, and caller prop
 	assert.equal(subContent.props.sideOffset, 4);
 	assert.match(String(subContent.props.className), /overflow-hidden/u);
 	assert.match(String(subContent.props.className), /sub-extra/u);
-
-	const portal = renderForwarded(ContextMenuContent, {
-		className: 'content-extra',
-		collisionPadding: 12,
-		children: 'Actions',
-	});
-	const content = propsOf(portal).children as React.ReactElement<Props>;
+	const content = propsOf(
+		renderForwarded(ContextMenuContent, {
+			className: 'content-extra',
+			collisionPadding: 12,
+			children: 'Actions',
+		}),
+	).children as React.ReactElement<Props>;
 	assert.equal(content.props.collisionPadding, 12);
 	assert.match(String(content.props.className), /overflow-y-auto/u);
 	assert.match(String(content.props.className), /content-extra/u);
-
-	const defaultPadding = renderForwarded(ContextMenuContent, {
-		children: 'Defaults',
-	});
-	assert.equal(propsOf(propsOf(defaultPadding).children as React.ReactElement<Props>).collisionPadding, 8);
+	assert.equal(
+		propsOf(
+			propsOf(
+				renderForwarded(ContextMenuContent, {
+					children: 'Defaults',
+				}),
+			).children as React.ReactElement<Props>,
+		).collisionPadding,
+		8,
+	);
 });
 
 // @terra-test-id styling.components.ui.context-menu.item

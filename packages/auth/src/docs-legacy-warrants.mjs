@@ -64,6 +64,11 @@ export function parseWarrant(warrant) {
 
 /**
  * Checks whether a normalized Docs subject falls under a parsed warrant.
+ *
+ * @param rule - Parsed warrant containing scope and target.
+ * @param subject - Normalized Docs path being authorized.
+ *
+ * @returns Whether the warrant covers the requested subject.
  */
 function applies(rule, subject) {
 	return rule.global || subject === rule.target || (rule.scope !== 'document' && subject.startsWith(`${rule.target}/`));

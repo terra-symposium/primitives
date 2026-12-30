@@ -16,6 +16,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { ConfiguredDataTable } from '../../src/components/configured-data-table.tsx';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Representative typed record covering each configured column kind.
  */

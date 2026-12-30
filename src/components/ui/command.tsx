@@ -47,7 +47,7 @@ const Cmd = React.forwardRef(renderCmdRoot);
  * @param children - Cmd content rendered inside the control.
  * @param size - Cmd size variant used by the control.
  * @param dialogProps Remaining Radix dialog properties forwarded to the root.
- * @param errDescription Optional accessible description shown while the dialog is open.
+ * @param errDesc Optional accessible description shown while the dialog is open.
  *
  * @return A command palette displayed inside the shared dialog primitive.
  */
@@ -291,7 +291,7 @@ export function SearchEmpty({ query }: { query: string }): React.JSX.Element {
  * @param loading Hides the empty-state message while results are loading.
  * @param children Result groups and command options.
  * @param dialogProps Remaining dialog properties forwarded to CmdDialog.
- * @param errDescription Optional accessible description shown while the dialog is open.
+ * @param errDesc Optional accessible description shown while the dialog is open.
  *
  * @return Cmd dialog with its header, input, toolbar, and result list.
  */

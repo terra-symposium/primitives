@@ -1,7 +1,21 @@
+/**
+ * packages/auth/tests/docs-ui.test.mjs
+ * Checks hosted authentication markup and theme style contracts.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 test('hosted Docs sign-in surfaces use theme-mapped palette tokens', async () => {
 	const src = await readFile(fileURLToPath(new URL('../src/docs-ui.mjs', import.meta.url)), 'utf8');

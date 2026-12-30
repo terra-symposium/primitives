@@ -19,12 +19,17 @@ import type { ColorScales } from '../../src/lib/types.ts';
  * CSS class-list stub used by the document and element test doubles.
  */
 class MockClassList {
+	/**
+	 * Creates a fixture class list from supplied class names.
+	 *
+	 * @param names - CSS class names exposed by the fixture.
+	 */
 	constructor(private readonly names: readonly string[] = []) {}
 
 	/**
 	 * Checks whether the fixture declares the requested class.
 	 *
-	 * @param _className - Class name checked by the DOM API.
+	 * @param className - Class name checked by the DOM API.
 	 *
 	 * @return Whether the fixture declares the requested class.
 	 */
@@ -40,6 +45,12 @@ class MockEl {
 	style = { cssText: '' };
 	classList: MockClassList;
 
+	/**
+	 * Creates a fixture element with its own style and theme classes.
+	 *
+	 * @param classes - CSS classes exposed by the fixture.
+	 * @param parent - Optional ancestor used for closest queries.
+	 */
 	constructor(
 		readonly classes: readonly string[] = [],
 		readonly parent: MockEl | null = null,
@@ -50,7 +61,7 @@ class MockEl {
 	/**
 	 * Finds the nearest fixture ancestor with an explicit theme class.
 	 *
-	 * @param _selector - Ancestor selector requested by the DOM API.
+	 * @param selector - Ancestor selector requested by the DOM API.
 	 *
 	 * @return The nearest matching element, or `null` when none is present.
 	 */
@@ -146,6 +157,10 @@ function resetApplyHueGlobals(): void {
 	Reflect.deleteProperty(globalThis, 'HTMLElement');
 	Reflect.deleteProperty(globalThis, 'window');
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep describeColorUtilities as a named declaration so its authored TSDoc stays attached. TSDoc: Registers focused tests for hue derivation, scale generation, and application.
 /**
@@ -281,15 +296,13 @@ function describeIsDarkMode(): void {
 		Reflect.set(globalThis, 'window', {
 			matchMedia: () => ({ matches: true }),
 		});
-		const lightScope = new MockEl([], new MockEl(['light']));
-		assert.strictEqual(isDarkMode(lightScope as unknown as HTMLElement), false);
+		assert.strictEqual(isDarkMode(new MockEl([], new MockEl(['light'])) as unknown as HTMLElement), false);
 
 		Reflect.set(globalThis, 'document', new MockDoc(new MockEl(['light']), null));
 		Reflect.set(globalThis, 'window', {
 			matchMedia: () => ({ matches: false }),
 		});
-		const darkScope = new MockEl([], new MockEl(['dark']));
-		assert.strictEqual(isDarkMode(darkScope as unknown as HTMLElement), true);
+		assert.strictEqual(isDarkMode(new MockEl([], new MockEl(['dark'])) as unknown as HTMLElement), true);
 	});
 	it('document theme classes override system preference and unclassed documents follow it', () => {
 		Reflect.set(globalThis, 'window', {
@@ -503,9 +516,5 @@ function appliesGrayscaleHueToDoc(): void {
 function applyHueWithoutDoc(): void {
 	applyHue(180);
 }
-
-/*//////////////////////////////////////////////////
-TESTS
-//////////////////////////////////////////////////*/
 
 describe('color utilities', describeColorUtilities);

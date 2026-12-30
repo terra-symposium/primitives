@@ -117,7 +117,7 @@ AvatarFallback.displayName = 'AvatarFallback';
  *
  * @param user - User identity and image metadata.
  * @param className - Optional avatar classes.
- * @param pictureVersion - Optional image cache version.
+ * @param pictureVer - Optional image cache version.
  *
  * @return User avatar with an image or initials fallback.
  * @docsId avatar
@@ -164,7 +164,7 @@ export function UserAvatar({
  *
  * @param org - Organisation identity and image metadata.
  * @param className - Optional avatar classes.
- * @param pictureVersion - Optional image cache version.
+ * @param pictureVer - Optional image cache version.
  *
  * @return Organisation avatar with an image or initials fallback.
  */

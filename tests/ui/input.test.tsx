@@ -17,6 +17,13 @@ import test from 'node:test';
 import React from 'react';
 import { Form, Input } from '@terra-symposium/styling/ui';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Props accepted by the real Input wrapper under inspection.
+ */
 type InputProps = React.ComponentProps<typeof Input>;
 const renderInput = (Input as unknown as { render: (props: InputProps, ref: React.Ref<HTMLInputElement>) => React.ReactElement }).render;
 

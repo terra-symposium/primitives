@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * packages/auth/bin/terra-docs-auth.mjs
+ * packages/auth/bin/terra-auth.mjs
  * Runs Better Auth migrations with the consumer project's configured database.
  */
 

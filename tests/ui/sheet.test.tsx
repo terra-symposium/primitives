@@ -25,11 +25,15 @@ TESTS
 //////////////////////////////////////////////////*/
 
 it('preserves Radix root and trigger configuration', () => {
-	const root = React.createElement(Sheet, {
-		open: true,
-		onOpenChange: () => undefined,
-	});
-	assert.equal(propsOf(root).open, true);
+	assert.equal(
+		propsOf(
+			React.createElement(Sheet, {
+				open: true,
+				onOpenChange: () => undefined,
+			}),
+		).open,
+		true,
+	);
 
 	const trigger = React.createElement<React.ComponentProps<typeof SheetTrigger> & { 'data-action': string }>(SheetTrigger, {
 		className: 'trigger-extra',
@@ -44,17 +48,17 @@ it('preserves Radix root and trigger configuration', () => {
 // @terra-test-id styling.components.ui.sheet.content-render
 // @terra-test-id styling.components.ui.sheet.overlay-render
 it('composes the portal, overlay, edge placement, surface variant, and close affordance', () => {
-	const portal = renderForwarded(SheetContent, {
-		side: 'left',
-		variant: 'control',
-		className: 'panel-extra',
-		id: 'settings',
-		children: 'Settings',
-	});
-	const [overlay, content] = propsOf(portal).children as React.ReactElement<ElementProps>[];
+	const [overlay, content] = propsOf(
+		renderForwarded(SheetContent, {
+			side: 'left',
+			variant: 'control',
+			className: 'panel-extra',
+			id: 'settings',
+			children: 'Settings',
+		}),
+	).children as React.ReactElement<ElementProps>[];
 	assert.equal((overlay.type as { displayName?: string }).displayName, 'SheetOverlay');
-	const renderedOverlay = renderForwarded(overlay.type, propsOf(overlay));
-	assert.match(String(renderedOverlay.props.className), /fixed inset-0/u);
+	assert.match(String(renderForwarded(overlay.type, propsOf(overlay)).props.className), /fixed inset-0/u);
 
 	assert.ok(content.type);
 	assert.equal(propsOf(content).id, 'settings');
@@ -101,9 +105,13 @@ it('renders accessible sheet copy and layout wrappers with caller attributes', (
 	});
 	assert.equal(desc.props.id, 'sheet-description');
 	assert.equal(desc.props.children, 'Change preferences.');
-	const withHint = renderForwarded(SheetDescription, {
-		tooltip: 'More detail',
-		children: 'Change preferences.',
-	});
-	assert.equal(propsOf(withHint).content, 'More detail');
+	assert.equal(
+		propsOf(
+			renderForwarded(SheetDescription, {
+				tooltip: 'More detail',
+				children: 'Change preferences.',
+			}),
+		).content,
+		'More detail',
+	);
 });

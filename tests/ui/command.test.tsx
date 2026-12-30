@@ -177,23 +177,23 @@ it('composes search input, toolbar, result list, fallback, and loading state', (
 	assert.equal(empty.props.children, customEmpty);
 	assert.equal(childResult.type, 'span');
 	assert.equal(childResult.props.children, 'Result item');
-
-	const loading = SearchDialog({
-		input: { value: 'still searching' },
-		loading: true,
-		children: results,
-	});
-	const loadingList = elementsOf(loading.props.children).find(e => e.type === CommandList);
+	const loadingList = elementsOf(
+		SearchDialog({
+			input: { value: 'still searching' },
+			loading: true,
+			children: results,
+		}).props.children,
+	).find(e => e.type === CommandList);
 	assert(loadingList);
 	const loadingResults = elementsOf(loadingList.props.children);
 	assert.equal(loadingResults.length, 1);
 	assert.equal(loadingResults[0]?.type, 'span');
-
-	const defaultEmpty = SearchDialog({
-		input: { value: '' },
-		children: results,
-	});
-	const defaultList = elementsOf(defaultEmpty.props.children).find(e => e.type === CommandList);
+	const defaultList = elementsOf(
+		SearchDialog({
+			input: { value: '' },
+			children: results,
+		}).props.children,
+	).find(e => e.type === CommandList);
 	assert(defaultList);
 	const [defaultFallback] = elementsOf(elementsOf(defaultList.props.children)[0]?.props.children);
 	assert.equal(defaultFallback.type, SearchEmpty);

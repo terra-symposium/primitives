@@ -1,8 +1,9 @@
-// @terra-test-source styling.config.prettier.output-contract
 /**
  * config/prettier.config.cjs
  * Shared formatting style for this repository.
  */
+
+// @terra-test-source styling.config.prettier.output-contract
 const cfg = {
 	arrowParens: 'avoid',
 	jsxSingleQuote: true,

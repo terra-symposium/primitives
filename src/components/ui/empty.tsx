@@ -33,7 +33,7 @@ COMPONENTS
  * @param variant Layout preset used when upload behavior is disabled.
  * @param Icon Optional icon component shown before the message.
  * @param title Optional primary empty-state message.
- * @param description Optional supporting message beneath the title.
+ * @param desc Optional supporting message beneath the title.
  * @param loading Optional loading message shown while upload is disabled.
  * @param onUpload Receives the first selected or dropped file.
  * @param accept File types accepted by the native file picker.
@@ -177,7 +177,7 @@ export function Empty({
  * Panel-style empty state for tables, directories, and other data surfaces.
  *
  * @param title Primary empty-state message.
- * @param description Optional supporting text beneath the title.
+ * @param desc Optional supporting text beneath the title.
  * @param action Optional action rendered beneath the empty-state copy.
  * @param className Optional classes applied to the panel.
  *

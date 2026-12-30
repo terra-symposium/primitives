@@ -37,6 +37,13 @@ const variants = [
 	},
 ] as const;
 
+/**
+ * Renders the actual accordion variants into static markup for comparison.
+ *
+ * @param opts - Override variants for the root, item, trigger, and content.
+ *
+ * @returns Rendered accordion markup.
+ */
 function renderAccordion(
 	opts: {
 		rootVariant?: 'default' | 'sm' | 'xs';
@@ -68,15 +75,29 @@ function renderAccordion(
 	);
 }
 
+/**
+ * Reads the class attribute following the selected markup anchor.
+ *
+ * @param markup - Rendered accordion markup.
+ * @param anchor - Text or attribute marking the selected element.
+ *
+ * @returns The matched class attribute value.
+ */
 function classAfter(markup: string, anchor: string): string {
-	const anchorIndex = markup.indexOf(anchor);
-	const valStart = markup.indexOf('class="', anchorIndex) + 'class="'.length;
+	const valStart = markup.indexOf('class="', markup.indexOf(anchor)) + 'class="'.length;
 	return markup.slice(valStart, markup.indexOf('"', valStart));
 }
 
+/**
+ * Reads the class attribute preceding the selected markup anchor.
+ *
+ * @param markup - Rendered accordion markup.
+ * @param anchor - Text or attribute marking the selected element.
+ *
+ * @returns The matched class attribute value.
+ */
 function classBefore(markup: string, anchor: string): string {
-	const anchorIndex = markup.indexOf(anchor);
-	const valStart = markup.lastIndexOf('class="', anchorIndex) + 'class="'.length;
+	const valStart = markup.lastIndexOf('class="', markup.indexOf(anchor)) + 'class="'.length;
 	return markup.slice(valStart, markup.indexOf('"', valStart));
 }
 

@@ -15,6 +15,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkHostedDocsEmail, createHostedDocsOtpSender, handleHostedDocsAuthRequest, resolveHostedDocsMailTransport } from '../src/docs-hosted-server.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('hosted Docs OTP sender requires SMTP credentials', () => {
 	assert.equal(createHostedDocsOtpSender({}), undefined);
 	assert.equal(typeof createHostedDocsOtpSender({ SMTP_HOST: 'localhost', SMTP_PORT: '2525', SMTP_USER: 'sender', SMTP_PASSWORD: 'credential' }), 'function');

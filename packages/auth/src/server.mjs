@@ -183,6 +183,7 @@ function signHandoff(secret, payload) {
  * Adds a package-owned endpoint for social identities verified by Terra's central broker.
  *
  * @param {string} secret - Instance Better Auth secret used to authenticate internal requests.
+ * @param providers - Enabled social providers trusted by the handoff endpoint.
  *
  * @returns {import('better-auth').BetterAuthPlugin} Trusted identity sign-in endpoint.
  */

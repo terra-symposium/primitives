@@ -20,6 +20,11 @@ import test from 'node:test';
 const root = process.cwd();
 const script = path.join(root, 'scripts/serve-docs-preview.mjs');
 
+/**
+ * Acquires an available loopback port and releases the temporary listener.
+ *
+ * @returns Port selected by the operating system.
+ */
 async function unusedPort() {
 	const server = createServer();
 	server.listen(0, '127.0.0.1');

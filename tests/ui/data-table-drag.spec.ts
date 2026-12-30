@@ -10,6 +10,14 @@ IMPORTS
 // API
 import { expect, test } from '@playwright/test';
 
+/**
+ * Dispatches a browser drag event using the shared fixture DataTransfer.
+ *
+ * @param tgt - Element receiving the synthetic drag event.
+ * @param type - Native drag lifecycle event.
+ * @param clientY - Vertical pointer coordinate.
+ * @param data - Data stored at drag start.
+ */
 async function dragEvent(tgt: import('@playwright/test').Locator, type: 'dragstart' | 'dragover' | 'drop' | 'dragend', clientY = 0, data = '') {
 	await tgt.evaluate(
 		(element, detail) => {
@@ -25,6 +33,12 @@ async function dragEvent(tgt: import('@playwright/test').Locator, type: 'dragsta
 	);
 }
 
+/**
+ * Verifies that the target row and cells show the expected drag insertion edge.
+ *
+ * @param row - Drop target row.
+ * @param edge - Expected edge relative to that row.
+ */
 async function expectInsertionEdge(row: import('@playwright/test').Locator, edge: 'before' | 'after') {
 	await expect(row).toHaveClass(new RegExp(`data-table-drop-${edge}`, 'u'));
 	const cells = await row.locator('td').all();

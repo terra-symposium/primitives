@@ -27,10 +27,15 @@ import { ConfiguredDataTable } from '../../src/components/configured-data-table.
 // TYPES
 import type { CarouselApi } from '../../src/components/ui/types.js';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Renders the observable harness state under a stable browser-test selector.
  *
- * @param props Test selector name and human-readable value.
+ * @param name - Stable test identifier for the output.
+ * @param val - Current observable fixture state.
  *
  * @return The native output element used by the browser assertion.
  */

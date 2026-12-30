@@ -30,26 +30,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 import { TEXT_VARIANTS } from './ui/variants.js';
 
 // TYPES
-import type { ChangeEvent, ComponentProps, ReactNode } from 'react';
-import type {
-	FormControlVariant,
-	FormLayout,
-	MappedCheckboxFormField,
-	MappedFormField,
-	MappedFormFieldGroup,
-	MappedFormFieldsData,
-	MappedFormFieldOrientation,
-	MappedSelectOption,
-	UiSize,
-} from '../lib/types.js';
+import type { ChangeEvent, ReactNode } from 'react';
+import type { FormControlVariant, FormLayout, MappedCheckboxFormField, MappedFormField, MappedFormFieldsData, MappedFormFieldOrientation, UiSize } from '../lib/types.js';
 export type { MappedFormField } from '../lib/types.js';
-
-/*//////////////////////////////////////////////////
-TYPES
-//////////////////////////////////////////////////*/
-
-// FORM LAYOUT CONTRACT
-// Named layouts available to shared data-driven form fields.
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -70,10 +53,6 @@ const FORM_LAYOUT_CLASSES: Record<FormLayout, string> = {
 	inline: 'flex flex-wrap items-end gap-3',
 	contents: 'contents',
 };
-
-/*//////////////////////////////////////////////////
-COMPONENTS
-//////////////////////////////////////////////////*/
 
 // LAYOUT CLASS RESOLUTION
 // @terra-test-source styling.components.forms.layout-class-name
@@ -104,7 +83,7 @@ COMPONENTS
  * @param children The field control rendered beside the label.
  * @param className Optional classes for the field layout container.
  * @param labelClassName Optional classes applied to the label.
- * @param descriptionClassName Optional classes applied to the description.
+ * @param descClassName Optional classes applied to the description.
  * @param required Shows a required marker and screen-reader announcement.
  * @param htmlFor Control id used by the label and feedback descriptions.
  * @param orientation Places the control beside or beneath its label.
@@ -483,6 +462,8 @@ export function MappedFormControl({ field, id: suppliedId }: { field: MappedForm
  * @param title Optional visible title that labels the field group.
  * @param titleClassName Optional classes applied to the group title.
  * @param groupClassName Optional classes applied to the titled group wrapper.
+ * @param variant - Default visual treatment for mapped field controls.
+ * @param size - Default control density for the mapped fields.
  *
  * @return The labelled field controls, optionally arranged into titled groups.
  * @docsId mapped-form-fields

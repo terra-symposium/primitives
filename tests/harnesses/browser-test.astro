@@ -1,5 +1,9 @@
 ---
-import '../../dist/global.css';
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// COMPONENTS
 import {
 	CalendarHarness,
 	CarouselHarness,
@@ -13,6 +17,14 @@ import {
 	PasswordHarness,
 	RadioHarness,
 } from './BrowserHarnesses.tsx';
+
+// STYLES
+import '../../dist/global.css';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
 const { name: n = '' } = Astro.params;
 export function getStaticPaths() {
 	return ['calendar', 'carousel', 'checkbox', 'combobox', 'data-table', 'configured-data-table', 'server-data-table', 'empty', 'form-select', 'password', 'radio-group'].map(n => ({

@@ -26,6 +26,13 @@ import {
 	AlertDialogTitle,
 } from '../../src/components/ui/index.js';
 
+/**
+ * Returns React element props for assertions about actual wrapper composition.
+ *
+ * @param element - Rendered wrapper element.
+ *
+ * @returns Its observable forwarded attributes.
+ */
 function propsOf(element: React.ReactElement): Record<string, unknown> {
 	return element.props as Record<string, unknown>;
 }
@@ -36,12 +43,13 @@ TESTS
 
 // @terra-test-id styling.components.ui.alert-dialog.root
 test('alert dialog root adds its slot and forwards root props', () => {
-	const element = AlertDialog({
-		open: true,
-		...{ 'data-state': 'confirming' },
-		children: <span>Confirm deletion</span>,
-	});
-	const props = propsOf(element);
+	const props = propsOf(
+		AlertDialog({
+			open: true,
+			...{ 'data-state': 'confirming' },
+			children: <span>Confirm deletion</span>,
+		}),
+	);
 
 	assert.equal(props['data-slot'], 'alert-dialog');
 	assert.equal(props['data-state'], 'confirming');
@@ -57,19 +65,20 @@ test('alert dialog root adds its slot and forwards root props', () => {
 // @terra-test-id styling.components.ui.alert-dialog.title
 // @terra-test-id styling.components.ui.alert-dialog.description
 test('alert dialog composition renders portal, overlay, sized content, and semantic copy', () => {
-	const portal = AlertDialogPortal({
-		children: <span>Portal child</span>,
-		...{ 'data-testid': 'portal' },
-	});
-	const portalProps = propsOf(portal);
+	const portalProps = propsOf(
+		AlertDialogPortal({
+			children: <span>Portal child</span>,
+			...{ 'data-testid': 'portal' },
+		}),
+	);
 	assert.equal(portalProps['data-slot'], 'alert-dialog-portal');
 	assert.equal(portalProps['data-testid'], 'portal');
-
-	const overlay = AlertDialogOverlay({
-		className: 'overlay-extra',
-		...{ 'data-backdrop': 'confirm' },
-	});
-	const overlayProps = propsOf(overlay);
+	const overlayProps = propsOf(
+		AlertDialogOverlay({
+			className: 'overlay-extra',
+			...{ 'data-backdrop': 'confirm' },
+		}),
+	);
 	assert.equal(overlayProps['data-slot'], 'alert-dialog-overlay');
 	assert.equal(overlayProps['data-backdrop'], 'confirm');
 	assert.match(String(overlayProps.className), /fixed inset-0/u);
@@ -134,8 +143,7 @@ test('alert dialog actions preserve Radix semantics and expose busy copy', () =>
 	assert.equal(action.variant, 'primary-saturated');
 	assert.equal(action.size, 'md');
 	assert.equal(action.loading, true);
-	const actionChild = action.children as React.ReactElement;
-	const actionProps = propsOf(actionChild);
+	const actionProps = propsOf(action.children as React.ReactElement);
 	assert.equal(actionProps['data-slot'], 'alert-dialog-action');
 	assert.equal(actionProps['data-action'], 'confirm');
 	assert.equal(actionProps.children, 'Deleting…');
@@ -143,8 +151,7 @@ test('alert dialog actions preserve Radix semantics and expose busy copy', () =>
 	const cancel = propsOf(AlertDialogCancel({ ...{ 'data-action': 'cancel' }, children: 'Keep course' }));
 	assert.equal(cancel.variant, 'gray-outline');
 	assert.equal(cancel.size, 'md');
-	const cancelChild = cancel.children as React.ReactElement;
-	const cancelProps = propsOf(cancelChild);
+	const cancelProps = propsOf(cancel.children as React.ReactElement);
 	assert.equal(cancelProps['data-slot'], 'alert-dialog-cancel');
 	assert.equal(cancelProps['data-action'], 'cancel');
 	assert.equal(cancelProps.children, 'Keep course');

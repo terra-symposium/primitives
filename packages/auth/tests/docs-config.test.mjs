@@ -21,6 +21,10 @@ import { createTerraAuth } from '../src/server.mjs';
 // COMPONENTS
 import { DatabaseSync } from 'node:sqlite';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('Docs auth defaults to email/password, verified email, SQLite, and registration', () => {
 	const cfg = resolveDocsAuthConfig({}, {});
 	assert.equal(cfg.enabled, true);

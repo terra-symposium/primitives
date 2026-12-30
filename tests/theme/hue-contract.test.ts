@@ -85,6 +85,9 @@ test('applying numeric and grayscale hues updates CSS variables and dispatches c
 			return true;
 		},
 	};
+	/**
+	 * Minimal custom-event fixture preserving the event type and supplied detail.
+	 */
 	class EventStub {
 		constructor(
 			readonly type: string,

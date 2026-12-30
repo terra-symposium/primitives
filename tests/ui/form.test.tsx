@@ -18,11 +18,25 @@ import { useOptionalFormCtx as useOptionalFormContext } from '@terra-symposium/s
 import React from 'react';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@terra-symposium/styling/ui/terra-original';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Displays whether a form provider is present.
+ *
+ * @returns The observable form-context indicator.
+ */
 function CtxProbe(): React.JSX.Element {
 	const ctx = useOptionalFormContext();
 	return <output>{ctx ? 'connected' : 'standalone'}</output>;
 }
 
+/**
+ * Exercises the context probe inside the shared form provider.
+ *
+ * @returns A form wrapper and its context indicator.
+ */
 function CtxHarness(): React.JSX.Element {
 	const form = useForm();
 	return (
@@ -32,6 +46,11 @@ function CtxHarness(): React.JSX.Element {
 	);
 }
 
+/**
+ * Renders a controlled email field with its shared form layout.
+ *
+ * @returns Form markup with labels, controls, and feedback.
+ */
 function FormHarness(): React.JSX.Element {
 	const form = useForm({ defaultValues: { email: 'person@example.com' } });
 	return (

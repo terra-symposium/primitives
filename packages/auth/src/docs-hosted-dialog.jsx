@@ -40,10 +40,21 @@ async function reqJson(url, opts = {}) {
 	return payload;
 }
 
+/**
+ * Extracts a supported provider from the active social authentication action.
+ *
+ * @param action - Current in-flight action identifier.
+ *
+ * @returns Provider identifier, or undefined for other actions.
+ */
 function loadingProviderFor(action) {
 	const provider = action?.startsWith('social:') ? action.slice(7) : undefined;
 	return provider === 'google' || provider === 'microsoft' || provider === 'github' ? provider : undefined;
 }
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Renders the reusable Docs sign-in dialog and account management controls.
@@ -55,6 +66,7 @@ function loadingProviderFor(action) {
  * @param {boolean} [emailPasswordEnabled] Whether email and password are available.
  * @param {Function} onClose Host callback to close the dialog.
  * @param {Function} onChange Host callback after session changes.
+ * @param presentation - Whether to render modal or embedded dialog presentation.
  *
  * @returns {import('react').ReactElement|null} Auth dialog or null when closed.
  */

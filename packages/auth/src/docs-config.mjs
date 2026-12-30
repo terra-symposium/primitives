@@ -148,8 +148,7 @@ export function createDocsAuth({ settings = {}, database, sendVerificationOTP, e
  *
  * @param {object} req Incoming auth request path and method.
  * @param {DocsAuthConfig} cfg Resolved package settings.
- * @param {{mailerConfigured?: boolean}} [runtime] Runtime capabilities supplied by the host.
- * @param {boolean} [runtime.mailerConfigured] Whether the verification email sender is ready.
+ * @param runtime - Runtime capabilities, including whether a verification mailer is configured.
  *
  * @returns {{status: number, message: string}|null} A blocked response or null when allowed.
  */

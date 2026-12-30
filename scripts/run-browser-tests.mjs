@@ -1,7 +1,13 @@
 /**
- * Runs the Styling browser suite and merges its JUnit cases into canonical reports.
+ * scripts/run-browser-tests.mjs
+ * Runs the Styling browser suite and reconciles JUnit evidence into canonical reports.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

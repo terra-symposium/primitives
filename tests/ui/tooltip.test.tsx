@@ -58,8 +58,7 @@ test('TooltipContent applies shared positioning and renders its decorative arrow
 	assert.match(String(arrowWrapper.props.className), /fill-white stroke-gray-6 dark:fill-black/u);
 
 	const arrow = arrowWrapper.props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
-	const Arrow = arrow.type as React.ComponentType<React.SVGProps<SVGSVGElement>>;
-	const markup = renderToStaticMarkup(React.createElement(Arrow, arrow.props));
+	const markup = renderToStaticMarkup(React.createElement(arrow.type as React.ComponentType<React.SVGProps<SVGSVGElement>>, arrow.props));
 	assert.match(markup, /^<svg[^>]*width="15"[^>]*height="15"[^>]*viewBox="0 0 15 15"[^>]*aria-hidden="true"/u);
 	assert.match(markup, /<mask id="stroke-mask">/u);
 	assert.match(markup, /<path/u);
@@ -90,13 +89,17 @@ test('TextTooltip returns its child when empty and configures an accessible trig
 	assert.equal(content.props.align, 'end');
 	assert.equal(content.props.size, 'xl');
 	assert.equal(content.props.children, 'Save your changes');
-
-	const textOnly = TextTooltip({
-		content: 'Explain this',
-		children: 'More details',
-		title: 'Help',
-	});
-	const markup = renderToStaticMarkup(React.createElement(TooltipProvider, null, textOnly));
+	const markup = renderToStaticMarkup(
+		React.createElement(
+			TooltipProvider,
+			null,
+			TextTooltip({
+				content: 'Explain this',
+				children: 'More details',
+				title: 'Help',
+			}),
+		),
+	);
 	assert.match(markup, /title="Help"/u);
 	assert.match(markup, />More details<\/span>/u);
 });

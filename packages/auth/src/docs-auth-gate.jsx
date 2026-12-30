@@ -1,12 +1,31 @@
 /**
- * Shared session gate for applications using the hosted Auth dialog.
+ * packages/auth/src/docs-auth-gate.jsx
+ * Shared session gate for hosted authentication and authenticated child content.
  */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { useEffect, useState } from 'react';
+
+// COMPONENTS
 import { AuthDialog } from './docs-hosted-dialog.jsx';
 import { AuthMessage } from './ui.jsx';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Render children after authentication. The child receives the session user and sign-out action.
+ *
+ * @param children - Renders authenticated content from the session identity and sign-out function.
+ * @param providers - Enabled social providers supplied by the host.
+ * @param emailPasswordEnabled - Whether email and password sign-in are available.
+ *
+ * @returns A loading state, sign-in dialog, or authenticated host content.
  */
 export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 	const [user, setUser] = useState(null);

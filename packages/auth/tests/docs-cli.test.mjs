@@ -23,6 +23,10 @@ import { DatabaseSync } from 'node:sqlite';
 
 const cli = resolve('bin/terra-docs-auth.mjs');
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('Docs migration uses the configured project SQLite database', () => {
 	const project = mkdtempSync(join(tmpdir(), 'terra-docs-auth-'));
 	const databasePath = join(project, 'project.sqlite');
