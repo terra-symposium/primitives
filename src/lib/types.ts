@@ -75,7 +75,7 @@ export type CodeBlockProps = React.ComponentPropsWithoutRef<'div'> & {
 /**
  * Props shared by code-block header, actions, and footer containers.
  */
-export type CodeBlockSectionProps = React.ComponentPropsWithoutRef<'div'>;
+type CodeBlockSectionProps = React.ComponentPropsWithoutRef<'div'>;
 /**
  * Attributes accepted by the code block header container.
  */
@@ -112,12 +112,6 @@ export type MetricGridItem = {
 /*//////////////////////////////////////////////////
 FORM CONTROLS
 //////////////////////////////////////////////////*/
-
-// FIELD SUPPORT
-/**
- * Supported field group layouts, including container-responsive orientation.
- */
-export type FieldOrientation = 'vertical' | 'horizontal' | 'responsive';
 
 // INPUTS
 /**
@@ -245,7 +239,7 @@ type MappedFormFieldInputType = ComponentProps<'input'>['type'];
 /**
  * Shared options list used by select and radio fields.
  */
-type MappedFormFieldOptsProps = { options: readonly MappedSelectOption[] };
+type MappedFormFieldOptsProps = { options: readonly (FormOptBase & { label: ReactNode })[] };
 /**
  * Placeholder text shared by editable field variants.
  */
@@ -258,10 +252,6 @@ type MappedFormFieldTextProps = MappedFormFieldPlaceholderProps & Partial<{ minL
  * Shared initial value, current value, and change handler for value-based fields.
  */
 type MappedFormFieldValProps<Value> = Partial<{ defaultValue: Value; value: Value; onValueChange: (val: Value) => void }>;
-/**
- * Defines a selectable value and its label for mapped select and radio fields.
- */
-export type MappedSelectOption = FormOptBase & { label: ReactNode };
 
 /*//////////////////////////////////////////////////
 LAYOUT

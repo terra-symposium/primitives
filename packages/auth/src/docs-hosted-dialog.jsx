@@ -302,9 +302,9 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		>
 			<section className='auth-card' role='dialog' aria-modal='true' aria-labelledby='auth-title'>
 				{presentation !== 'page' && (
-					<button className='auth-close' type='button' onClick={onClose} aria-label='Close' disabled={busy}>
+					<Button variant='gray-ghost' size='icon-sm' className='auth-close' type='button' onClick={onClose} aria-label='Close' disabled={busy}>
 						×
-					</button>
+					</Button>
 				)}
 				{flow === 'account' ? (
 					<>

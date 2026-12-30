@@ -16,7 +16,7 @@ import { useOptionalFormCtx as useOptionalFormContext } from '@terra-symposium/s
 
 // COMPONENTS
 import React from 'react';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@terra-symposium/styling/ui/terra-original';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, Input } from '@terra-symposium/styling/ui/terra-original';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -63,7 +63,7 @@ function FormHarness(): React.JSX.Element {
 						<FormItem>
 							<FormLabel>Email</FormLabel>
 							<FormControl>
-								<input {...field} />
+								<Input {...field} />
 							</FormControl>
 							<FormDescription>Used for account updates.</FormDescription>
 							<FormMessage>Fallback error</FormMessage>

@@ -22,7 +22,6 @@ import { OVERLAY_MOTION_VARIANTS, OVERLAY_SURFACE_VARIANTS, RADIX_SIDE_POSITION_
 // TYPES
 import type { UiSize } from './types.js';
 import type { TooltipContentProps } from '../../lib/types.js';
-import type { VariantProps } from 'class-variance-authority';
 
 /*//////////////////////////////////////////////////
 TYPES

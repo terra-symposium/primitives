@@ -128,13 +128,13 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 	/**
 	 * Renders a table row with shared border and hover treatment.
 	 *
-	 * @param rowProps - Native table-row attributes and children.
+	 * @param rProps - Native table-row attributes and children.
 	 * @param ref - Ref forwarded to the table row element.
 	 *
 	 * @return A styled table row.
 	 */
-	function renderTableRow(rowProps: React.HTMLAttributes<HTMLTableRowElement>, ref: React.ForwardedRef<HTMLTableRowElement>): React.JSX.Element {
-		const { className, ...props } = rowProps;
+	function renderTableRow(rProps: React.HTMLAttributes<HTMLTableRowElement>, ref: React.ForwardedRef<HTMLTableRowElement>): React.JSX.Element {
+		const { className, ...props } = rProps;
 		return <tr ref={ref} className={cn('border-b border-primary-6 transition-colors hover:bg-primary-2 data-[state=selected]:bg-primary-2', className)} {...props} />;
 	},
 );

@@ -15,6 +15,7 @@ import { createRoot } from 'react-dom/client';
 import React from 'react';
 import AuthFlow, { AuthFooter, AuthProfileWizard } from '@terra-symposium/auth/astro-flow';
 import { AuthDialog } from '@terra-symposium/auth/docs/dialog';
+import { Button } from '@terra-symposium/styling/ui';
 import { ErrorBoundary as TerraRootErrorBoundary } from '@terra-symposium/boundaries/react';
 
 // STYLES
@@ -74,7 +75,9 @@ function Fixture() {
 		);
 	return (
 		<>
-			<button onClick={() => setOpen(true)}>Open sign in</button>
+			<Button type='button' onClick={() => setOpen(true)}>
+				Open sign in
+			</Button>
 			<output aria-label='Auth changes'>{changed}</output>
 			<AuthDialog
 				open={open}

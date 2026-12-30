@@ -24,7 +24,6 @@ import * as React from 'react';
 import { BUTTON_VARIANT_VALUES } from './variants.js';
 
 // TYPES
-import type { VariantProps } from 'class-variance-authority';
 import type { ButtonVariant } from './types.js';
 import type {
 	CodeBlockActionsProps,
@@ -34,7 +33,6 @@ import type {
 	CodeBlockHeaderProps,
 	CodeBlockLineProps,
 	CodeBlockProps,
-	CodeBlockSectionProps,
 	CodeBlockTitleProps,
 } from '../../lib/types.js';
 

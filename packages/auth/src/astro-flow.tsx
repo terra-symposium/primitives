@@ -1074,7 +1074,7 @@ function AuthProfileFields({ fields, values: vals, onChange }: { fields: readonl
 							<Legend className='text-sm font-medium'>{f.label}</Legend>
 							{(f.options ?? []).map(opt => (
 								<Label key={opt.value} className='flex items-center gap-2 text-sm'>
-									<input type='radio' name={f.name} value={opt.value} checked={val === opt.value} required={f.required} onChange={() => onChange(f.name, opt.value)} />
+									<input type='radio' aria-label={opt.label} name={f.name} value={opt.value} checked={val === opt.value} required={f.required} onChange={() => onChange(f.name, opt.value)} />
 									{opt.label}
 								</Label>
 							))}

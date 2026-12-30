@@ -29,7 +29,7 @@ const GRID_GAP_2_CLASS = 'grid gap-2';
 const FONT_MEDIUM_TEXT_PRIMARY_12_CLASS = 'font-medium text-primary-12';
 
 const STEPS = Array.from({ length: 12 }, (_, i) => i + 1);
-export const DEFAULT_HUE_DEMO_OPTS: Required<ColorGenOpts> = {
+export const DEFAULT_HUE_DEMO_OPTS: HueDemoOptions = {
 	accentLightness: 0.5,
 	accentChroma: 0.075,
 	hueAvoidanceShift: 60,
@@ -168,7 +168,7 @@ export function HueDemo({ hue: controlledHue, onHueChange, compact = false, clas
 	const [localHue, setLocalHue] = React.useState(220);
 	const [appearance, setAppearance] = React.useState<'light' | 'dark'>('light');
 	const [showConstants, setShowConstants] = React.useState(false);
-	const [opts, setOpts] = React.useState<Required<ColorGenOpts>>(DEFAULT_HUE_DEMO_OPTS);
+	const [opts, setOpts] = React.useState<HueDemoOptions>(DEFAULT_HUE_DEMO_OPTS);
 	const hue = controlledHue ?? localHue;
 
 	React.useEffect(() => {

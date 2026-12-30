@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form';
 // COMPONENTS
 import React from 'react';
 import { Form } from '../../src/components/ui/form.js';
+import { Button } from '../../src/components/ui/button.js';
 import { Checkbox } from '../../src/components/ui/checkbox.js';
 import { Calendar } from '../../src/components/ui/calendar.js';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrev } from '../../src/components/ui/carousel.js';
@@ -116,7 +117,9 @@ export function CarouselHarness() {
 			<Output name='selected-slide' value={String(selected)} />
 			<Output name='removed-select-listeners' value={String(removedSelect)} />
 			<Output name='removed-reinit-listeners' value={String(removedReInit)} />
-			<button onClick={() => setMounted(false)}>Unmount carousel</button>
+			<Button type='button' onClick={() => setMounted(false)}>
+				Unmount carousel
+			</Button>
 		</>
 	);
 }
@@ -135,7 +138,9 @@ export function EmptyHarness() {
 				<span data-testid='drop-child'>Child</span>
 			</Empty>
 			<Output name='uploads' value={uploads.join(',')} />
-			<button onClick={() => setDisabled(v => !v)}>Toggle upload disabled</button>
+			<Button type='button' onClick={() => setDisabled(v => !v)}>
+				Toggle upload disabled
+			</Button>
 		</>
 	);
 }
@@ -176,9 +181,9 @@ export function DataTableHarness() {
 						key: 'handle',
 						label: 'Reorder',
 						render: r => (
-							<button draggable aria-label={`Drag ${r.name}`}>
+							<Button type='button' draggable aria-label={`Drag ${r.name}`}>
 								Move
-							</button>
+							</Button>
 						),
 					},
 				]}
@@ -265,7 +270,9 @@ export function ComboboxHarness() {
 			/>
 			<Output name='selected' value={val ?? 'none'} />
 			<Output name='search' value={search} />
-			<button onClick={() => setOpts(curr => curr.filter(opt => opt.value !== val))}>Remove selected option</button>
+			<Button type='button' onClick={() => setOpts(curr => curr.filter(opt => opt.value !== val))}>
+				Remove selected option
+			</Button>
 			<Combobox aria-label='Unobserved country' opts={opts} defaultValue='au' placeholder='Select country...' label={{ value: 'country', plural: 'countries' }} />
 		</>
 	);
@@ -321,10 +328,14 @@ export function ConfiguredTableHarness() {
 					setSaved(`${rs.length}:${removedIds.join(',')}:${rs.find(r => r.id === 'r11')?.name}`);
 					return { rows: rs };
 				}}
-				rowActions={() => <button type='button'>Inspect</button>}
+				rowActions={() => <Button type='button'>Inspect</Button>}
 			/>
-			<button onClick={() => setFail(val => !val)}>Toggle failure</button>
-			<button onClick={() => setConflict(val => !val)}>Toggle conflict</button>
+			<Button type='button' onClick={() => setFail(val => !val)}>
+				Toggle failure
+			</Button>
+			<Button type='button' onClick={() => setConflict(val => !val)}>
+				Toggle conflict
+			</Button>
 			<Output name='saved' value={saved} />
 		</>
 	);

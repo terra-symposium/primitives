@@ -42,7 +42,7 @@ test('mapped forms preserve accessible labels for shared names when the backgrou
 	await expect(textbox).toBeVisible();
 	await expect(textbox).toHaveAttribute('name', 'companyName');
 	await expect(textbox).toHaveAttribute('required', '');
-	const ids = await page.locator('input[name="companyName"]').evaluateAll(inputs => inputs.map(input => input.id));
+	const ids = await page.locator('input[name="companyName"]').evaluateAll(inputs => inputs.map(i => i.id));
 	expect(ids).toHaveLength(2);
 	expect(new Set(ids).size).toBe(2);
 	const id = await textbox.getAttribute('id');

@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 // COMPONENTS
 import { AuthDialog } from './docs-hosted-dialog.jsx';
 import { AuthMessage } from './ui.jsx';
+import { Button } from '@terra-symposium/styling/ui';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -88,7 +89,7 @@ export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 		return (
 			<main className='auth-loading'>
 				<AuthMessage error={err} />
-				<button
+				<Button
 					type='button'
 					onClick={() => {
 						setLoading(true);
@@ -106,7 +107,7 @@ export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 					}}
 				>
 					Retry
-				</button>
+				</Button>
 			</main>
 		);
 	return (
