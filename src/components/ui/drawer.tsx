@@ -29,6 +29,7 @@ const DrawerClose = DrawerPrimitive.Close;
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.drawer.overlay
 /**
  * Renders the dimmed overlay behind an open drawer.
  * className: - Additional classes for the overlay surface.
@@ -38,7 +39,6 @@ COMPONENTS
  *
  * @return The styled drawer overlay.
  */
-// @terra-test-source styling.components.ui.drawer.overlay
 function DrawerOverlayRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>, ref: React.ForwardedRef<React.ElementRef<typeof DrawerPrimitive.Overlay>>): React.JSX.Element {
 	const { className, ...otherProps } = attrs;
 	return <DrawerPrimitive.Overlay ref={ref} className={cn('fixed inset-0 z-50 bg-black/80', className)} {...otherProps} />;
@@ -49,6 +49,7 @@ function DrawerOverlayRender(attrs: React.ComponentPropsWithoutRef<typeof Drawer
  */
 const DrawerOverlay = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Overlay>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>>(DrawerOverlayRender);
 
+// @terra-test-source styling.components.ui.drawer.content
 // hygiene-ignore single-use -- Keep DrawerContentRender as a named React component to preserve its identity. TSDoc: Renders drawer content inside a portal with its overlay and handle.
 /**
  * Renders drawer content inside a portal with its overlay and handle.
@@ -60,7 +61,6 @@ const DrawerOverlay = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.O
  *
  * @return A portal-hosted drawer panel with overlay and handle.
  */
-// @terra-test-source styling.components.ui.drawer.content
 function DrawerContentRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>, ref: React.ForwardedRef<React.ElementRef<typeof DrawerPrimitive.Content>>): React.JSX.Element {
 	const { className, children, ...otherProps } = attrs;
 	return (
@@ -85,6 +85,7 @@ function DrawerContentRender(attrs: React.ComponentPropsWithoutRef<typeof Drawer
  */
 const DrawerContent = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Content>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>>(DrawerContentRender);
 
+// @terra-test-source styling.components.ui.drawer.title
 // hygiene-ignore single-use -- Keep DrawerTitleRender as a named React component to preserve its identity. TSDoc: Renders the accessible title using the shared drawer heading styles.
 /**
  * Renders the accessible title using the shared drawer heading styles.
@@ -95,7 +96,6 @@ const DrawerContent = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.C
  *
  * @return The styled drawer title.
  */
-// @terra-test-source styling.components.ui.drawer.title
 function DrawerTitleRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Title>, ref: React.ForwardedRef<React.ElementRef<typeof DrawerPrimitive.Title>>): React.JSX.Element {
 	const { className, ...otherProps } = attrs;
 	return <DrawerPrimitive.Title ref={ref} className={cn('text-lg font-semibold leading-none tracking-tight', className)} {...otherProps} />;
@@ -106,6 +106,7 @@ function DrawerTitleRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPr
  */
 const DrawerTitle = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Title>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Title>>(DrawerTitleRender);
 
+// @terra-test-source styling.components.ui.drawer.description
 // hygiene-ignore single-use -- Keep DrawerDescriptionRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the accessible description with drawer body text styling.
 /**
  * Renders the accessible description with drawer body text styling.
@@ -116,11 +117,7 @@ const DrawerTitle = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Tit
  *
  * @return The styled drawer description.
  */
-// @terra-test-source styling.components.ui.drawer.description
-function DrawerDescriptionRender(
-	attrs: React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>,
-	ref: React.ForwardedRef<React.ElementRef<typeof DrawerPrimitive.Description>>,
-): React.JSX.Element {
+function DrawerDescRender(attrs: React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>, ref: React.ForwardedRef<React.ElementRef<typeof DrawerPrimitive.Description>>): React.JSX.Element {
 	const { className, ...otherProps } = attrs;
 	return <DrawerPrimitive.Description ref={ref} className={cn('text-sm', className)} {...otherProps} />;
 }
@@ -128,8 +125,9 @@ function DrawerDescriptionRender(
 /**
  * Drawer accessible description text primitive.
  */
-const DrawerDescription = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Description>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>>(DrawerDescriptionRender);
+const DrawerDesc = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Description>, React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>>(DrawerDescRender);
 
+// @terra-test-source styling.components.ui.drawer.root
 /**
  * Renders the drawer component root primitive.
  *
@@ -138,11 +136,11 @@ const DrawerDescription = React.forwardRef<React.ElementRef<typeof DrawerPrimiti
  *
  * @return React element for the drawer root primitive.
  */
-// @terra-test-source styling.components.ui.drawer.root
 function Drawer({ shouldScaleBackground = true, ...attrs }: React.ComponentProps<typeof DrawerPrimitive.Root>): React.JSX.Element {
 	return <DrawerPrimitive.Root shouldScaleBackground={shouldScaleBackground} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.drawer.header
 /**
  * Drawer header container.
  *
@@ -151,11 +149,11 @@ function Drawer({ shouldScaleBackground = true, ...attrs }: React.ComponentProps
  *
  * @return React element for the drawer header.
  */
-// @terra-test-source styling.components.ui.drawer.header
 function DrawerHeader({ className, ...attrs }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
 	return <div className={cn('grid gap-1.5 p-4 text-center sm:text-left', className)} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.drawer.footer
 /**
  * Drawer footer container.
  *
@@ -164,7 +162,6 @@ function DrawerHeader({ className, ...attrs }: React.HTMLAttributes<HTMLDivEleme
  *
  * @return React element for the drawer footer.
  */
-// @terra-test-source styling.components.ui.drawer.footer
 function DrawerFooter({ className, ...attrs }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
 	return <div className={cn('mt-auto flex flex-col gap-2 p-4', className)} {...attrs} />;
 }
@@ -173,7 +170,7 @@ DrawerOverlay.displayName = 'DrawerOverlay';
 DrawerContent.displayName = 'DrawerContent';
 DrawerHeader.displayName = 'DrawerHeader';
 DrawerTitle.displayName = 'DrawerTitle';
-DrawerDescription.displayName = 'DrawerDescription';
+DrawerDesc.displayName = 'DrawerDescription';
 
 // EXPORTS
 /**
@@ -181,4 +178,4 @@ DrawerDescription.displayName = 'DrawerDescription';
  * @docsUseWhen Use for short contextual tasks and give the drawer a title.
  * @docsDont Avoid a fixed panel and backdrop with local state; use Drawer for its shared styling and behavior.
  */
-export { Drawer, DrawerPortal, DrawerOverlay, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDescription };
+export { Drawer, DrawerPortal, DrawerOverlay, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDesc as DrawerDescription };

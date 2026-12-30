@@ -17,6 +17,7 @@ import { Renew as LoadIcon } from '@carbon/icons-react';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.spinner
 /**
  * Small SVG loading indicator with status semantics.
  *
@@ -25,7 +26,6 @@ COMPONENTS
  *
  * @return An SVG status icon labelled `Loading`.
  */
-// @terra-test-source styling.components.ui.spinner
 function Spinner({ className, ...svgAttrs }: React.ComponentProps<'svg'>): React.JSX.Element {
 	return <LoadIcon role='status' aria-label='Loading' className={cn('size-4 animate-spin', className)} {...svgAttrs} />;
 }

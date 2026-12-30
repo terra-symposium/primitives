@@ -1,9 +1,27 @@
+/**
+ * tests/ui/data-table-card.test.tsx
+ * Verifies the contract: DataTableCard composes a semantic table with its directory heading.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { DataTableCard } from '../../src/components/data-table.tsx';
+
+// TYPES
 import type { MappedFormField } from '../../src/components/forms.tsx';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.data-table.card.render
 test('DataTableCard composes a semantic table with its directory heading', () => {

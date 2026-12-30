@@ -1,5 +1,17 @@
-import React from 'react';
+/**
+ * tests/harnesses/RadioGroupHarness.tsx
+ * Provides interactive radio controls for browser checks of selection and form synchronization.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { useForm } from 'react-hook-form';
+
+// COMPONENTS
+import React from 'react';
 import { Form } from '../../src/components/ui/form.js';
 import { RadioGroup, RadioGroupItem } from '../../src/components/ui/radio-group.js';
 

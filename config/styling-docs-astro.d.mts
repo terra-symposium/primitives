@@ -15,6 +15,7 @@ interface StylingAlias {
  * Converts one Vite alias to the entry used when merging resolver aliases.
  *
  * @param alias - Alias being converted.
+ *
  * @returns The lookup key and its replacement path.
  */
 export function toStylingAliasEntry(alias: StylingAlias): [string | RegExp, string];
@@ -22,7 +23,7 @@ export function toStylingAliasEntry(alias: StylingAlias): [string | RegExp, stri
 /**
  * Local docs settings inspected by repository tooling and tests.
  */
-interface StylingDocsConfig {
+interface StylingDocsCfg {
 	srcDir: string;
 	vite: {
 		resolve: { alias: StylingAlias[] | Record<string, string>; dedupe: string[] };
@@ -30,10 +31,12 @@ interface StylingDocsConfig {
 	};
 	integrations: Array<{
 		name: string;
-		hooks?: { 'astro:config:setup'?: (options: { injectRoute: (route: { pattern: string; entrypoint: string }) => void }) => void };
+		hooks?: { 'astro:config:setup'?: (opts: { injectRoute: (route: { pattern: string; entrypoint: string }) => void }) => void };
 	}>;
 }
 
-/** Actual repository-specific docs configuration. */
-declare const config: StylingDocsConfig;
-export default config;
+/**
+ * Actual repository-specific docs configuration.
+ */
+declare const cfg: StylingDocsCfg;
+export default cfg;

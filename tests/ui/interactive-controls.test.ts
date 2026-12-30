@@ -1,5 +1,6 @@
 /**
  * tests/ui/interactive-controls.test.ts
+ * Verifies the contract: shared interactive component contracts.
  */
 
 /*//////////////////////////////////////////////////

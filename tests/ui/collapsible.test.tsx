@@ -3,11 +3,22 @@
  * Covers the shared Collapsible wrappers through their public UI exports.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../src/components/ui/index.js';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.collapsible.root
 test('collapsible root adds its slot and forwards root attributes', () => {

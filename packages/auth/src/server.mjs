@@ -95,16 +95,16 @@ function escapeHtml(val) {
 /**
  * Reads a cookie value by name.
  *
- * @param {Request} request - Incoming request.
+ * @param {Request} req - Incoming request.
  * @param {string} name - Cookie name.
  *
  * @returns {string | undefined} Cookie value.
  */
-function getCookie(request, name) {
-	return (request.headers.get('cookie') ?? '')
+function getCookie(req, name) {
+	return (req.headers.get('cookie') ?? '')
 		.split(';')
-		.map(part => part.trim())
-		.find(part => part.startsWith(`${name}=`))
+		.map(p => p.trim())
+		.find(p => p.startsWith(`${name}=`))
 		?.slice(name.length + 1);
 }
 
@@ -404,17 +404,17 @@ export function createTerraAuth(opts) {
 /**
  * Starts a Docs-instance OAuth handoff without exposing an identity-provider token to the browser.
  *
- * @param {Request} request - Same-origin Docs request from the sign-in dialog.
+ * @param {Request} req - Same-origin Docs request from the sign-in dialog.
  * @param {import('./server.d.ts').TerraAuthHandoffClientOptions} opts - Local database and broker settings.
  *
  * @returns {Promise<Response>} The central broker URL and a one-time state cookie.
  */
-export async function startTerraAuthHandoff(request, opts) {
-	const origin = new URL(request.url).origin;
-	if (request.headers.get('origin') !== origin) return json({ error: 'Sign-in must start from this Docs site.' }, 403);
-	if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+export async function startTerraAuthHandoff(req, opts) {
+	const origin = new URL(req.url).origin;
+	if (req.headers.get('origin') !== origin) return json({ error: 'Sign-in must start from this Docs site.' }, 403);
+	if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
 
-	const input = await request.json().catch(() => ({}));
+	const input = await req.json().catch(() => ({}));
 	const provider = input.provider;
 	if (!opts.providers.includes(provider)) return json({ error: 'This sign-in provider is unavailable.' }, 400);
 
@@ -449,17 +449,17 @@ export async function startTerraAuthHandoff(request, opts) {
 /**
  * Completes the local part of a brokered social login and creates the Docs database session.
  *
- * @param {Request} request - Form POST from the trusted Terra broker.
+ * @param {Request} req - Form POST from the trusted Terra broker.
  * @param {import('./server.d.ts').TerraAuthHandoffCompleteOptions} opts - Local auth and database settings.
  *
  * @returns {Promise<Response>} A redirect with the session cookie issued by Better Auth.
  */
-export async function completeTerraAuthHandoff(request, opts) {
-	if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
-	const form = await request.formData().catch(() => null);
+export async function completeTerraAuthHandoff(req, opts) {
+	if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+	const form = await req.formData().catch(() => null);
 	const state = form?.get('state');
 	const code = form?.get('code');
-	const cookieState = getCookie(request, HANDOFF_COOKIE);
+	const cookieState = getCookie(req, HANDOFF_COOKIE);
 	if (!validState(state) || !sameSecret(state, cookieState) || typeof code !== 'string')
 		return json({ error: 'This sign-in link is invalid or has expired.' }, 400, {
 			'Set-Cookie': handoffCookie('', 0),
@@ -479,9 +479,9 @@ export async function completeTerraAuthHandoff(request, opts) {
 		});
 
 	const brokerURL = opts.brokerURL ?? TERRA_AUTH_BROKER_URL;
-	let identityResponse;
+	let identityRes;
 	try {
-		identityResponse = await fetch(new URL('/api/auth/terra-handoff/exchange', brokerURL), {
+		identityRes = await fetch(new URL('/api/auth/terra-handoff/exchange', brokerURL), {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -496,23 +496,23 @@ export async function completeTerraAuthHandoff(request, opts) {
 			'Set-Cookie': handoffCookie('', 0),
 		});
 	}
-	if (!identityResponse.ok)
+	if (!identityRes.ok)
 		return json({ error: 'This sign-in link is invalid or has expired.' }, 400, {
 			'Set-Cookie': handoffCookie('', 0),
 		});
-	const identity = parseSocialIdentity(await identityResponse.json());
+	const identity = parseSocialIdentity(await identityRes.json());
 	if (!identity || identity.provider !== handoff.provider || !opts.providers.includes(identity.provider))
 		return json({ error: 'Terra returned an invalid sign-in response.' }, 400, {
 			'Set-Cookie': handoffCookie('', 0),
 		});
 
-	const origin = new URL(request.url).origin;
+	const origin = new URL(req.url).origin;
 	const payload = {
 		identity,
 		returnTo: handoff.return_to,
 		expiresAt: Date.now() + 30_000,
 	};
-	const authResponse = await opts.auth.handler(
+	const authRes = await opts.auth.handler(
 		new Request(new URL('/api/auth/sign-in/terra-handoff', origin), {
 			method: 'POST',
 			headers: {
@@ -525,7 +525,7 @@ export async function completeTerraAuthHandoff(request, opts) {
 			}),
 		}),
 	);
-	if (!authResponse.ok)
+	if (!authRes.ok)
 		return json({ error: 'Terra could not sign you in. Please start again.' }, 401, {
 			'Set-Cookie': handoffCookie('', 0),
 		});
@@ -535,27 +535,27 @@ export async function completeTerraAuthHandoff(request, opts) {
 		'Cache-Control': 'no-store',
 		'Set-Cookie': handoffCookie('', 0),
 	});
-	for (const cookie of authResponse.headers.getSetCookie()) headers.append('Set-Cookie', cookie);
+	for (const cookie of authRes.headers.getSetCookie()) headers.append('Set-Cookie', cookie);
 	return new Response(null, { status: 303, headers });
 }
 
 /**
  * Handles the central broker endpoints for a registered Terra application.
  *
- * @param {Request} request - Request sent to the central Terra Website.
+ * @param {Request} req - Request sent to the central Terra Website.
  * @param {import('./server.d.ts').TerraAuthHandoffBrokerOptions} opts - Central auth, provider, database and client registry.
  *
  * @returns {Promise<Response>} Broker response, or `null` when the path is not handled.
  */
-export async function handleTerraAuthHandoffBrokerRequest(request, opts) {
-	const url = new URL(request.url);
+export async function handleTerraAuthHandoffBrokerRequest(req, opts) {
+	const url = new URL(req.url);
 	const prefix = '/api/auth/terra-handoff/';
 	if (!url.pathname.startsWith(prefix)) return null;
 	const route = url.pathname.slice(prefix.length);
 
-	if (route === 'providers' && request.method === 'GET') return json({ providers: opts.providerIds });
+	if (route === 'providers' && req.method === 'GET') return json({ providers: opts.providerIds });
 
-	if (route === 'start' && request.method === 'GET') {
+	if (route === 'start' && req.method === 'GET') {
 		const clientId = url.searchParams.get('client');
 		const provider = url.searchParams.get('provider');
 		const state = url.searchParams.get('state');
@@ -569,12 +569,12 @@ export async function handleTerraAuthHandoffBrokerRequest(request, opts) {
 			state,
 		}).toString();
 		const brokerOrigin = new URL(opts.baseURL).origin;
-		const authRequest = new Request(new URL('/api/auth/sign-in/social', brokerOrigin), {
+		const authReq = new Request(new URL('/api/auth/sign-in/social', brokerOrigin), {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 				Origin: brokerOrigin,
-				...(request.headers.get('cookie') ? { Cookie: request.headers.get('cookie') } : {}),
+				...(req.headers.get('cookie') ? { Cookie: req.headers.get('cookie') } : {}),
 			},
 			body: JSON.stringify({
 				provider,
@@ -583,25 +583,25 @@ export async function handleTerraAuthHandoffBrokerRequest(request, opts) {
 				newUserCallbackURL: callback.toString(),
 			}),
 		});
-		const authResponse = await opts.auth.handler(authRequest);
-		const result = await authResponse.json().catch(() => ({}));
-		if (!authResponse.ok || typeof result.url !== 'string') return json({ error: 'Terra could not start the selected sign-in provider.' }, 502);
+		const authRes = await opts.auth.handler(authReq);
+		const result = await authRes.json().catch(() => ({}));
+		if (!authRes.ok || typeof result.url !== 'string') return json({ error: 'Terra could not start the selected sign-in provider.' }, 502);
 		const headers = new Headers({
 			Location: result.url,
 			'Cache-Control': 'no-store',
 		});
-		for (const cookie of authResponse.headers.getSetCookie()) headers.append('Set-Cookie', cookie);
+		for (const cookie of authRes.headers.getSetCookie()) headers.append('Set-Cookie', cookie);
 		return new Response(null, { status: 303, headers });
 	}
 
-	if (route === 'complete' && request.method === 'GET') {
+	if (route === 'complete' && req.method === 'GET') {
 		const clientId = url.searchParams.get('client');
 		const provider = url.searchParams.get('provider');
 		const state = url.searchParams.get('state');
 		const client = opts.clients[clientId];
 		if (!client || !validState(state) || !['google', 'microsoft'].includes(provider)) return json({ error: 'This Terra sign-in request is invalid.' }, 400);
 		const session = await opts.auth.api.getSession({
-			headers: request.headers,
+			headers: req.headers,
 		});
 		if (!session?.user?.id) return json({ error: 'Sign in to Terra before returning to Docs.' }, 401);
 		await ensureHandoffTable(opts.database);
@@ -643,8 +643,8 @@ export async function handleTerraAuthHandoffBrokerRequest(request, opts) {
 		});
 	}
 
-	if (route === 'exchange' && request.method === 'POST') {
-		const input = await request.json().catch(() => ({}));
+	if (route === 'exchange' && req.method === 'POST') {
+		const input = await req.json().catch(() => ({}));
 		const clientId = input.client;
 		const state = input.state;
 		const code = input.code;
@@ -699,7 +699,7 @@ export async function checkTerraAuthEmail(database, email) {
 		exists: true,
 		isVerified: Boolean(user.emailVerified),
 		hasPassword: (await database.query('SELECT "providerId", password FROM "account" WHERE "userId" = $1 ORDER BY "providerId"', [user.id])).rows.some(
-			account => account.providerId === 'credential' && Boolean(account.password),
+			a => a.providerId === 'credential' && Boolean(a.password),
 		),
 	};
 }

@@ -3,15 +3,22 @@
  * Tests the public Badge component's variants and polymorphic rendering.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Badge } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.badge.defaults
 test('Badge renders its default palette, size, shape, and slot marker', () => {

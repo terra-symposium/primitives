@@ -22,18 +22,20 @@ const GU_REGEX = () => /[|\\{}()[\]^$+?.]/gu;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const testPlan = JSON.parse(fs.readFileSync(path.join(root, 'config/tests.json'), 'utf8'));
 
-/** Expands the canonical suite ownership patterns to Node test files. */
 // @terra-test-source styling.scripts.test-report.files-for-domain
+/**
+ * Expands the canonical suite ownership patterns to Node test files.
+ */
 export function filesForDomain(domain) {
 	const suite = testPlan.suites.find(
 		// @terra-test-source styling.scripts.test-report.domain-suite-lookup
-		entry => entry.name === domain,
+		e => e.name === domain,
 	);
 	if (!suite) throw new Error(`Unknown test domain: ${domain}`);
 	return (suite.owns ?? suite.files ?? []).flatMap(
 		// @terra-test-source styling.scripts.test-report.domain-pattern
-		pattern => {
-			const dir = path.dirname(pattern);
+		p => {
+			const dir = path.dirname(p);
 			const files = [];
 			// @terra-test-source styling.scripts.test-report.visit-owned-tree
 			const visit = currDir => {
@@ -47,18 +49,20 @@ export function filesForDomain(domain) {
 			return files
 				.filter(
 					// @terra-test-source styling.scripts.test-report.domain-filter
-					file => matchesOwner(file, pattern) && /\.test\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(file),
+					f => matchesOwner(f, p) && /\.test\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(f),
 				)
 				.map(
 					// @terra-test-source styling.scripts.test-report.domain-path
-					file => file,
+					f => f,
 				);
 		},
 	);
 }
 
-/** Matches a repository-relative test path against the plan's supported globs. */
 // @terra-test-source styling.scripts.test-report.matches-owner
+/**
+ * Matches a repository-relative test path against the plan's supported globs.
+ */
 function matchesOwner(file, pattern) {
 	let expr = '^';
 	for (let index = 0; index < pattern.length; index++) {
@@ -72,26 +76,30 @@ function matchesOwner(file, pattern) {
 	return new RegExp(`${expr}$`, 'u').test(file);
 }
 
-/** Resolves the reporting domain from the suite that owns a test file. */
 // @terra-test-source styling.scripts.test-report.report-domain
+/**
+ * Resolves the reporting domain from the suite that owns a test file.
+ */
 function reportDomainForFile(file, fallback) {
 	const owner = testPlan.suites.find(
 		// @terra-test-source styling.scripts.test-report.owner-finder
-		suite =>
-			(suite.files ?? suite.owns ?? []).some(
+		s =>
+			(s.files ?? s.owns ?? []).some(
 				// @terra-test-source styling.scripts.test-report.owner-pattern
-				pattern => matchesOwner(file, pattern),
+				p => matchesOwner(file, p),
 			),
 	);
 	return owner?.domain ?? owner?.name ?? fallback;
 }
 
-/** Infers an owned path when Playwright JUnit provides only the spec basename. */
 // @terra-test-source styling.scripts.test-report.infer-owned-file
+/**
+ * Infers an owned path when Playwright JUnit provides only the spec basename.
+ */
 function inferOwnedFile(className, suiteName) {
 	const suite = testPlan.suites.find(
 		// @terra-test-source styling.scripts.test-report.suite-finder
-		entry => entry.name === suiteName,
+		e => e.name === suiteName,
 	);
 	for (const pattern of suite?.owns ?? []) {
 		const basenamePattern = pattern.split('/').at(-1) ?? '';
@@ -100,6 +108,7 @@ function inferOwnedFile(className, suiteName) {
 	return className;
 }
 
+// @terra-test-source styling.scripts.test-report.decode
 /**
  * Decodes the XML entities emitted in JUnit attributes and text.
  *
@@ -107,8 +116,8 @@ function inferOwnedFile(className, suiteName) {
  *
  * @return The decoded text.
  */
-// @terra-test-source styling.scripts.test-report.decode
 const decode = (val = '') => val.replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+// @terra-test-source styling.scripts.test-report.attribute
 /**
  * Reads and decodes one named attribute from an XML element.
  *
@@ -117,9 +126,9 @@ const decode = (val = '') => val.replaceAll('&quot;', '"').replaceAll('&apos;', 
  *
  * @return The decoded attribute value, or an empty string.
  */
-// @terra-test-source styling.scripts.test-report.attribute
 const attr = (tag, name) => decode(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] || '');
 
+// @terra-test-source styling.scripts.test-report.parse-junit
 // hygiene-ignore single-use -- Keep the JUnit parser exported so its normalized record contract can be asserted independently of the CLI process.
 /**
  * Converts JUnit test cases into stable Styling domain result records.
@@ -129,7 +138,6 @@ const attr = (tag, name) => decode(tag.match(new RegExp(`\\b${name}="([^"]*)"`))
 
  * @return Parsed test case results.
  */
-// @terra-test-source styling.scripts.test-report.parse-junit
 export const parseJUnit = (xml, suiteName) => {
 	const records = [];
 	for (const match of xml.matchAll(/<testcase\b[^>]*\/>|<testcase\b[^>]*>([\s\S]*?)<\/testcase>/g)) {
@@ -161,6 +169,7 @@ export const parseJUnit = (xml, suiteName) => {
 	return records;
 };
 
+// @terra-test-source styling.scripts.test-report.merge
 /**
  * Upserts executed test identities and optionally removes explicitly migrated files.
  *
@@ -170,12 +179,11 @@ export const parseJUnit = (xml, suiteName) => {
 
  * @return Merged and stably sorted result records.
  */
-// @terra-test-source styling.scripts.test-report.merge
 export const mergeTestResults = (prior, next, opts = {}) => {
 	const identities = new Set(
 		next.map(
 			// @terra-test-source styling.scripts.test-report.next-identity
-			row => row.id,
+			r => r.id,
 		),
 	);
 	const replacedPaths = new Set(opts.replaceFiles ?? []);
@@ -183,10 +191,10 @@ export const mergeTestResults = (prior, next, opts = {}) => {
 	return [
 		...prior.filter(
 			// @terra-test-source styling.scripts.test-report.prior-filter
-			row => {
-				const relativeFile = path.relative(root, path.resolve(root, row.file)).replaceAll('\\', '/');
+			r => {
+				const relativeFile = path.relative(root, path.resolve(root, r.file)).replaceAll('\\', '/');
 				const normFile = relativeFile.startsWith('tests/') ? relativeFile : `tests/${relativeFile}`;
-				return !identities.has(row.id) && !replacedPaths.has(row.file) && !replacedPaths.has(normFile) && !removedPaths.has(row.file) && !removedPaths.has(normFile);
+				return !identities.has(r.id) && !replacedPaths.has(r.file) && !replacedPaths.has(normFile) && !removedPaths.has(r.file) && !removedPaths.has(normFile);
 			},
 		),
 		...next,
@@ -196,8 +204,10 @@ export const mergeTestResults = (prior, next, opts = {}) => {
 	);
 };
 
-/** Returns whether the requested test domain exists in the canonical plan. */
 // @terra-test-source styling.scripts.test-report.has-domain
+/**
+ * Returns whether the requested test domain exists in the canonical plan.
+ */
 export function hasTestDomain(domain) {
 	for (const suite of testPlan.suites) {
 		if (suite.name === domain) return true;
@@ -205,6 +215,7 @@ export function hasTestDomain(domain) {
 	return false;
 }
 
+// @terra-test-source styling.scripts.test-report.write-reports
 // hygiene-ignore single-use -- Keep the report writer exported so tests can verify real workbook and deck updates in an isolated directory.
 /**
  * Writes the keyed workbook and domain summary deck; the workbook contains the merge state.
@@ -214,7 +225,6 @@ export function hasTestDomain(domain) {
 
  * @return Resolves after all artifacts are written.
  */
-// @terra-test-source styling.scripts.test-report.write-reports
 export const writeReports = async (records, outputDir = path.join(root, 'tests/results'), opts = {}) => {
 	fs.mkdirSync(outputDir, { recursive: true });
 	let prior = [];
@@ -273,27 +283,27 @@ export const writeReports = async (records, outputDir = path.join(root, 'tests/r
 		...new Set(
 			merged.map(
 				// @terra-test-source styling.scripts.test-report.workbook-domain
-				row => row.domain,
+				r => r.domain,
 			),
 		),
 	]) {
 		const rows = merged.filter(
 			// @terra-test-source styling.scripts.test-report.workbook-domain-rows
-			row => row.domain === domain,
+			r => r.domain === domain,
 		);
 		summary.addRow([
 			domain,
 			rows.filter(
 				// @terra-test-source styling.scripts.test-report.workbook-passed
-				row => row.status === 'passed',
+				r => r.status === 'passed',
 			).length,
 			rows.filter(
 				// @terra-test-source styling.scripts.test-report.workbook-failed
-				row => row.status === 'failed',
+				r => r.status === 'failed',
 			).length,
 			rows.filter(
 				// @terra-test-source styling.scripts.test-report.workbook-skipped
-				row => row.status === 'skipped',
+				r => r.status === 'skipped',
 			).length,
 			rows.length,
 		]);
@@ -447,7 +457,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 				`--test-reporter-destination=${junit}`,
 				...filesForDomain(domain).map(
 					// @terra-test-source styling.scripts.test-report.runner-path
-					file => path.join(root, file),
+					f => path.join(root, f),
 				),
 			],
 			{

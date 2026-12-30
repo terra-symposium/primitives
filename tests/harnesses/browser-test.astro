@@ -13,10 +13,10 @@ import {
 	PasswordHarness,
 	RadioHarness,
 } from './BrowserHarnesses.tsx';
-const { name = '' } = Astro.params;
+const { name: n = '' } = Astro.params;
 export function getStaticPaths() {
-	return ['calendar', 'carousel', 'checkbox', 'combobox', 'data-table', 'configured-data-table', 'server-data-table', 'empty', 'form-select', 'password', 'radio-group'].map(name => ({
-		params: { name },
+	return ['calendar', 'carousel', 'checkbox', 'combobox', 'data-table', 'configured-data-table', 'server-data-table', 'empty', 'form-select', 'password', 'radio-group'].map(n => ({
+		params: { name: n },
 	}));
 }
 ---
@@ -26,17 +26,17 @@ export function getStaticPaths() {
 		<title>Styling browser test</title>
 	</head>
 	<body>
-		{name === 'calendar' && <CalendarHarness client:load />}
-		{name === 'carousel' && <CarouselHarness client:load />}
-		{name === 'checkbox' && <CheckboxHarness client:load />}
-		{name === 'combobox' && <ComboboxHarness client:load />}
-		{name === 'data-table' && <DataTableHarness client:load />}
-		{name === 'configured-data-table' && <ConfiguredTableHarness client:load />}
-		{name === 'server-data-table' && <ServerTableHarness client:load />}
-		{name === 'empty' && <EmptyHarness client:load />}
-		{name === 'form-select' && <FormSelectHarness client:load />}
-		{name === 'password' && <PasswordHarness client:load />}
-		{name === 'radio-group' && <RadioHarness client:load />}
-		{!name && <h1>Unknown harness</h1>}
+		{n === 'calendar' && <CalendarHarness client:load />}
+		{n === 'carousel' && <CarouselHarness client:load />}
+		{n === 'checkbox' && <CheckboxHarness client:load />}
+		{n === 'combobox' && <ComboboxHarness client:load />}
+		{n === 'data-table' && <DataTableHarness client:load />}
+		{n === 'configured-data-table' && <ConfiguredTableHarness client:load />}
+		{n === 'server-data-table' && <ServerTableHarness client:load />}
+		{n === 'empty' && <EmptyHarness client:load />}
+		{n === 'form-select' && <FormSelectHarness client:load />}
+		{n === 'password' && <PasswordHarness client:load />}
+		{n === 'radio-group' && <RadioHarness client:load />}
+		{!n && <h1>Unknown harness</h1>}
 	</body>
 </html>

@@ -1,5 +1,6 @@
 /**
  * tests/ui/data-list.test.ts
+ * Verifies the contract: mapped list renders data with ordered semantics, item keys, and a custom renderer.
  */
 
 /*//////////////////////////////////////////////////

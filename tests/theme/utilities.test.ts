@@ -16,6 +16,10 @@ import { getInitials } from '../../src/lib/avatar.ts';
 // COMPONENTS
 import React from 'react';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id styling.lib.cn.merge.behavior
 test('class helper combines conditions and resolves conflicting Tailwind utilities', () => {
 	assert.equal(cn('p-2 text-sm', { hidden: false }, 'p-4'), 'text-sm p-4');

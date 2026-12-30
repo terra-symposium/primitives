@@ -19,16 +19,26 @@ export type AuthFlowProps = {
 	initialError?: string | null;
 	initialInfo?: string | null;
 	referer?: string | null;
-	/** Example shown before the user enters an email address. */
+	/**
+	 * Example shown before the user enters an email address.
+	 */
 	emailPlaceholder?: string;
-	/** Text for the first email submission button. */
+	/**
+	 * Text for the first email submission button.
+	 */
 	emailContinueLabel?: string;
-	/** Text for the account creation button. */
+	/**
+	 * Text for the account creation button.
+	 */
 	signUpSubmitLabel?: string;
 	operations: AuthOperations;
-	/** Social providers to render. Pass an empty array to omit social sign-in controls. */
+	/**
+	 * Social providers to render. Pass an empty array to omit social sign-in controls.
+	 */
 	providers?: readonly AuthSocialProvider[];
-	/** Optional consent controls rendered with the sign-up password form. */
+	/**
+	 * Optional consent controls rendered with the sign-up password form.
+	 */
 	signUpExtra?: ReactNode;
 };
 export function AuthFooter(props: Omit<AuthFlowProps, 'operations' | 'initialInfo'>): JSX.Element;

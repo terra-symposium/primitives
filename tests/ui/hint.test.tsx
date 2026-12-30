@@ -3,15 +3,22 @@
  * Tests the public Hint wrapper's trigger composition and focusable disabled-control path.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Hint } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.hint.default-icon
 test('Hint prepends its decorative icon and preserves trigger attributes and child text', () => {

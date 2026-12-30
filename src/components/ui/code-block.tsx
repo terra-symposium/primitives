@@ -282,12 +282,12 @@ function CodeBlockContentRender(
 		>
 			{lines && lineNumbers ? (
 				<code className='text-inherit'>
-					{lines.map((line, i) => (
-						<span className='flex' key={`${i}-${line}`}>
+					{lines.map((l, i) => (
+						<span className='flex' key={`${i}-${l}`}>
 							<span aria-hidden='true' className='mr-4 inline-block min-w-5 select-none text-right text-gray-9'>
 								{startLine + i}
 							</span>
-							<span>{line || ' '}</span>
+							<span>{l || ' '}</span>
 							{i < lines.length - 1 ? '\n' : null}
 						</span>
 					))}

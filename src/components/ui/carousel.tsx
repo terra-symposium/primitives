@@ -30,6 +30,7 @@ CarouselCtx.displayName = 'CarouselContext';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.carousel.render
 // hygiene-ignore single-use -- Keep CarouselRender as a named React component to preserve its identity. TSDoc: Renders an accessible Embla carousel and publishes its navigation state.
 /**
  * Renders an accessible Embla carousel and publishes its navigation state.
@@ -39,13 +40,13 @@ COMPONENTS
  *
  * @return A carousel region with context for its child controls.
  */
-// @terra-test-source styling.components.ui.carousel.render
 function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & CarouselProps, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { orientation = 'horizontal', opts, setApi, plugins, className, children, ...props } = carouselProps;
 	const [carouselRef, api] = useEmblaCarousel({ ...opts, axis: orientation === 'horizontal' ? 'x' : 'y' }, plugins);
 	const [canScrollPrev, setCanScrollPrev] = React.useState(false);
 	const [canScrollNext, setCanScrollNext] = React.useState(false);
 
+	// @terra-test-source styling.components.ui.carousel.update-selection
 	/**
 	 * Updates previous and next availability after Embla selection changes.
 	 *
@@ -53,7 +54,6 @@ function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & Ca
 	 *
 	 * @return Nothing; both control availability states are refreshed.
 	 */
-	// @terra-test-source styling.components.ui.carousel.update-selection
 	function updateCarouselSelection(api: CarouselApi): void {
 		if (!api) return;
 		setCanScrollPrev(api.canScrollPrev());
@@ -61,40 +61,40 @@ function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & Ca
 	}
 	const onSelect = React.useCallback(updateCarouselSelection, []);
 
+	// @terra-test-source styling.components.ui.carousel.move-previous
 	/**
 	 * Moves to the previous slide when Embla is available.
 	 */
-	// @terra-test-source styling.components.ui.carousel.move-previous
 	function moveToPrevSlide(): void {
 		api?.scrollPrev();
 	}
 	const scrollPrev = React.useCallback(moveToPrevSlide, [api]);
 
+	// @terra-test-source styling.components.ui.carousel.move-next
 	/**
 	 * Moves to the next slide when Embla is available.
 	 */
-	// @terra-test-source styling.components.ui.carousel.move-next
 	function moveToNextSlide(): void {
 		api?.scrollNext();
 	}
 	const scrollNext = React.useCallback(moveToNextSlide, [api]);
 
+	// @terra-test-source styling.components.ui.carousel.publish-api
 	/**
 	 * Publishes the mounted API to the optional caller callback.
 	 */
-	// @terra-test-source styling.components.ui.carousel.publish-api
 	function publishCarouselApi(): void {
 		if (!api || !setApi) return;
 		setApi(api);
 	}
 	React.useEffect(publishCarouselApi, [api, setApi]);
 
+	// @terra-test-source styling.components.ui.carousel.subscribe-selection
 	/**
 	 * Subscribes to Embla selection updates and returns listener cleanup.
 	 *
 	 * @return A cleanup callback when Embla is available.
 	 */
-	// @terra-test-source styling.components.ui.carousel.subscribe-selection
 	function subscribeToCarouselSelection(): (() => void) | undefined {
 		if (!api) return;
 		onSelect(api);
@@ -103,15 +103,16 @@ function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & Ca
 		return removeCarouselSelectionListener;
 	}
 
+	// @terra-test-source styling.components.ui.carousel.remove-selection-listener
 	/**
 	 * Removes the Embla selection listener when the carousel unmounts.
 	 */
-	// @terra-test-source styling.components.ui.carousel.remove-selection-listener
 	function removeCarouselSelectionListener(): void {
 		api?.off('select', onSelect);
 	}
 	React.useEffect(subscribeToCarouselSelection, [api, onSelect]);
 
+	// @terra-test-source styling.components.ui.carousel.keyboard-navigation
 	/**
 	 * Handles arrow-key navigation within the carousel region.
 	 *
@@ -119,7 +120,6 @@ function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & Ca
 	 *
 	 * @return Nothing; horizontal arrows move the carousel and prevent default.
 	 */
-	// @terra-test-source styling.components.ui.carousel.keyboard-navigation
 	function handleCarouselKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
 		if (event.key === 'ArrowLeft') {
 			event.preventDefault();
@@ -155,6 +155,7 @@ function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & Ca
  */
 const Carousel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & CarouselProps>(CarouselRender);
 
+// @terra-test-source styling.components.ui.carousel.content
 // hygiene-ignore single-use -- Keep renderCarouselContent as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the scrollable carousel track controlled by Embla.
 /**
  * Renders the scrollable carousel track controlled by Embla.
@@ -164,7 +165,6 @@ const Carousel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
  *
  * @return A track inside the Embla viewport wrapper.
  */
-// @terra-test-source styling.components.ui.carousel.content
 function renderCarouselContent(contentProps: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { className, ...props } = contentProps;
 	const { carouselRef, orientation } = useCarousel();
@@ -182,6 +182,7 @@ function renderCarouselContent(contentProps: React.HTMLAttributes<HTMLDivElement
  */
 const CarouselContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(renderCarouselContent);
 
+// @terra-test-source styling.components.ui.carousel.item
 // hygiene-ignore single-use -- Keep renderCarouselItem as a named declaration so its authored TSDoc stays attached. TSDoc: Renders one slide with the current carousel orientation spacing.
 /**
  * Renders one slide with the current carousel orientation spacing.
@@ -191,7 +192,6 @@ const CarouselContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
  *
  * @return A grouped carousel slide.
  */
-// @terra-test-source styling.components.ui.carousel.item
 function renderCarouselItem(itemProps: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { className, ...props } = itemProps;
 	const { orientation } = useCarousel();
@@ -205,6 +205,7 @@ function renderCarouselItem(itemProps: React.HTMLAttributes<HTMLDivElement>, ref
  */
 const CarouselItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(renderCarouselItem);
 
+// @terra-test-source styling.components.ui.carousel.previous-control
 // hygiene-ignore single-use -- Keep renderCarouselPrevious as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the control that moves Embla to its previous slide.
 /**
  * Renders the control that moves Embla to its previous slide.
@@ -214,7 +215,6 @@ const CarouselItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
  *
  * @return A previous-slide button disabled at the start of the carousel.
  */
-// @terra-test-source styling.components.ui.carousel.previous-control
 function renderCarouselPrev(buttonProps: React.ComponentProps<typeof Button>, ref: React.ForwardedRef<HTMLButtonElement>): React.JSX.Element {
 	const { className, variant = 'outline', size = 'icon', 'aria-label': ariaLabel = 'Previous slide', ...props } = buttonProps;
 	const { orientation, scrollPrev, canScrollPrev } = useCarousel();
@@ -245,6 +245,7 @@ function renderCarouselPrev(buttonProps: React.ComponentProps<typeof Button>, re
  */
 const CarouselPrev = React.forwardRef<HTMLButtonElement, React.ComponentProps<typeof Button>>(renderCarouselPrev);
 
+// @terra-test-source styling.components.ui.carousel.next-control
 // hygiene-ignore single-use -- Keep renderCarouselNext as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the control that moves Embla to its next slide.
 /**
  * Renders the control that moves Embla to its next slide.
@@ -254,7 +255,6 @@ const CarouselPrev = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
  *
  * @return A next-slide button disabled at the end of the carousel.
  */
-// @terra-test-source styling.components.ui.carousel.next-control
 function renderCarouselNext(buttonProps: React.ComponentProps<typeof Button>, ref: React.ForwardedRef<HTMLButtonElement>): React.JSX.Element {
 	const { className, variant = 'outline', size = 'icon', 'aria-label': ariaLabel = 'Next slide', ...props } = buttonProps;
 	const { orientation, scrollNext, canScrollNext } = useCarousel();
@@ -285,6 +285,7 @@ function renderCarouselNext(buttonProps: React.ComponentProps<typeof Button>, re
  */
 const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<typeof Button>>(renderCarouselNext);
 
+// @terra-test-source styling.components.ui.carousel.context
 /**
  * Shared hook for accessing the current carousel context.
  *
@@ -292,7 +293,6 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
  *
  * @throws If used outside of a mounted `Carousel` provider.
  */
-// @terra-test-source styling.components.ui.carousel.context
 function useCarousel(): CarouselCtxProps {
 	const ctx = React.useContext(CarouselCtx);
 	if (!ctx) throw new Error('useCarousel must be used within a <Carousel />');

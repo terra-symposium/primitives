@@ -1,11 +1,23 @@
 /**
  * tests/tooling/docs-site-process.test.mjs
+ * Verifies the contract: run applies defaults, allows overrides, and returns successful spawn results.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { handleChildExit, handleSpawnErr, registerSignalForwarder, run } from '../../scripts/docs-site-process.mjs';
+
+// COMPONENTS
+import { EventEmitter } from 'node:events';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.scripts.docs-site-process.run
 test('run applies defaults, allows overrides, and returns successful spawn results', () => {
@@ -66,10 +78,10 @@ test('run rethrows spawn errors and exits with the child status or failure fallb
 
 // @terra-test-id styling.scripts.docs-site-process.spawn-error
 test('spawn errors log the selected mode and set the process failure code', () => {
-	const messages = [];
+	const msgs = [];
 	const processApi = {};
-	handleSpawnErr('preview', { consoleApi: { error: message => messages.push(message) }, processApi }, new Error('ENOENT'));
-	assert.deepEqual(messages, ['Could not start the Styling Docs preview server: ENOENT']);
+	handleSpawnErr('preview', { consoleApi: { error: msg => msgs.push(msg) }, processApi }, new Error('ENOENT'));
+	assert.deepEqual(msgs, ['Could not start the Styling Docs preview server: ENOENT']);
 	assert.equal(processApi.exitCode, 1);
 });
 

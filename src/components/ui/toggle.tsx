@@ -24,6 +24,7 @@ import type { VariantProps } from 'class-variance-authority';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.toggle.render
 // hygiene-ignore single-use -- Keep renderToggle as a named declaration so its authored TSDoc stays attached. TSDoc: Renders an accessible toggle with the shared action variants.
 /**
  * Renders an accessible toggle with the shared action variants.
@@ -33,7 +34,6 @@ COMPONENTS
  *
  * @return A styled Radix toggle control.
  */
-// @terra-test-source styling.components.ui.toggle.render
 function renderToggle(
 	toggleProps: React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root> & VariantProps<typeof TOGGLE_VARIANTS>,
 	ref: React.ForwardedRef<React.ElementRef<typeof TogglePrimitive.Root>>,

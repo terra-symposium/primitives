@@ -3,9 +3,16 @@
  * Covers dropdown menu wrapper rendering and user-facing variant branches.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { it } from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import {
 	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
@@ -18,15 +25,21 @@ import {
 	DropdownMenuSubTrigger,
 } from '../../src/components/ui/index.js';
 
-/** Observed element props and real React children from the wrapper renderer. */
+/**
+ * Observed element props and real React children from the wrapper renderer.
+ */
 type Props = { children?: React.ReactNode; [key: string]: unknown };
 
-/** Reads the real rendered properties. */
+/**
+ * Reads the real rendered properties.
+ */
 function propsOf(element: React.ReactElement): Props {
 	return element.props as Props;
 }
 
-/** Invokes the actual forwardRef renderer for the assertions. */
+/**
+ * Invokes the actual forwardRef renderer for the assertions.
+ */
 function renderForwarded(component: unknown, props: Props): React.ReactElement<Props> {
 	return (
 		component as {
@@ -34,6 +47,10 @@ function renderForwarded(component: unknown, props: Props): React.ReactElement<P
 		}
 	).render(props, null);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.dropdown-menu.sub-trigger
 // @terra-test-id styling.components.ui.dropdown-menu.sub-content

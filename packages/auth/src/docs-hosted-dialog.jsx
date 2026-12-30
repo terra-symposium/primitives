@@ -25,17 +25,18 @@ import { AUTH_SUBMIT_CLASS } from './ui.jsx';
  *
  * @param {string} url Same-origin auth endpoint.
  * @param {RequestInit} [opts] Fetch options.
+ *
  * @returns {Promise<object>} Decoded JSON response.
  */
-async function requestJson(url, opts = {}) {
-	const response = await fetch(url, {
+async function reqJson(url, opts = {}) {
+	const res = await fetch(url, {
 		credentials: 'same-origin',
 		...opts,
 		signal: opts.signal ?? AbortSignal.timeout(20000),
 	});
-	if (!(response.headers.get('content-type') ?? '').includes('application/json')) throw new Error(`The Docs server returned ${response.status} without JSON.`);
-	const payload = await response.json();
-	if (!response.ok) throw new Error(payload.error ?? `Request failed (${response.status}).`);
+	if (!(res.headers.get('content-type') ?? '').includes('application/json')) throw new Error(`The Docs server returned ${res.status} without JSON.`);
+	const payload = await res.json();
+	if (!res.ok) throw new Error(payload.error ?? `Request failed (${res.status}).`);
 	return payload;
 }
 
@@ -84,7 +85,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 	}, [open, user]);
 
 	async function checkEmail() {
-		return requestJson('/api/docs/auth/check-email', {
+		return reqJson('/api/docs/auth/check-email', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ email }),
@@ -124,10 +125,10 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		}
 	}
 
-	async function submit(event) {
-		event.preventDefault();
+	async function submit(e) {
+		e.preventDefault();
 		if (flow === 'email') {
-			await advanceEmail(event);
+			await advanceEmail(e);
 			return;
 		}
 		setBusyAction(flow);
@@ -135,14 +136,14 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		setInfo('');
 		try {
 			if (flow === 'verify') {
-				await requestJson('/api/auth/email-otp/verify-email', {
+				await reqJson('/api/auth/email-otp/verify-email', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ email, otp }),
 				});
 				if (
 					(
-						await requestJson('/api/auth/sign-in/email', {
+						await reqJson('/api/auth/sign-in/email', {
 							method: 'POST',
 							headers: { 'Content-Type': 'application/json' },
 							body: JSON.stringify({ email, password, callbackURL: window.location.href }),
@@ -158,7 +159,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			}
 			if (flow === 'mfa') {
 				const endpoint = mfaMethod === 'backup' ? 'verify-backup-code' : 'verify-totp';
-				await requestJson(`/api/auth/two-factor/${endpoint}`, {
+				await reqJson(`/api/auth/two-factor/${endpoint}`, {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ code: otp }),
@@ -169,7 +170,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			}
 			if (flow === 'sign-up') {
 				if (password !== confirmPassword) throw new Error('Passwords do not match.');
-				await requestJson('/api/auth/sign-up/email', {
+				await reqJson('/api/auth/sign-up/email', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({
@@ -181,7 +182,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 						callbackURL: window.location.href,
 					}),
 				});
-				await requestJson('/api/auth/email-otp/send-verification-otp', {
+				await reqJson('/api/auth/email-otp/send-verification-otp', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ email, type: 'email-verification' }),
@@ -191,7 +192,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 				return;
 			}
 			if (flow === 'forgot') {
-				await requestJson('/api/auth/email-otp/send-verification-otp', {
+				await reqJson('/api/auth/email-otp/send-verification-otp', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ email, type: 'forget-password' }),
@@ -202,14 +203,14 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			}
 			if (flow === 'reset') {
 				if (password !== confirmPassword) throw new Error('Passwords do not match.');
-				await requestJson('/api/auth/email-otp/reset-password', {
+				await reqJson('/api/auth/email-otp/reset-password', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ email, otp, password }),
 				});
 				if (
 					(
-						await requestJson('/api/auth/sign-in/email', {
+						await reqJson('/api/auth/sign-in/email', {
 							method: 'POST',
 							headers: { 'Content-Type': 'application/json' },
 							body: JSON.stringify({ email, password, callbackURL: window.location.href }),
@@ -225,7 +226,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 			}
 			if (
 				(
-					await requestJson('/api/auth/sign-in/email', {
+					await reqJson('/api/auth/sign-in/email', {
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json' },
 						body: JSON.stringify({ email, password, callbackURL: window.location.href }),
@@ -249,7 +250,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		setErr('');
 		setInfo('');
 		try {
-			const result = await requestJson(socialMode === 'local' ? '/api/auth/sign-in/social' : '/api/auth/handoff/start', {
+			const result = await reqJson(socialMode === 'local' ? '/api/auth/sign-in/social' : '/api/auth/handoff/start', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify(
@@ -267,7 +268,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 	async function signOut() {
 		setBusyAction('sign-out');
 		try {
-			await requestJson('/api/auth/sign-out', { method: 'POST' });
+			await reqJson('/api/auth/sign-out', { method: 'POST' });
 			await onChange();
 			onClose();
 		} catch (cause) {
@@ -283,8 +284,8 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 		<div
 			className={presentation === 'page' ? 'auth-backdrop auth-page' : 'auth-backdrop'}
 			role='presentation'
-			onMouseDown={event => {
-				if (event.target === event.currentTarget) onClose();
+			onMouseDown={e => {
+				if (e.target === e.currentTarget) onClose();
 			}}
 		>
 			<section className='auth-card' role='dialog' aria-modal='true' aria-labelledby='auth-title'>
@@ -329,16 +330,8 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 									<>
 										{mode === 'sign-up' && (
 											<div className='auth-name-fields'>
-												<AuthField
-													id='first-name'
-													label='First Name'
-													placeholder='First Name'
-													autoComplete='given-name'
-													value={firstName}
-													onChange={event => setFirstName(event.target.value)}
-													required
-												/>
-												<AuthField id='last-name' label='Last Name' placeholder='Last Name' autoComplete='family-name' value={lastName} onChange={event => setLastName(event.target.value)} required />
+												<AuthField id='first-name' label='First Name' placeholder='First Name' autoComplete='given-name' value={firstName} onChange={e => setFirstName(e.target.value)} required />
+												<AuthField id='last-name' label='Last Name' placeholder='Last Name' autoComplete='family-name' value={lastName} onChange={e => setLastName(e.target.value)} required />
 											</div>
 										)}
 										<AuthField
@@ -349,7 +342,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 											autoComplete='username'
 											autoFocus
 											value={email}
-											onChange={event => setEmail(event.target.value)}
+											onChange={e => setEmail(e.target.value)}
 											required
 										/>
 									</>
@@ -364,7 +357,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 											placeholder='Password'
 											autoComplete='current-password'
 											value={password}
-											onChange={event => setPassword(event.target.value)}
+											onChange={e => setPassword(e.target.value)}
 											autoFocus
 											required
 											containerClassName='mt-4'
@@ -393,7 +386,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 											placeholder='Password'
 											autoComplete='new-password'
 											value={password}
-											onChange={event => setPassword(event.target.value)}
+											onChange={e => setPassword(e.target.value)}
 											autoFocus
 											required
 											minLength={8}
@@ -405,7 +398,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 											type='password'
 											autoComplete='new-password'
 											value={confirmPassword}
-											onChange={event => setConfirmPassword(event.target.value)}
+											onChange={e => setConfirmPassword(e.target.value)}
 											required
 											minLength={8}
 											containerClassName='mt-4'
@@ -438,7 +431,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 											type='password'
 											autoComplete='new-password'
 											value={password}
-											onChange={event => setPassword(event.target.value)}
+											onChange={e => setPassword(e.target.value)}
 											required
 											minLength={8}
 											containerClassName='mt-4'
@@ -449,7 +442,7 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 											type='password'
 											autoComplete='new-password'
 											value={confirmPassword}
-											onChange={event => setConfirmPassword(event.target.value)}
+											onChange={e => setConfirmPassword(e.target.value)}
 											required
 											minLength={8}
 											containerClassName='mt-4'

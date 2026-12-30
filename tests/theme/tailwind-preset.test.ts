@@ -3,6 +3,11 @@
  * Covers public color callbacks in the shared Tailwind preset.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import preset from '../../src/lib/tailwind-preset.ts';
@@ -13,6 +18,10 @@ const colors = preset.theme?.extend?.colors as Record<string, unknown>;
 const primary = colors.primary as Record<string, ColorCallback>;
 const gray = colors.gray as Record<string, ColorCallback>;
 const accent = colors.accent as ColorCallback;
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.lib.tailwind-preset.opacity-and-scales
 test('Tailwind preset exposes current and legacy color steps with matching CSS variables', () => {
@@ -65,7 +74,7 @@ test('Tailwind preset registers selector variants and restores spaces in child s
 	const registrations: Array<[string, string | string[]]> = [];
 	let childVariant: ((val: string) => string) | undefined;
 	let childOpts: unknown;
-	const variantPlugin = preset.plugins?.find(plugin => 'handler' in plugin && plugin.handler.name === 'registerTailwindVariants');
+	const variantPlugin = preset.plugins?.find(p => 'handler' in p && p.handler.name === 'registerTailwindVariants');
 
 	assert.ok(variantPlugin && 'handler' in variantPlugin);
 	variantPlugin.handler({
@@ -75,8 +84,8 @@ test('Tailwind preset registers selector variants and restores spaces in child s
 		},
 		matchVariant: (name, selector, opts) => {
 			assert.equal(name, '*');
-			childVariant = value => {
-				const result = selector(value, { modifier: null });
+			childVariant = val => {
+				const result = selector(val, { modifier: null });
 				assert.equal(typeof result, 'string');
 				return result as string;
 			};

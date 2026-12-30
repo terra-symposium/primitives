@@ -31,6 +31,7 @@ const AVATAR_SIZE_CLASSES: Record<UiSize, string> = {
 	xl: 'size-16',
 };
 
+// @terra-test-source styling.components.ui.avatar.root
 // hygiene-ignore single-use -- Keep renderAvatarRoot as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the sized avatar root while preserving forwarded HTML attributes.
 /**
  * Renders the sized avatar root while preserving forwarded HTML attributes.
@@ -40,7 +41,6 @@ const AVATAR_SIZE_CLASSES: Record<UiSize, string> = {
  *
  * @return The clipped avatar root.
  */
-// @terra-test-source styling.components.ui.avatar.root
 function renderAvatarRoot(
 	avatarProps: React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> & {
 		size?: UiSize;
@@ -51,6 +51,7 @@ function renderAvatarRoot(
 	return <AvatarPrimitive.Root ref={ref} data-slot='avatar' className={cn('relative flex shrink-0 overflow-hidden rounded-full', AVATAR_SIZE_CLASSES[size], className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.avatar.image
 /**
  * Renders an avatar image that preserves its square aspect ratio.
  *
@@ -59,12 +60,12 @@ function renderAvatarRoot(
  *
  * @return The full-size avatar image element.
  */
-// @terra-test-source styling.components.ui.avatar.image
 function renderAvatarImg(imgProps: React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>, ref: React.ForwardedRef<React.ElementRef<typeof AvatarPrimitive.Image>>): React.JSX.Element {
 	const { className, ...props } = imgProps;
 	return <AvatarPrimitive.Image ref={ref} data-slot='avatar-image' className={cn('aspect-square size-full border-none', className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.avatar.fallback
 /**
  * Renders centered fallback content for an unavailable avatar image.
  *
@@ -73,7 +74,6 @@ function renderAvatarImg(imgProps: React.ComponentPropsWithoutRef<typeof AvatarP
  *
  * @return The centered avatar fallback element.
  */
-// @terra-test-source styling.components.ui.avatar.fallback
 function renderAvatarFallback(
 	fallbackProps: React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>,
 	ref: React.ForwardedRef<React.ElementRef<typeof AvatarPrimitive.Fallback>>,
@@ -111,6 +111,7 @@ AvatarImg.displayName = 'AvatarImg';
 const AvatarFallback = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Fallback>, React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>>(renderAvatarFallback);
 AvatarFallback.displayName = 'AvatarFallback';
 
+// @terra-test-source styling.components.ui.avatar.user
 /**
  * User identity avatar retained from the original Terra component set.
  *
@@ -123,11 +124,10 @@ AvatarFallback.displayName = 'AvatarFallback';
  * @docsUseWhen Show a person or group image with a consistent initials fallback and shape.
  * @docsDont Avoid an image with hand-built initials fallback; use UserAvatar for its shared styling and behavior.
  */
-// @terra-test-source styling.components.ui.avatar.user
 export function UserAvatar({
 	user,
 	className,
-	pictureVersion,
+	pictureVersion: pictureVer,
 }: {
 	user:
 		| {
@@ -150,10 +150,7 @@ export function UserAvatar({
 		: undefined;
 	return (
 		<Avatar className={cn('size-7 rounded-full border border-primary-2', className)}>
-			<AvatarImg
-				src={src && pictureVersion ? `${src}${src.includes('?') ? '&' : '?'}v=${pictureVersion}` : src}
-				alt={(user && [user.firstName, user.lastName].filter(Boolean).join(' ')) || 'User avatar'}
-			/>
+			<AvatarImg src={src && pictureVer ? `${src}${src.includes('?') ? '&' : '?'}v=${pictureVer}` : src} alt={(user && [user.firstName, user.lastName].filter(Boolean).join(' ')) || 'User avatar'} />
 			<AvatarFallback className='bg-primary-9 pt-px !text-[13px] font-light uppercase text-primary-1 dark:text-primary-12'>
 				<span className='inline-block no-underline decoration-transparent'>{getInitials(user ?? {})}</span>
 			</AvatarFallback>
@@ -161,6 +158,7 @@ export function UserAvatar({
 	);
 }
 
+// @terra-test-source styling.components.ui.avatar.organisation
 /**
  * Organisation identity avatar retained from the original Terra component set.
  *
@@ -170,11 +168,10 @@ export function UserAvatar({
  *
  * @return Organisation avatar with an image or initials fallback.
  */
-// @terra-test-source styling.components.ui.avatar.organisation
 export function OrganisationAvatar({
 	organisation: org,
 	className,
-	pictureVersion,
+	pictureVersion: pictureVer,
 }: {
 	organisation: { id: string; name?: string | null; profilePictureKey?: string | null } | null | undefined;
 	className?: string;
@@ -183,7 +180,7 @@ export function OrganisationAvatar({
 	const src = org?.profilePictureKey ? `/api/auth?action=organisation-picture&orgId=${encodeURIComponent(org.id)}` : undefined;
 	return (
 		<Avatar className={cn('size-9 rounded-full border border-primary-2', className)}>
-			<AvatarImg src={src && pictureVersion ? `${src}?v=${pictureVersion}` : src} alt={org?.name ?? 'Organisation avatar'} />
+			<AvatarImg src={src && pictureVer ? `${src}?v=${pictureVer}` : src} alt={org?.name ?? 'Organisation avatar'} />
 			<AvatarFallback className='bg-primary-9 pt-px !text-[13px] font-light uppercase text-primary-1 dark:text-primary-12'>
 				<span className='inline-block no-underline decoration-transparent'>{getInitials({ name: org?.name })}</span>
 			</AvatarFallback>

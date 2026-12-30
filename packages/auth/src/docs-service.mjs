@@ -1,12 +1,5 @@
 /**
  * packages/auth/src/docs-service.mjs
- * Authentication package implementation and verification source.
- */
-/*
- * packages/auth/src/docs-service.mjs
- */
-
-/**
  * Project database and mail adapter for a Docs consumer.
  */
 
@@ -28,6 +21,7 @@ import { Pool } from 'pg';
  *
  * @param {object} [settings] Consumer `docs.auth` settings.
  * @param {NodeJS.ProcessEnv} [env] CI and runtime environment values.
+ *
  * @returns {object} Normalized database, mail, workflow, role, and warrant settings.
  */
 export function resolveDocsServiceConfig(settings = {}, env = process.env) {
@@ -71,6 +65,7 @@ export function resolveDocsServiceConfig(settings = {}, env = process.env) {
  * @param {string} options.secret Better Auth signing secret.
  * @param {Function} [options.sendVerificationOTP] Consumer OTP delivery callback.
  * @param {NodeJS.ProcessEnv} [options.env] Runtime settings and database connection values.
+ *
  * @returns {Promise<object>} Auth instance, project database, registration policy, and close method.
  */
 export async function openDocsAuthService({ config: cfg, baseURL, trustedOrigins, secret, sendVerificationOTP, env = process.env }) {
@@ -120,6 +115,7 @@ export async function openDocsAuthService({ config: cfg, baseURL, trustedOrigins
  * @param {object} database Existing SQLite or PostgreSQL project database.
  * @param {'sqlite'|'postgres'} provider Project database driver.
  * @param {string} userId Better Auth user ID.
+ *
  * @returns {Promise<object>} User role and normalized path warrants.
  */
 export async function ensureDocsServiceAccess(database, provider, userId) {
@@ -136,6 +132,7 @@ export async function ensureDocsServiceAccess(database, provider, userId) {
  * @param {string} options.path Target Docs path.
  * @param {boolean} [options.warrantsEnabled] Whether matching warrants are required.
  * @param {object} [options.roles] Effective role capabilities.
+ *
  * @returns {{read: boolean, write: boolean}} Effective path permissions.
  */
 export function resolveDocsServicePathAccess({ role, warrants = [], path, warrantsEnabled = false, roles }) {

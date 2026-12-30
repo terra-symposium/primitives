@@ -1,10 +1,20 @@
 /**
  * tests/theme/hue-contract.test.ts
+ * Verifies the contract: hue derivation preserves explicit values and normalizes document labels.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { applyHue, colors, flattenColors, getHue, hueStyle, invert, isDarkMode } from '../../src/lib/hue.ts';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.theme.hue.normalization
 test('hue derivation preserves explicit values and normalizes document labels', () => {
@@ -66,12 +76,12 @@ test('dark mode falls back to light when no document exists', () => {
 test('applying numeric and grayscale hues updates CSS variables and dispatches changes', () => {
 	const root = { style: { cssText: '--hue: 1; --primary-1: stale;' }, classList: { contains: () => false } };
 	const events: { type: string; detail: unknown }[] = [];
-	const documentStub = {
+	const docStub = {
 		documentElement: root,
 		body: null,
 		querySelectorAll: () => [],
-		dispatchEvent: (event: { type: string; detail: unknown }) => {
-			events.push(event);
+		dispatchEvent: (e: { type: string; detail: unknown }) => {
+			events.push(e);
 			return true;
 		},
 	};
@@ -84,9 +94,9 @@ test('applying numeric and grayscale hues updates CSS variables and dispatches c
 			return this.options.detail;
 		}
 	}
-	const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
+	const docDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	const eventDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent');
-	Object.defineProperty(globalThis, 'document', { configurable: true, value: documentStub });
+	Object.defineProperty(globalThis, 'document', { configurable: true, value: docStub });
 	Object.defineProperty(globalThis, 'CustomEvent', { configurable: true, value: EventStub });
 	try {
 		applyHue(180);
@@ -94,14 +104,14 @@ test('applying numeric and grayscale hues updates CSS variables and dispatches c
 		applyHue(null);
 		assert.match(root.style.cssText, /--hue: 0;/);
 		assert.deepEqual(
-			events.map(({ type, detail }) => ({ type, detail })),
+			events.map(({ type: t, detail: d }) => ({ type: t, detail: d })),
 			[
 				{ type: 'docs:hue-change', detail: { hue: 180 } },
 				{ type: 'docs:hue-change', detail: { hue: null } },
 			],
 		);
 	} finally {
-		if (documentDescriptor) Object.defineProperty(globalThis, 'document', documentDescriptor);
+		if (docDescriptor) Object.defineProperty(globalThis, 'document', docDescriptor);
 		else Reflect.deleteProperty(globalThis, 'document');
 		if (eventDescriptor) Object.defineProperty(globalThis, 'CustomEvent', eventDescriptor);
 		else Reflect.deleteProperty(globalThis, 'CustomEvent');

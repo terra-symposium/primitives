@@ -1,10 +1,24 @@
-/** Public rendering and submission contracts for the data-driven FormSelect. */
+/**
+ * tests/ui/form-select.test.tsx
+ * Public rendering and submission contracts for the data-driven FormSelect.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { FormSelect } from '../../src/components/ui/form-select.js';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.form-select.render
 // @terra-test-id styling.components.ui.form-select.initial-value

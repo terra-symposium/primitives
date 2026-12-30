@@ -1,10 +1,24 @@
-/** Tests the public Marquee row output and deterministic repeated terms. */
+/**
+ * tests/ui/marquee.test.tsx
+ * Tests the public Marquee row output and deterministic repeated terms.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Marquee } from '@terra-symposium/styling/ui/terra-original';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 test('Marquee renders accessible repeated rows with stable terms and animation settings', () => {
 	const render = () => renderToStaticMarkup(<Marquee rows={2} terms={['alpha', 'beta', 'gamma']} separator=' / ' pauseOnClick pauseOnHover reverse alternate size='sm' duration={1000} ease />);

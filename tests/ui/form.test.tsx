@@ -1,11 +1,22 @@
-/** Tests the public React Hook Form adapters and their generated accessibility links. */
+/**
+ * tests/ui/form.test.tsx
+ * Tests the public React Hook Form adapters and their generated accessibility links.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { useForm } from 'react-hook-form';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, useOptionalFormCtx as useOptionalFormContext } from '@terra-symposium/styling/ui/terra-original';
+import { useOptionalFormCtx as useOptionalFormContext } from '@terra-symposium/styling/ui/terra-original';
+
+// COMPONENTS
+import React from 'react';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@terra-symposium/styling/ui/terra-original';
 
 function CtxProbe(): React.JSX.Element {
 	const ctx = useOptionalFormContext();
@@ -44,6 +55,10 @@ function FormHarness(): React.JSX.Element {
 		</Form>
 	);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.form.optional-context
 test('optional form context reports standalone and provider states', () => {

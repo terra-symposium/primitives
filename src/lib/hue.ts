@@ -15,6 +15,7 @@ import Color from 'colorjs.io';
 // TYPES
 import type { ArrayOf12, ColorGenOpts, ColorScales } from './types.js';
 
+// @terra-test-source styling.theme.hue.get-hue
 /**
  * Returns an explicit hue when supplied, or a stable hue derived from a label.
  * Markdown filenames and display separators are normalized the same way as
@@ -25,7 +26,6 @@ import type { ArrayOf12, ColorGenOpts, ColorScales } from './types.js';
  *
  * @return The explicit hue or a deterministic hue derived from the normalized title.
  */
-// @terra-test-source styling.theme.hue.get-hue
 export function getHue(title: string, hue?: number): number {
 	if (typeof hue === 'number') return hue;
 	const normTitle = title
@@ -43,6 +43,7 @@ export function getHue(title: string, hue?: number): number {
 FUNCTIONS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.theme.hue.internal.get-coords
 /**
  * Returns the three defined channels used by this module's explicit color spaces.
  *
@@ -50,7 +51,6 @@ FUNCTIONS
  *
  * @return The mutable three-channel coordinate tuple.
  */
-// @terra-test-source styling.theme.hue.internal.get-coords
 function getCoords(color: Color): [number, number, number] {
 	const coords = color.coords;
 	if (coords.length !== 3) throw new Error('Expected three color channels');
@@ -88,6 +88,7 @@ const darkEasing = [1, 0, 1, 0] as [number, number, number, number];
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.theme.hue.colors
 /**
  * Generates accent and gray color scales from a hue value with aesthetic filtering.
  *
@@ -96,7 +97,6 @@ HELPERS
  *
  * @return Tuple containing accent and gray color scales
  */
-// @terra-test-source styling.theme.hue.colors
 export function colors(hue: number | null, opts: ColorGenOpts = {}): [ColorScales, ColorScales] {
 	// VALIDATE
 	if (hue !== null && (typeof hue !== 'number' || !Number.isFinite(hue))) throw new Error(`Invalid hue: ${JSON.stringify(hue)}`);
@@ -115,6 +115,7 @@ export function colors(hue: number | null, opts: ColorGenOpts = {}): [ColorScale
 	// CACHE
 	if (CACHE.has(key)) return CACHE.get(key)!;
 	if (normHue === null) {
+		// @terra-test-source styling.theme.hue.colors.grayscale-triplet
 		/**
 		 * Converts a Radix color value to the RGB triplet format used by the theme.
 		 *
@@ -122,7 +123,6 @@ export function colors(hue: number | null, opts: ColorGenOpts = {}): [ColorScale
 		 *
 		 * @return Three sRGB channels separated by spaces, rounded to integers and clamped to 0–255.
 		 */
-		// @terra-test-source styling.theme.hue.colors.grayscale-triplet
 		function toRgbTriplet(r: string): string {
 			const channels: number[] = [];
 			for (const channel of getCoords(new Color(r).to('srgb').toGamut({ method: 'css' }))) {
@@ -169,6 +169,7 @@ export function colors(hue: number | null, opts: ColorGenOpts = {}): [ColorScale
 	return result;
 }
 
+// @terra-test-source styling.theme.hue.invert
 /**
  * Inverts a hue value for complementary color generation.
  *
@@ -176,7 +177,6 @@ export function colors(hue: number | null, opts: ColorGenOpts = {}): [ColorScale
  *
  * @return The hue rotated by 150 degrees within the 0–300 scale, or `null` to preserve grayscale mode.
  */
-// @terra-test-source styling.theme.hue.invert
 export function invert(hue: number | null): number | null {
 	if (hue === null) return null;
 	hue = 300 / 2 + hue;
@@ -184,6 +184,7 @@ export function invert(hue: number | null): number | null {
 	return hue;
 }
 
+// @terra-test-source styling.theme.hue.is-dark-mode
 /**
  * Resolves the active document theme, allowing an explicit class to override the system preference.
  *
@@ -191,7 +192,6 @@ export function invert(hue: number | null): number | null {
  *
  * @return `true` when an explicit dark theme is active or the browser prefers dark mode; otherwise `false`.
  */
-// @terra-test-source styling.theme.hue.is-dark-mode
 export function isDarkMode(scope?: HTMLElement): boolean {
 	if (typeof document === 'undefined') return false;
 	const scopedTheme = scope?.closest('.dark, .light');
@@ -202,6 +202,7 @@ export function isDarkMode(scope?: HTMLElement): boolean {
 	return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+// @terra-test-source styling.theme.hue.style
 /**
  * Creates server-renderable palette variables for a hue.
  *
@@ -212,7 +213,6 @@ export function isDarkMode(scope?: HTMLElement): boolean {
  *
  * @return Inline CSS variables containing both complete palettes.
  */
-// @terra-test-source styling.theme.hue.style
 export function hueStyle(hue: number | null): Record<string, string> {
 	const [primary, baseGray] = colors(hue);
 	const [secondary, gray] = hue === null ? [baseGray, baseGray] : colors(invert(hue));
@@ -229,6 +229,7 @@ export function hueStyle(hue: number | null): Record<string, string> {
 	return style;
 }
 
+// @terra-test-source styling.theme.hue.apply
 /**
  * Applies a hue palette to the current document or a scoped element and notifies live consumers.
  *
@@ -237,7 +238,6 @@ export function hueStyle(hue: number | null): Record<string, string> {
  *
  * @return Resolves after the primary, secondary, and grayscale CSS variables are updated and change events are dispatched.
  */
-// @terra-test-source styling.theme.hue.apply
 export function applyHue(hue: number | null, scope?: HTMLElement): void {
 	if (typeof document === 'undefined') return;
 	const [primary, baseGray] = colors(hue);
@@ -270,6 +270,7 @@ export function applyHue(hue: number | null, scope?: HTMLElement): void {
 	document.dispatchEvent(new CustomEvent('docs:hue-change', { detail: { hue } }));
 }
 
+// @terra-test-source styling.theme.hue.flatten
 /**
  * Flattens color scales into a flat object for CSS variable definition.
  *
@@ -279,10 +280,10 @@ export function applyHue(hue: number | null, scope?: HTMLElement): void {
  *
  * @return Flattened object with color variable names as keys
  */
-// @terra-test-source styling.theme.hue.flatten
 export function flattenColors(scheme: string, colors: ColorScales, prefix: boolean = false): Record<string, string> {
 	const { light, dark } = colors;
 
+	// @terra-test-source styling.theme.hue.flatten.reduce
 	/**
 	 * Flattens a color theme into CSS custom property names.
 	 *
@@ -291,7 +292,6 @@ export function flattenColors(scheme: string, colors: ColorScales, prefix: boole
 	 *
 	 * @return Flattened CSS variables map.
 	 */
-	// @terra-test-source styling.theme.hue.flatten.reduce
 	function reduce(theme: ArrayOf12<string>, id: string) {
 		const flattened: Record<string, string> = {};
 		for (let index = 0; index < theme.length; index++) flattened[`${prefix ? '--' : ''}${scheme}${id}${index + 1}`] = theme[index]!;
@@ -300,6 +300,7 @@ export function flattenColors(scheme: string, colors: ColorScales, prefix: boole
 	return { ...reduce(light, 'Light'), ...reduce(dark, 'Dark') };
 }
 
+// @terra-test-source styling.theme.hue.radix-scales
 /**
  * Gets scales.
  *
@@ -308,7 +309,6 @@ export function flattenColors(scheme: string, colors: ColorScales, prefix: boole
  *
  * @return Records containing Radix UI scales.
  */
-// @terra-test-source styling.theme.hue.radix-scales
 function getScales(theme: 'light' | 'dark', grayOnly = false) {
 	const key = `${theme}${grayOnly ? 'Gray' : ''}`;
 	if (SCALES_CACHE[key]) return SCALES_CACHE[key];
@@ -351,6 +351,7 @@ function getScales(theme: 'light' | 'dark', grayOnly = false) {
 	return result;
 }
 
+// @terra-test-source styling.theme.hue.oklab-distance
 /**
  * Resolves the OKLab representation of a Color, caching the result to avoid
  * redundant color space conversions.
@@ -359,7 +360,6 @@ function getScales(theme: 'light' | 'dark', grayOnly = false) {
  *
  * @return The cached OKLab color value used by perceptual-distance calculations.
  */
-// @terra-test-source styling.theme.hue.oklab-distance
 function getOklab(color: Color): Color {
 	let cached = OKLAB_CACHE.get(color);
 	if (!cached) {
@@ -369,6 +369,7 @@ function getOklab(color: Color): Color {
 	return cached;
 }
 
+// @terra-test-source styling.theme.hue.oklab-distance.delta
 /**
  * Calculates Delta E OK color difference between two colors using their OKLab coordinates.
  * This is mathematically equivalent to color.deltaEOK(other) but significantly faster
@@ -379,7 +380,6 @@ function getOklab(color: Color): Color {
  *
  * @return The Euclidean distance between the colors in OKLab space.
  */
-// @terra-test-source styling.theme.hue.oklab-distance.delta
 function deltaEOKFast(c1: Color, c2: Color): number {
 	const [l1, a1, b1] = getCoords(getOklab(c1));
 	const [l2, a2, b2] = getCoords(getOklab(c2));
@@ -390,6 +390,7 @@ function deltaEOKFast(c1: Color, c2: Color): number {
 MAIN FUNCTION
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.theme.hue.internal.get-alpha-srgb-colors
 /**
  * Produces alpha-blended sRGB colors for one twelve-step palette.
  *
@@ -398,13 +399,13 @@ MAIN FUNCTION
  *
  * @return Twelve sRGB color strings with their resolved alpha values.
  */
-// @terra-test-source styling.theme.hue.internal.get-alpha-srgb-colors
 function getAlphaSrgbColors(colors: ArrayOf12<string>, background: string): ArrayOf12<string> {
 	const results: string[] = [];
 	for (const color of colors) results.push(getAlphaColorSrgb(color, background));
 	return results as ArrayOf12<string>;
 }
 
+// @terra-test-source styling.theme.hue.internal.get-alpha-p3-colors
 /**
  * Produces alpha-blended Display-P3 colors for one twelve-step palette.
  *
@@ -413,13 +414,13 @@ function getAlphaSrgbColors(colors: ArrayOf12<string>, background: string): Arra
  *
  * @return Twelve Display-P3 color strings with their resolved alpha values.
  */
-// @terra-test-source styling.theme.hue.internal.get-alpha-p3-colors
 function getAlphaP3Colors(colors: ArrayOf12<string>, background: string): ArrayOf12<string> {
 	const results: string[] = [];
 	for (const color of colors) results.push(getAlphaColorP3(color, background));
 	return results as ArrayOf12<string>;
 }
 
+// @terra-test-source styling.theme.hue.palette-generation
 /**
  * Generates a complete color system based on Radix UI color scales with custom accent and gray
  * colors. Uses lazy getters to avoid expensive calculations for unused color variants.
@@ -431,7 +432,6 @@ function getAlphaP3Colors(colors: ArrayOf12<string>, background: string): ArrayO
  *
  * @return Complete light/dark color scales with hex and wide-gamut variants, including text and hover colors.
  */
-// @terra-test-source styling.theme.hue.palette-generation
 function genRadixColors({
 	appearance,
 	hoverLightnessShift = 0.03,
@@ -490,6 +490,7 @@ function genRadixColors({
 	for (const color of asColors) asHex.push(color.to('srgb').toString({ format: 'hex' }));
 	for (const color of gsColors) gsHex.push(color.to('srgb').toString({ format: 'hex' }));
 
+	// @terra-test-source styling.theme.hue.radix-triplet
 	/**
 	 * To rgb triplet.
 	 *
@@ -497,7 +498,6 @@ function genRadixColors({
 	 *
 	 * @return space-delimited RGB triplet string.
 	 */
-	// @terra-test-source styling.theme.hue.radix-triplet
 	function toRgbTriplet(c: Color) {
 		const channels: number[] = [];
 		for (const val of getCoords(c.to('srgb').toGamut({ method: 'css' }))) {
@@ -513,119 +513,120 @@ function genRadixColors({
 		gsRgb: gsColors.map(toRgbTriplet) as ArrayOf12<string>,
 		bg: bgHex,
 
+		// @terra-test-source styling.theme.hue.internal.as-alpha
 		/**
 		 * Returns alpha-blended sRGB accents.
 		 *
 		 * @return Twelve sRGB hex colors with alpha, composited over the generated background.
 		 */
-		// @terra-test-source styling.theme.hue.internal.as-alpha
 		get asAlpha() {
 			return getAlphaSrgbColors(asHex, bgHex);
 		},
 
+		// @terra-test-source styling.theme.hue.internal.as-wide-gamut
 		/**
 		 * Returns wide-gamut accent tones in OKLCH form.
 		 *
 		 * @return Twelve CSS OKLCH color strings for the accent scale.
 		 */
-		// @terra-test-source styling.theme.hue.internal.as-wide-gamut
 		get asWideGamut() {
 			return asColors.map(toOklchString) as ArrayOf12<string>;
 		},
 
+		// @terra-test-source styling.theme.hue.internal.as-alpha-wide-gamut
 		/**
 		 * Returns alpha-blended wide-gamut accents.
 		 *
 		 * @return Twelve Display-P3 color strings with alpha for the accent scale.
 		 */
-		// @terra-test-source styling.theme.hue.internal.as-alpha-wide-gamut
 		get asAlphaWideGamut() {
 			return getAlphaP3Colors(asHex, bgHex);
 		},
 
+		// @terra-test-source styling.theme.hue.internal.accent-contrast
 		/**
 		 * Returns the accent contrast color.
 		 *
 		 * @return The accent's sRGB hex contrast color.
 		 */
-		// @terra-test-source styling.theme.hue.internal.accent-contrast
 		get accentContrast() {
 			return accentContrastColor.to('srgb').toString({ format: 'hex' });
 		},
 
+		// @terra-test-source styling.theme.hue.internal.accent-surface
 		/**
 		 * Returns a surface tint derived from the accent palette.
 		 *
 		 * @return An alpha-blended sRGB hex tint based on accent step 2.
 		 */
-		// @terra-test-source styling.theme.hue.internal.accent-surface
 		get accentSurface() {
 			return appearance === 'light' ? getAlphaColorSrgb(asHex[1], bgHex, 0.8) : getAlphaColorSrgb(asHex[1], bgHex, 0.5);
 		},
 
+		// @terra-test-source styling.theme.hue.internal.accent-surface-wide-gamut
 		/**
 		 * Returns a wide-gamut surface tint derived from the accent palette.
 		 *
 		 * @return An alpha-blended Display-P3 tint based on accent step 2.
 		 */
-		// @terra-test-source styling.theme.hue.internal.accent-surface-wide-gamut
 		get accentSurfaceWideGamut() {
 			const asWideGamut = this.asWideGamut;
 			return appearance === 'light' ? getAlphaColorP3(asWideGamut[1], bgHex, 0.8) : getAlphaColorP3(asWideGamut[1], bgHex, 0.5);
 		},
 
+		// @terra-test-source styling.theme.hue.internal.gs-alpha
 		/**
 		 * Returns alpha-blended gray scale swatches.
 		 *
 		 * @return Twelve sRGB hex colors with alpha, composited over the generated background.
 		 */
-		// @terra-test-source styling.theme.hue.internal.gs-alpha
 		get gsAlpha() {
 			return getAlphaSrgbColors(gsHex, bgHex);
 		},
 
+		// @terra-test-source styling.theme.hue.internal.gs-wide-gamut
 		/**
 		 * Returns wide-gamut gray scale swatches.
 		 *
 		 * @return Twelve CSS OKLCH color strings for the gray scale.
 		 */
-		// @terra-test-source styling.theme.hue.internal.gs-wide-gamut
 		get gsWideGamut() {
 			return gsColors.map(toOklchString) as ArrayOf12<string>;
 		},
 
+		// @terra-test-source styling.theme.hue.internal.gs-alpha-wide-gamut
 		/**
 		 * Returns alpha-blended wide-gamut gray scale swatches.
 		 *
 		 * @return Twelve Display-P3 color strings with alpha for the gray scale.
 		 */
-		// @terra-test-source styling.theme.hue.internal.gs-alpha-wide-gamut
 		get gsAlphaWideGamut() {
 			return getAlphaP3Colors(gsHex, bgHex);
 		},
 
+		// @terra-test-source styling.theme.hue.internal.gray-surface
 		/**
 		 * Returns the default gray surface color.
 		 *
 		 * @return The appearance-specific gray surface color as an alpha color string.
 		 */
-		// @terra-test-source styling.theme.hue.internal.gray-surface
 		get graySurface() {
 			return appearance === 'light' ? '#ffffffcc' : 'rgba(0, 0, 0, 0.05)';
 		},
 
+		// @terra-test-source styling.theme.hue.internal.gray-surface-wide-gamut
 		/**
 		 * Returns a wide-gamut gray surface tint.
 		 *
 		 * @return The appearance-specific gray surface as a Display-P3 color string with alpha.
 		 */
-		// @terra-test-source styling.theme.hue.internal.gray-surface-wide-gamut
 		get graySurfaceWideGamut() {
 			return appearance === 'light' ? 'color(display-p3 1 1 1 / 80%)' : 'color(display-p3 0 0 0 / 5%)';
 		},
 	};
 }
 
+// @terra-test-source styling.theme.hue.palette-generation.scale
 /**
  * Derives a Radix scale that most closely matches a src color.
  *
@@ -635,7 +636,6 @@ function genRadixColors({
  *
  * @return resolved value.
  */
-// @terra-test-source styling.theme.hue.palette-generation.scale
 function getScaleFromColor(src: Color, scales: Record<string, ArrayOf12<Color>>, bgColor: Color) {
 	// Find the closest color within each scale in a single pass to reduce sorting overhead.
 	const list: { scale: string; dist: number; color: Color }[] = [];
@@ -759,6 +759,7 @@ function getScaleFromColor(src: Color, scales: Record<string, ArrayOf12<Color>>,
 	return scale;
 }
 
+// @terra-test-source styling.theme.hue.internal.get-text-color
 /**
  * Resolves a legible text color against a given OKLCH bg.
  *
@@ -766,7 +767,6 @@ function getScaleFromColor(src: Color, scales: Record<string, ArrayOf12<Color>>,
  *
  * @return resolved value.
  */
-// @terra-test-source styling.theme.hue.internal.get-text-color
 function getTextColor(bg: Color) {
 	const white = new Color('oklch', [1, 0, 0]);
 	if (Math.abs(white.contrastAPCA(bg)) < 40) {
@@ -779,6 +779,7 @@ function getTextColor(bg: Color) {
 // tgt = bg * (1 - alpha) + fg * alpha
 // alpha = (tgt - bg) / (fg - bg)
 // Expects 0-1 numbers for the RGB channels
+// @terra-test-source styling.theme.hue.internal.get-alpha-color
 /**
  * Calcs a semi-transparent fg color that blends to a tgt RGB value.
  *
@@ -790,7 +791,6 @@ function getTextColor(bg: Color) {
  *
  * @return resolved value.
  */
-// @terra-test-source styling.theme.hue.internal.get-alpha-color
 function getAlphaColor(tRgb: number[], bgRgb: number[], rgbPrecision: number, alphaPrecision: number, tAlpha?: number) {
 	const scaledTgt: number[] = [];
 	const scaledBackground: number[] = [];
@@ -820,6 +820,7 @@ function getAlphaColor(tRgb: number[], bgRgb: number[], rgbPrecision: number, al
 		return [V, V, V, alphaR] as const;
 	}
 
+	// @terra-test-source styling.theme.hue.internal.clamp-rgb
 	/**
 	 * Clamps rgb.
 	 *
@@ -827,7 +828,6 @@ function getAlphaColor(tRgb: number[], bgRgb: number[], rgbPrecision: number, al
 	 *
 	 * @return Clamped numeric value.
 	 */
-	// @terra-test-source styling.theme.hue.internal.clamp-rgb
 	function clampRgb(n: number) {
 		return isNaN(n) ? 0 : Math.min(rgbPrecision, Math.max(0, n));
 	}
@@ -862,6 +862,7 @@ function getAlphaColor(tRgb: number[], bgRgb: number[], rgbPrecision: number, al
 
 // Important – I empirically discovered that this rounding is how the browser actually overlays
 // transparent RGB bits over each other. It does NOT round the whole result altogether.
+// @terra-test-source styling.theme.hue.internal.blend-alpha
 /**
  * Blends a fg channel over a bg channel using the supplied alpha.
  *
@@ -872,12 +873,12 @@ function getAlphaColor(tRgb: number[], bgRgb: number[], rgbPrecision: number, al
  *
  * @return blend Alpha.
  */
-// @terra-test-source styling.theme.hue.internal.blend-alpha
 function blendAlpha(fg: number, alpha: number, bg: number, round = true) {
 	if (round) return Math.round(bg * (1 - alpha)) + Math.round(fg * alpha);
 	return bg * (1 - alpha) + fg * alpha;
 }
 
+// @terra-test-source styling.theme.hue.internal.get-alpha-color-srgb
 /**
  * Produces an sRGB hex string with alpha that visually matches the tgt on the bg.
  *
@@ -887,7 +888,6 @@ function blendAlpha(fg: number, alpha: number, bg: number, round = true) {
  *
  * @return resolved value.
  */
-// @terra-test-source styling.theme.hue.internal.get-alpha-color-srgb
 function getAlphaColorSrgb(tColor: string, bgColor: string, tAlpha?: number) {
 	const [r, g, b, a] = getAlphaColor(getCoords(new Color(tColor).to('srgb')), getCoords(new Color(bgColor).to('srgb')), 255, 255, tAlpha);
 	const hex = new Color('srgb', [r, g, b], a).toString({ format: 'hex' });
@@ -908,6 +908,7 @@ function getAlphaColorSrgb(tColor: string, bgColor: string, tAlpha?: number) {
 	return hex;
 }
 
+// @terra-test-source styling.theme.hue.internal.get-alpha-color-p3
 /**
  * Produces a Display-P3 color string with alpha that matches the tgt on the bg.
  *
@@ -917,7 +918,6 @@ function getAlphaColorSrgb(tColor: string, bgColor: string, tAlpha?: number) {
  *
  * @return resolved value.
  */
-// @terra-test-source styling.theme.hue.internal.get-alpha-color-p3
 function getAlphaColorP3(tColor: string, bgColor: string, tAlpha?: number) {
 	const [r, g, b, a] = getAlphaColor(
 		getCoords(new Color(tColor).to('p3')),
@@ -933,6 +933,7 @@ function getAlphaColorP3(tColor: string, bgColor: string, tAlpha?: number) {
 	return new Color('p3', [r, g, b], a).toString({ precision: 4 }).replace('color(p3 ', 'color(display-p3 ');
 }
 
+// @terra-test-source styling.theme.hue.palette-generation.progression
 /**
  * Transposes a numeric progression to start from a different value using a bezier curve.
  *
@@ -942,7 +943,6 @@ function getAlphaColorP3(tColor: string, bgColor: string, tAlpha?: number) {
  *
  * @return Transposed array with new starting point
  */
-// @terra-test-source styling.theme.hue.palette-generation.progression
 function transposeProgressionStart(to: number, arr: number[], curve: [number, number, number, number]) {
 	const first = arr[0];
 	if (first === undefined) return [];
@@ -957,6 +957,7 @@ function transposeProgressionStart(to: number, arr: number[], curve: [number, nu
 
 // Convert to OKLCH string with percentage for the lightness channel
 // https://github.com/radix-ui/themes/issues/420
+// @terra-test-source styling.theme.hue.internal.to-oklch-string
 /**
  * Formats an OKLCH color instance into a CSS-ready string with percent lightness.
  *
@@ -964,7 +965,6 @@ function transposeProgressionStart(to: number, arr: number[], curve: [number, nu
  *
  * @return Oklch String.
  */
-// @terra-test-source styling.theme.hue.internal.to-oklch-string
 function toOklchString(c: Color) {
 	// prettier-ignore
 	return c.to('oklch').toString({ precision: 4 }).replace(/(\S+)(.+)/, `oklch(${+(getCoords(c)[0] * 100).toFixed(1)}%$2`);

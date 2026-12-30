@@ -20,6 +20,7 @@ import type { ToasterProps } from 'sonner';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.sonner.toaster
 /**
  * Renders Sonner notifications with shared palette defaults and Carbon status icons.
  *
@@ -27,7 +28,6 @@ COMPONENTS
  *
  * @return The configured Sonner notification renderer.
  */
-// @terra-test-source styling.components.ui.sonner.toaster
 function Toaster(settings: ToasterProps): React.JSX.Element {
 	return (
 		<Sonner

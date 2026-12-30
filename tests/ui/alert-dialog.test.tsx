@@ -3,9 +3,16 @@
  * Covers the alert-dialog wrappers through the public UI package API.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -22,6 +29,10 @@ import {
 function propsOf(element: React.ReactElement): Record<string, unknown> {
 	return element.props as Record<string, unknown>;
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.alert-dialog.root
 test('alert dialog root adds its slot and forwards root props', () => {
@@ -90,7 +101,7 @@ test('alert dialog composition renders portal, overlay, sized content, and seman
 			children: 'Delete course?',
 		}),
 	);
-	const description = propsOf(
+	const desc = propsOf(
 		AlertDialogDescription({
 			className: 'description-extra',
 			id: 'confirm-copy',
@@ -104,9 +115,9 @@ test('alert dialog composition renders portal, overlay, sized content, and seman
 	assert.equal(title['data-slot'], 'alert-dialog-title');
 	assert.equal(title.id, 'confirm-title');
 	assert.match(String(title.className), /title-extra/u);
-	assert.equal(description['data-slot'], 'alert-dialog-description');
-	assert.equal(description.id, 'confirm-copy');
-	assert.match(String(description.className), /description-extra/u);
+	assert.equal(desc['data-slot'], 'alert-dialog-description');
+	assert.equal(desc.id, 'confirm-copy');
+	assert.match(String(desc.className), /description-extra/u);
 });
 
 // @terra-test-id styling.components.ui.alert-dialog.action

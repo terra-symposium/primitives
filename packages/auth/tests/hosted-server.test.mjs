@@ -50,16 +50,16 @@ test('hosted Docs forwards Better Auth routes to the supplied auth instance', as
 	let observed;
 	const runtime = {
 		auth: {
-			handler(request) {
-				observed = request;
+			handler(req) {
+				observed = req;
 				return Response.json({ ok: true });
 			},
 		},
 		config: { auth: {} },
 		providerIds: {},
 	};
-	const request = new Request('http://localhost/api/auth/get-session');
-	const response = await handleHostedDocsAuthRequest(request, runtime);
-	assert.equal(response.status, 200);
+	const req = new Request('http://localhost/api/auth/get-session');
+	const res = await handleHostedDocsAuthRequest(req, runtime);
+	assert.equal(res.status, 200);
 	assert.equal(new URL(observed.url).pathname, '/api/auth/get-session');
 });

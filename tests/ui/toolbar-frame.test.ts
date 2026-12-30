@@ -1,11 +1,23 @@
 /**
  * tests/ui/toolbar-frame.test.ts
+ * Verifies the contract: public DocsToolbarFrame wraps toolbar content in the shared sticky Docs frame.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.docs.toolbar-frame.render
 test('public DocsToolbarFrame wraps toolbar content in the shared sticky Docs frame', async () => {

@@ -38,6 +38,7 @@ type CheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Roo
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.checkbox.update-value
 // hygiene-ignore single-use -- Keep updateCheckboxValue as a named declaration so its authored TSDoc stays attached. TSDoc: Writes a checkbox change to the form before notifying the caller.
 /**
  * Writes a checkbox change to the form before notifying the caller.
@@ -49,7 +50,6 @@ COMPONENTS
  *
  * @return Nothing; form state and the caller callback receive the change.
  */
-// @terra-test-source styling.components.ui.checkbox.update-value
 function updateCheckboxVal(
 	next: Parameters<NonNullable<React.ComponentProps<typeof CheckboxPrimitive.Root>['onCheckedChange']>>[0],
 	name: string | undefined,
@@ -65,6 +65,7 @@ function updateCheckboxVal(
 	onCheckedChange?.(next);
 }
 
+// @terra-test-source styling.components.ui.checkbox.render
 // hygiene-ignore single-use -- Keep renderCheckbox as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a controlled or form-registered Radix checkbox.
 /**
  * Renders a controlled or form-registered Radix checkbox.
@@ -74,17 +75,16 @@ function updateCheckboxVal(
  *
  * @return A themed checkbox with form synchronization when available.
  */
-// @terra-test-source styling.components.ui.checkbox.render
 function renderCheckbox(checkboxProps: CheckboxProps, ref: React.ForwardedRef<React.ElementRef<typeof CheckboxPrimitive.Root>>): React.JSX.Element {
 	const { className, name, checked, defaultChecked, onCheckedChange, ...props } = checkboxProps;
 	const form = useOptionalFormCtx<FieldValues>();
 	const formChecked = form && name ? form.watch(name) : undefined;
 
+	// @terra-test-source styling.components.ui.checkbox.initialize-form-value
 	// hygiene-ignore single-use -- Keep initializeFormValue as a named declaration so its authored TSDoc stays attached. TSDoc: Seeds a registered checkbox from its initial value without marking it dirty.
 	/**
 	 * Seeds a registered checkbox from its initial value without marking it dirty.
 	 */
-	// @terra-test-source styling.components.ui.checkbox.initialize-form-value
 	function initFormVal(): void {
 		const initialVal = checked ?? defaultChecked;
 		if (!form || !name || typeof initialVal !== 'boolean' || form.getValues(name) !== undefined) return;
@@ -92,6 +92,7 @@ function renderCheckbox(checkboxProps: CheckboxProps, ref: React.ForwardedRef<Re
 	}
 	React.useEffect(initFormVal, [form, name, checked, defaultChecked]);
 
+	// @terra-test-source styling.components.ui.checkbox.handle-change
 	// hygiene-ignore single-use -- Keep handleCheckedChange as a named declaration so its authored TSDoc stays attached. TSDoc: Persists the Radix state and notifies the optional caller callback.
 	/**
 	 * Persists the Radix state and notifies the optional caller callback.
@@ -100,7 +101,6 @@ function renderCheckbox(checkboxProps: CheckboxProps, ref: React.ForwardedRef<Re
 	 *
 	 * @return Nothing; the form and caller receive the value in order.
 	 */
-	// @terra-test-source styling.components.ui.checkbox.handle-change
 	function handleCheckedChange(next: Parameters<NonNullable<React.ComponentProps<typeof CheckboxPrimitive.Root>['onCheckedChange']>>[0]): void {
 		updateCheckboxVal(next, name, form, onCheckedChange);
 	}
@@ -130,6 +130,7 @@ function renderCheckbox(checkboxProps: CheckboxProps, ref: React.ForwardedRef<Re
 const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, CheckboxProps>(renderCheckbox);
 
 // @terra-test-source styling.components.ui.checkbox.indicator
+// @terra-test-source styling.components.ui.checkbox.indicator
 // hygiene-ignore single-use -- Keep renderCheckboxIndicator as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the optional checkbox icon or mark inside Radix's indicator slot.
 /**
  * Renders the optional checkbox icon or mark inside Radix's indicator slot.
@@ -139,7 +140,6 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
  *
  * @return The centered checkbox indicator.
  */
-// @terra-test-source styling.components.ui.checkbox.indicator
 function renderCheckboxIndicator(
 	indicatorProps: React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Indicator>,
 	ref: React.ForwardedRef<React.ElementRef<typeof CheckboxPrimitive.Indicator>>,

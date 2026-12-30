@@ -1,10 +1,24 @@
-/** Tests public ResizableGrip separator semantics and optional visual handle. */
+/**
+ * tests/ui/resizable.test.ts
+ * Tests public ResizableGrip separator semantics and optional visual handle.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { ResizableGrip } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.resizable.grip
 test('ResizableGrip exposes a vertical separator and optional decorative grip', () => {

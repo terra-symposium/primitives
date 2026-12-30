@@ -3,13 +3,16 @@
  * Covers context-menu wrapper output and forwarded component contracts.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { it } from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import {
 	CtxMenuCheckboxItem as ContextMenuCheckboxItem,
 	CtxMenuContent as ContextMenuContent,
@@ -22,15 +25,21 @@ import {
 	CtxMenuSubTrigger as ContextMenuSubTrigger,
 } from '../../src/components/ui/context-menu.js';
 
-/** Props observed from the real wrapped element, with children kept as React nodes. */
+/**
+ * Props observed from the real wrapped element, with children kept as React nodes.
+ */
 type Props = { children?: React.ReactNode; [key: string]: unknown };
 
-/** Reads an actual element produced by the component under test. */
+/**
+ * Reads an actual element produced by the component under test.
+ */
 function propsOf(element: React.ReactElement): Props {
 	return element.props as Props;
 }
 
-/** Invokes the actual forwardRef renderer to inspect its composed output. */
+/**
+ * Invokes the actual forwardRef renderer to inspect its composed output.
+ */
 function renderForwarded(component: unknown, props: Props): React.ReactElement<Props> {
 	return (
 		component as {
@@ -38,6 +47,10 @@ function renderForwarded(component: unknown, props: Props): React.ReactElement<P
 		}
 	).render(props, null);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.context-menu.sub-trigger
 // @terra-test-id styling.components.ui.context-menu.sub-content

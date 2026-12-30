@@ -47,6 +47,7 @@ COMPONENTS
 const VariantCtx = React.createContext<Variant>('default');
 VariantCtx.displayName = 'AccordionVariantContext';
 
+// @terra-test-source styling.components.ui.accordion.variant
 /**
  * Resolves an item's explicit size variant or the nearest accordion default.
  *
@@ -54,13 +55,13 @@ VariantCtx.displayName = 'AccordionVariantContext';
  *
  * @return Accordion class variants for item, trigger, and content.
  */
-// @terra-test-source styling.components.ui.accordion.variant
 function useAccordionVariant(variant?: Variant): (typeof ACCORDION_VARIANT_CLASSES)[Variant] {
 	// hygiene-ignore single-use -- Keep useContext at this unconditional hook position before variant lookup.
 	const ctxVariant = React.useContext(VariantCtx);
 	return ACCORDION_VARIANT_CLASSES[variant ?? ctxVariant];
 }
 
+// @terra-test-source styling.components.ui.accordion.item-render
 // hygiene-ignore single-use -- Keep AccordionItemRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders an accordion item with the active variant's item spacing.
 /**
  * Renders an accordion item with the active variant's item spacing.
@@ -70,7 +71,6 @@ function useAccordionVariant(variant?: Variant): (typeof ACCORDION_VARIANT_CLASS
  *
  * @return A bordered accordion item container.
  */
-// @terra-test-source styling.components.ui.accordion.item-render
 function AccordionItemRender(
 	itemProps: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item> & {
 		variant?: Variant;
@@ -95,6 +95,7 @@ const AccordionItem = React.forwardRef<
 	}
 >(AccordionItemRender);
 
+// @terra-test-source styling.components.ui.accordion.trigger-render
 // hygiene-ignore single-use -- Keep AccordionTriggerRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a trigger and its disclosure icon using the active variant.
 /**
  * Renders a trigger and its disclosure icon using the active variant.
@@ -104,7 +105,6 @@ const AccordionItem = React.forwardRef<
  *
  * @return An accordion header containing the trigger and disclosure icon.
  */
-// @terra-test-source styling.components.ui.accordion.trigger-render
 function AccordionTriggerRender(
 	triggerProps: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & {
 		variant?: Variant;
@@ -144,6 +144,7 @@ const AccordionTrigger = React.forwardRef<
 	}
 >(AccordionTriggerRender);
 
+// @terra-test-source styling.components.ui.accordion.content-render
 // hygiene-ignore single-use -- Keep AccordionContentRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the expandable content region using the active variant's spacing.
 /**
  * Renders the expandable content region using the active variant's spacing.
@@ -153,7 +154,6 @@ const AccordionTrigger = React.forwardRef<
  *
  * @return An animated accordion content region.
  */
-// @terra-test-source styling.components.ui.accordion.content-render
 function AccordionContentRender(
 	contentProps: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content> & {
 		variant?: Variant;
@@ -192,6 +192,7 @@ const AccordionContent = React.forwardRef<
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.accordion.root
 /**
  * Renders an accordion root with optional size variant ctx.
  *
@@ -201,7 +202,6 @@ HELPERS
  *
  * @return Accordion root element.
  */
-// @terra-test-source styling.components.ui.accordion.root
 function Accordion({
 	variant = 'default',
 	className,

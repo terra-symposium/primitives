@@ -1,5 +1,6 @@
 /**
  * tests/ui/variants.test.ts
+ * Verifies the contract: shared UI variant contracts.
  */
 
 /*//////////////////////////////////////////////////

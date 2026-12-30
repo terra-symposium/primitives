@@ -17,7 +17,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // COMPONENTS
 import { AuthField, AuthForm, AuthCodeField, AuthLinkButton, AuthMessage, AuthSocialButtons, AuthSubmitButton } from '@terra-symposium/auth/ui';
 
-/** Renders the reusable staged email, password, OTP, and provider form. */
+/**
+ * Renders the reusable staged email, password, OTP, and provider form.
+ */
 export function renderAuthForm({ providers = [] } = {}) {
 	const field = (id, label, props = {}) => createElement(AuthField, { id, label, ...props });
 	return renderToStaticMarkup(
@@ -42,18 +44,24 @@ export function renderAuthForm({ providers = [] } = {}) {
 	);
 }
 
-/** Renders the registration link below the sign-in dialog when registration is enabled. */
+/**
+ * Renders the registration link below the sign-in dialog when registration is enabled.
+ */
 export function renderAuthFooter({ registrationEnabled = true } = {}) {
 	if (!registrationEnabled) return '';
 	return renderToStaticMarkup(createElement('footer', { className: 'auth-footer' }, createElement(AuthLinkButton, { id: 'auth-toggle', className: 'justify-center' }, 'Create an account')));
 }
 
-/** Renders the shared accessible auth error alert. */
+/**
+ * Renders the shared accessible auth error alert.
+ */
 export function renderAuthError() {
 	return renderToStaticMarkup(createElement(AuthMessage, { error: '__AUTH_ERROR_MESSAGE__' }));
 }
 
-/** Escapes untrusted text before inserting it into rendered markup. */
+/**
+ * Escapes untrusted text before inserting it into rendered markup.
+ */
 function html(val) {
 	return String(val ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }
@@ -66,6 +74,7 @@ function html(val) {
  * @param {object} options.config Resolved package auth configuration.
  * @param {string[]} [options.stylesheets] Stylesheet links included on the page.
  * @param {string} [options.themeStyle] Generated inline theme declarations.
+ *
  * @returns {string} Complete HTML document for the auth page.
  */
 export function renderDocsAuthPage({ appName = 'Docs', config: cfg, stylesheets: stylesheetPaths = [], themeStyle = '' } = {}) {
@@ -74,7 +83,7 @@ export function renderDocsAuthPage({ appName = 'Docs', config: cfg, stylesheets:
 	const form = renderAuthForm({ providers: enabledProviders });
 	const errTemplate = JSON.stringify(renderAuthError());
 	const footer = renderAuthFooter({ registrationEnabled: cfg.registrationEnabled });
-	const stylesheets = stylesheetPaths.map(path => `<link rel="stylesheet" href="${html(path)}">`).join('');
+	const stylesheets = stylesheetPaths.map(p => `<link rel="stylesheet" href="${html(p)}">`).join('');
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · ${html(appName)}</title>${stylesheets}<style>
     html,body{min-height:100%;margin:0}.auth-gate{min-height:100vh;display:grid;place-items:center;padding:1.5rem;box-sizing:border-box}.auth-dialog{box-sizing:border-box;width:min(100%,28rem);padding:2rem;border:1px solid rgb(var(--primary-6));border-radius:1.25rem;background:rgb(var(--primary-1));color:rgb(var(--primary-12));box-shadow:0 1rem 3rem rgba(25,40,28,.16)}.auth-dialog h1{margin:0 0 .5rem;font-size:1.75rem;font-weight:650}.auth-dialog p{line-height:1.5}.auth-form{gap:1rem}.auth-name-field,.auth-code-field{display:none}.auth-form[data-mode="sign-up"] .auth-name-field,.auth-form[data-mode="verify"] .auth-code-field{display:block}.auth-form[data-mode="verify"] .auth-name-field,.auth-form[data-mode="verify"] .auth-password-field,.auth-form[data-mode="verify"] #auth-toggle{display:none}#auth-providers button{width:100%}.auth-flow-message{min-height:1.5rem;margin:.5rem 0 0;color:rgb(var(--primary-11));font-size:.9rem}
 

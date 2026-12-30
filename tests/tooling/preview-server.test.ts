@@ -3,6 +3,11 @@
  * Exercises the built docs preview server over HTTP.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -26,6 +31,10 @@ async function unusedPort() {
 	return port;
 }
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id styling.scripts.serve-docs-preview.handle-request.http
 // @terra-test-id styling.scripts.serve-docs-preview.log-started.http
 // @terra-test-id styling.scripts.serve-docs-preview.resolve-file.http
@@ -43,19 +52,19 @@ test('preview server streams built files, handles HEAD and invalid paths, and re
 	child.stderr.setEncoding('utf8').on('data', chunk => (stderr += chunk));
 	const base = `http://127.0.0.1:${port}`;
 	try {
-		let response: Response | undefined;
+		let res: Response | undefined;
 		for (let attempt = 0; attempt < 40; attempt++) {
 			try {
-				response = await fetch(`${base}/`);
+				res = await fetch(`${base}/`);
 				break;
 			} catch {
 				await new Promise(res => setTimeout(res, 50));
 			}
 		}
-		assert(response, stderr || 'preview server did not become reachable');
-		assert.equal(response.status, 200);
-		assert.match(response.headers.get('content-type') ?? '', /text\/html/u);
-		assert.match(await response.text(), /<html/u);
+		assert(res, stderr || 'preview server did not become reachable');
+		assert.equal(res.status, 200);
+		assert.match(res.headers.get('content-type') ?? '', /text\/html/u);
+		assert.match(await res.text(), /<html/u);
 		assert.match(stdout, /Styling Docs preview running/u);
 
 		const head = await fetch(`${base}/`, { method: 'HEAD' });

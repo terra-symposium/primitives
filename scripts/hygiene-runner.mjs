@@ -22,7 +22,7 @@ if (packagePath.startsWith('..' + sep) || packagePath === '..') throw new Error(
 const repoPackage = packagePath === '' || packagePath === 'config';
 const baseCfg = [join(root, 'hygiene.json'), join(root, 'config/hygiene.json')].find(existsSync);
 if (!baseCfg) throw new Error(`Missing hygiene.json in ${root}`);
-const args = process.argv.slice(2).filter(arg => arg !== '--');
+const args = process.argv.slice(2).filter(a => a !== '--');
 
 if (process.env.HYGIENE_RUNNER_SCOPE_ONLY === '1') {
 	console.log(
@@ -61,22 +61,22 @@ raw.skippedFiles = [...new Set([...(raw.skippedFiles ?? []), ...genLinks])];
  * @returns Whether the command belongs to a build or test gate.
  */
 const isBuildOrTest = entry => {
-	return /(^|[^a-z])(build|test)([^a-z]|$)/.test(String(entry.name ?? '').toLowerCase()) || (entry.args ?? []).map(String).some(arg => /^(?:test(?::.*)?|build(?::.*)?|docs:build)$/.test(arg));
+	return /(^|[^a-z])(build|test)([^a-z]|$)/.test(String(entry.name ?? '').toLowerCase()) || (entry.args ?? []).map(String).some(a => /^(?:test(?::.*)?|build(?::.*)?|docs:build)$/.test(a));
 };
 const override = process.env.STANDARDS_HYGIENE_RUNNER;
 const api = override ? await import(pathToFileURL(override).href) : installedHygieneApi;
 const run = api.runHygieneFromCfg ?? api.runQualityFromCfg;
 if (typeof run !== 'function') throw new Error('Installed Terra Hygiene has no supported config runner.');
-const commandKey = api.runHygieneFromCfg ? 'hygieneCommands' : 'qualityCommands';
-raw[commandKey] = (raw.hygieneCommands ?? raw.qualityCommands ?? []).filter(e => !isBuildOrTest(e));
-delete raw[commandKey === 'hygieneCommands' ? 'qualityCommands' : 'hygieneCommands'];
-const commandIndex = args.findIndex(a => /^(?:quality|hygiene)(?::(?:all|baseline))?$/.test(a));
-if (commandIndex >= 0) args[commandIndex] = args[commandIndex].replace(/^(?:quality|hygiene)/, api.runHygieneFromCfg ? 'hygiene' : 'quality');
+const cmdKey = api.runHygieneFromCfg ? 'hygieneCommands' : 'qualityCommands';
+raw[cmdKey] = (raw.hygieneCommands ?? raw.qualityCommands ?? []).filter(e => !isBuildOrTest(e));
+delete raw[cmdKey === 'hygieneCommands' ? 'qualityCommands' : 'hygieneCommands'];
+const cmdIndex = args.findIndex(a => /^(?:quality|hygiene)(?::(?:all|baseline))?$/.test(a));
+if (cmdIndex >= 0) args[cmdIndex] = args[cmdIndex].replace(/^(?:quality|hygiene)/, api.runHygieneFromCfg ? 'hygiene' : 'quality');
 if (!repoPackage) {
 	raw.sourceRoots = [packagePath];
 	raw.includeRoots = [];
 	raw.lintRoots = [packagePath];
-	raw[commandKey] = [];
+	raw[cmdKey] = [];
 	raw.recommendationCommands = [];
 	raw.enabledChecks = {
 		...raw.enabledChecks,
@@ -93,7 +93,7 @@ const tmpDir = mkdtempSync(join(cacheRoot, 'run-'));
 const cfgPath = join(tmpDir, 'hygiene.json');
 writeFileSync(cfgPath, JSON.stringify(raw));
 try {
-	if (['quality', 'hygiene'].includes(args[commandIndex]) && !args.includes('--warn') && !args.includes('--fix') && !args.includes('--safe-fix')) args.push('--fix');
+	if (['quality', 'hygiene'].includes(args[cmdIndex]) && !args.includes('--warn') && !args.includes('--fix') && !args.includes('--safe-fix')) args.push('--fix');
 	await run(cfgPath, args);
 } finally {
 	rmSync(tmpDir, { recursive: true, force: true });

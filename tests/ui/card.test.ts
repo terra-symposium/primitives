@@ -3,15 +3,22 @@
  * Tests public Card composition, polymorphism, disclosure, and semantic parts.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardHeading, CardMeta, CardQuote, CardSummary, CardText, CardTitle } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.card.root
 test('Card becomes a noninteractive link when disabled and forwards its destination', () => {

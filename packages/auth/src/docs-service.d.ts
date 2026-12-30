@@ -15,11 +15,17 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Pool } from 'pg';
 import type { createTerraAuth } from '@terra-symposium/auth/server';
 
-/** Access levels stored for Docs accounts. */
+/**
+ * Access levels stored for Docs accounts.
+ */
 export type DocsServiceRole = 'reader' | 'editor' | 'owner';
-/** Read, write, and role-management capabilities for a Docs access level. */
+/**
+ * Read, write, and role-management capabilities for a Docs access level.
+ */
 export type DocsServiceRolePolicy = { read: boolean; write: boolean; manageUsers: boolean };
-/** Resolved configuration used by the shared Docs auth service. */
+/**
+ * Resolved configuration used by the shared Docs auth service.
+ */
 export type DocsServiceConfig = {
 	enabled: boolean;
 	secretEnv: string;
@@ -34,11 +40,17 @@ export type DocsServiceConfig = {
 	firstAccountRole: 'owner';
 	laterAccountRole: 'reader';
 };
-/** Auth instance and lifecycle for a consumer's project database connection. */
+/**
+ * Auth instance and lifecycle for a consumer's project database connection.
+ */
 export type DocsService = { auth: ReturnType<typeof createTerraAuth>; database: DatabaseSync | Pool; registrationEnabled: boolean; close: () => Promise<void> };
-/** Resolves Docs auth package settings and CI environment overrides. */
+/**
+ * Resolves Docs auth package settings and CI environment overrides.
+ */
 export function resolveDocsServiceConfig(settings?: Record<string, unknown>, env?: NodeJS.ProcessEnv): DocsServiceConfig;
-/** Opens the configured project database and creates the Docs auth service. */
+/**
+ * Opens the configured project database and creates the Docs auth service.
+ */
 export function openDocsAuthService(options: {
 	config: DocsServiceConfig;
 	baseURL: string;
@@ -47,13 +59,17 @@ export function openDocsAuthService(options: {
 	sendVerificationOTP?: (payload: { email: string; otp: string; type?: string }) => Promise<void>;
 	env?: NodeJS.ProcessEnv;
 }): Promise<DocsService>;
-/** Creates or reads the user's Docs access record. */
+/**
+ * Creates or reads the user's Docs access record.
+ */
 export function ensureDocsServiceAccess(
 	database: DatabaseSync | Pool,
 	provider: 'sqlite' | 'postgres',
 	userId: string,
 ): Promise<{ role: DocsServiceRole; warrants: Array<{ path: string; permission: 'read' | 'write' }> }>;
-/** Resolves the effective read and write access for one Docs path. */
+/**
+ * Resolves the effective read and write access for one Docs path.
+ */
 export function resolveDocsServicePathAccess(options: {
 	role: DocsServiceRole;
 	warrants?: Array<{ path: string; permission: 'read' | 'write' }>;

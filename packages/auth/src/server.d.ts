@@ -66,7 +66,9 @@ export type TerraAuthQueryable = { query: (text: string, values?: unknown[]) => 
  */
 export type TerraAuthEmailStatus = { exists: boolean; isVerified: boolean; hasPassword: boolean };
 
-/** The shared Terra Website that owns the social provider callbacks. */
+/**
+ * The shared Terra Website that owns the social provider callbacks.
+ */
 export const TERRA_AUTH_BROKER_URL: string;
 
 /**

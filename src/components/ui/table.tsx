@@ -21,6 +21,7 @@ CONFIG
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.table.root
 // hygiene-ignore single-use -- Keep renderTable as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the scrollable table wrapper and its native table element.
 /**
  * Renders the scrollable table wrapper and its native table element.
@@ -30,7 +31,6 @@ COMPONENTS
  *
  * @return A horizontally scrollable wrapper around the styled table.
  */
-// @terra-test-source styling.components.ui.table.root
 function renderTable(tableProps: React.HTMLAttributes<HTMLTableElement> & { size?: 'default' | 'xs' }, ref: React.ForwardedRef<HTMLTableElement>): React.JSX.Element {
 	const { className, size = 'default', ...props } = tableProps;
 	return (
@@ -49,6 +49,7 @@ function renderTable(tableProps: React.HTMLAttributes<HTMLTableElement> & { size
 	);
 }
 
+// @terra-test-source styling.components.ui.table.header
 /**
  * Renders the table header section and its row separators.
  *
@@ -57,12 +58,12 @@ function renderTable(tableProps: React.HTMLAttributes<HTMLTableElement> & { size
  *
  * @return A styled table header section.
  */
-// @terra-test-source styling.components.ui.table.header
 function renderTableHeader(headerProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
 	const { className, ...props } = headerProps;
 	return <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.table.body
 /**
  * Renders table body rows and removes the final row border.
  *
@@ -71,12 +72,12 @@ function renderTableHeader(headerProps: React.HTMLAttributes<HTMLTableSectionEle
  *
  * @return A styled table body section.
  */
-// @terra-test-source styling.components.ui.table.body
 function renderTableBody(bodyProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
 	const { className, ...props } = bodyProps;
 	return <tbody ref={ref} className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.table.footer
 /**
  * Renders the table footer with shared border and background styles.
  *
@@ -85,12 +86,12 @@ function renderTableBody(bodyProps: React.HTMLAttributes<HTMLTableSectionElement
  *
  * @return A styled table footer section.
  */
-// @terra-test-source styling.components.ui.table.footer
 function renderTableFooter(footerProps: React.HTMLAttributes<HTMLTableSectionElement>, ref: React.ForwardedRef<HTMLTableSectionElement>): React.JSX.Element {
 	const { className, ...props } = footerProps;
 	return <tfoot ref={ref} className={cn('border-t bg-gray-100/50 font-medium dark:bg-gray-800/50 [&>tr]:last:border-b-0', className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.table.row
 /**
  * Renders a table row with shared border and hover treatment.
  *
@@ -99,12 +100,12 @@ function renderTableFooter(footerProps: React.HTMLAttributes<HTMLTableSectionEle
  *
  * @return A styled table row.
  */
-// @terra-test-source styling.components.ui.table.row
 function renderTableRow(rowProps: React.HTMLAttributes<HTMLTableRowElement>, ref: React.ForwardedRef<HTMLTableRowElement>): React.JSX.Element {
 	const { className, ...props } = rowProps;
 	return <tr ref={ref} className={cn('border-b border-primary-6 transition-colors hover:bg-primary-2 data-[state=selected]:bg-primary-2', className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.table.head-cell
 /**
  * Renders a table header cell with shared alignment and spacing.
  *
@@ -113,12 +114,12 @@ function renderTableRow(rowProps: React.HTMLAttributes<HTMLTableRowElement>, ref
  *
  * @return A styled table header cell.
  */
-// @terra-test-source styling.components.ui.table.head-cell
 function renderTableHead(headProps: React.ThHTMLAttributes<HTMLTableCellElement>, ref: React.ForwardedRef<HTMLTableCellElement>): React.JSX.Element {
 	const { className, ...props } = headProps;
 	return <th ref={ref} className={cn('h-12 px-4 text-left align-middle font-medium text-primary-11 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.table.cell
 /**
  * Renders a table data cell with shared spacing and print styles.
  *
@@ -127,12 +128,12 @@ function renderTableHead(headProps: React.ThHTMLAttributes<HTMLTableCellElement>
  *
  * @return A styled table data cell.
  */
-// @terra-test-source styling.components.ui.table.cell
 function renderTableCell(cellProps: React.TdHTMLAttributes<HTMLTableCellElement>, ref: React.ForwardedRef<HTMLTableCellElement>): React.JSX.Element {
 	const { className, ...props } = cellProps;
 	return <td ref={ref} className={cn('p-4 align-middle print:p-2 [&:has([role=checkbox])]:pr-0', className)} {...props} />;
 }
 
+// @terra-test-source styling.components.ui.table.caption
 /**
  * Renders a table caption with shared muted typography.
  *
@@ -141,7 +142,6 @@ function renderTableCell(cellProps: React.TdHTMLAttributes<HTMLTableCellElement>
  *
  * @return A styled table caption.
  */
-// @terra-test-source styling.components.ui.table.caption
 function renderTableCaption(captionProps: React.HTMLAttributes<HTMLTableCaptionElement>, ref: React.ForwardedRef<HTMLTableCaptionElement>): React.JSX.Element {
 	const { className, ...props } = captionProps;
 	return <caption ref={ref} className={cn('mt-4 text-sm text-gray-500 dark:text-gray-400', className)} {...props} />;

@@ -1,5 +1,6 @@
 /**
  * tests/ui/forms.test.ts
+ * Verifies the contract: mapped checkbox field accessibility.
  */
 
 /*//////////////////////////////////////////////////

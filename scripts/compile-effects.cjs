@@ -7,11 +7,11 @@ const { readFile, writeFile } = require('node:fs/promises');
 const postcss = require('postcss');
 const nesting = require('tailwindcss-legacy/nesting');
 
+// @terra-test-source styling.scripts.compile-effects.main
 // hygiene-ignore single-use -- Keep main as a named callback for useful error stacks. TSDoc: Compiles the shared effects stylesheet through Tailwind's CSS nesting plugin.
 /**
  * Compiles the shared effects stylesheet through Tailwind's CSS nesting plugin.
  */
-// @terra-test-source styling.scripts.compile-effects.main
 async function main() {
 	const src = 'src/styles/effects.css';
 	// hygiene-ignore single-use -- Finish reading CSS before constructing PostCSS plugins so filesystem and plugin effects keep their order.
@@ -21,15 +21,15 @@ async function main() {
 	await writeFile('dist/effects.css', output.css);
 }
 
+// @terra-test-source styling.scripts.compile-effects.handle-failure
 // hygiene-ignore single-use -- Keep handleFailure as a named callback for useful error stacks. TSDoc: Reports a CSS compilation failure and leaves a failing process status.
 /**
  * Reports a CSS compilation failure and leaves a failing process status.
  *
  * @param err Error thrown during CSS compilation.
  */
-// @terra-test-source styling.scripts.compile-effects.handle-failure
-function handleFailure(err) {
+function handleFail(err) {
 	console.error(err);
 	process.exitCode = 1;
 }
-main().catch(handleFailure);
+main().catch(handleFail);

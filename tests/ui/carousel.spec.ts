@@ -1,4 +1,18 @@
+/**
+ * tests/ui/carousel.spec.ts
+ * Verifies the contract: carousel exposes slide semantics and keeps controls in sync with pointer and keyboard navigation.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.carousel.render
 // @terra-test-id styling.components.ui.carousel.update-selection

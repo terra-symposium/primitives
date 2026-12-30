@@ -111,7 +111,7 @@ function addText(slide, val, position, style = {}, name = 'text') {
  * @param lines Source references to record in the notes.
  */
 function notes(slide, lines) {
-	slide.speakerNotes.textFrame.setText(`[Sources]\n${lines.map(line => `- ${line}`).join('\n')}`);
+	slide.speakerNotes.textFrame.setText(`[Sources]\n${lines.map(l => `- ${l}`).join('\n')}`);
 	slide.speakerNotes.setVisible(true);
 }
 
@@ -120,48 +120,48 @@ function notes(slide, lines) {
  * Validates five objectives against complete Git history and computes their evidence scores.
  *
  * @param plan Big Five source and objective assessments supplied by the review.
- * @param historyCommits Non-merge commits reachable on the selected report refs.
+ * @param histCommits Non-merge commits reachable on the selected report refs.
  *
  * @return Timeline data with validated commit evidence and per-objective progress.
  */
-function assessBigFiveTimeline(plan, historyCommits) {
+function assessBigFiveTimeline(plan, histCommits) {
 	if (typeof plan?.source !== 'string' || !plan.source.trim() || !Array.isArray(plan.objectives) || plan.objectives.length !== 5)
 		throw new Error('Big Five timeline requires a source and five objectives, each assessed against the complete history of the requested refs.');
-	const historyBySha = new Map(historyCommits.map(commit => [commit.sha, commit]));
+	const histBySha = new Map(histCommits.map(c => [c.sha, c]));
 	const progressByStatus = { complete: 1, partial: 0.5, not_found: 0 };
 	// terra-hygiene-ignore single-use -- Validate objective evidence before the history-date check so invalid input keeps its existing error priority.
 	// hygiene-ignore single-use -- Validate objective evidence before the history-date check so invalid input keeps its existing error priority.
-	const milestones = plan.objectives.map(objective => {
-		if (typeof objective.name !== 'string' || !objective.name.trim() || !Array.isArray(objective.deliverables) || !objective.deliverables.length)
+	const milestones = plan.objectives.map(o => {
+		if (typeof o.name !== 'string' || !o.name.trim() || !Array.isArray(o.deliverables) || !o.deliverables.length)
 			throw new Error('Each Big Five objective requires a name and source-backed deliverable assessments.');
 		let score = 0;
 		const evidence = [];
-		for (const deliverable of objective.deliverables) {
+		for (const deliverable of o.deliverables) {
 			if (typeof deliverable.name !== 'string' || !deliverable.name.trim() || !Object.hasOwn(progressByStatus, deliverable.status))
-				throw new Error(`${objective.name}: each deliverable requires a name and status complete, partial, or not_found.`);
+				throw new Error(`${o.name}: each deliverable requires a name and status complete, partial, or not_found.`);
 			const shas = deliverable.commits ?? [];
 			if (!Array.isArray(shas) || (deliverable.status !== 'not_found' && !shas.length))
-				throw new Error(`${objective.name} · ${deliverable.name}: complete/partial evidence requires commit SHAs; not_found requires none.`);
-			if (deliverable.status === 'not_found' && shas.length) throw new Error(`${objective.name} · ${deliverable.name}: not_found cannot cite commits.`);
+				throw new Error(`${o.name} · ${deliverable.name}: complete/partial evidence requires commit SHAs; not_found requires none.`);
+			if (deliverable.status === 'not_found' && shas.length) throw new Error(`${o.name} · ${deliverable.name}: not_found cannot cite commits.`);
 			for (const sha of shas) {
-				const commit = historyBySha.get(sha);
-				if (!commit) throw new Error(`${objective.name} · ${deliverable.name}: ${sha} is not in the complete history of the requested refs through ${report.until}.`);
+				const commit = histBySha.get(sha);
+				if (!commit) throw new Error(`${o.name} · ${deliverable.name}: ${sha} is not in the complete history of the requested refs through ${report.until}.`);
 				if (!commit.paths) commit.paths = git(['show', '--format=', '--name-only', sha]).split('\n').filter(Boolean);
 				evidence.push(commit);
 			}
 			score += progressByStatus[deliverable.status];
 		}
-		const uniqueEvidence = [...new Map(evidence.map(commit => [commit.sha, commit])).values()].sort((a, b) => a.date.localeCompare(b.date));
+		const uniqueEvidence = [...new Map(evidence.map(c => [c.sha, c])).values()].sort((a, b) => a.date.localeCompare(b.date));
 		return {
-			name: objective.name,
-			progress: Math.round((score / objective.deliverables.length) * 100),
+			name: o.name,
+			progress: Math.round((score / o.deliverables.length) * 100),
 			start: uniqueEvidence[0]?.date ?? '',
 			end: uniqueEvidence.at(-1)?.date ?? '',
-			deliverables: objective.deliverables,
+			deliverables: o.deliverables,
 			evidence: uniqueEvidence,
 		};
 	});
-	const allDates = historyCommits.map(commit => commit.date).sort();
+	const allDates = histCommits.map(c => c.date).sort();
 	if (!allDates.length) throw new Error('The requested refs contain no Git history for the Big Five assessment.');
 	return {
 		title: plan.title ?? 'Big Five progress across full Git history',
@@ -171,7 +171,7 @@ function assessBigFiveTimeline(plan, historyCommits) {
 		asOf: report.until.slice(0, 10),
 		outcome: 'Progress is measured by expected deliverables supported in full Git history.',
 		progressBasis: 'Complete = 100%; partial = 50%; no Git evidence = 0% evidenced, not proof of no work.',
-		historyCount: historyCommits.length,
+		historyCount: histCommits.length,
 		milestones,
 	};
 }
@@ -185,11 +185,11 @@ function assessBigFiveTimeline(plan, historyCommits) {
 async function main() {
 	if (git(['rev-parse', '--is-shallow-repository']) === 'true') throw new Error('A complete review requires full Git history.');
 	// hygiene-ignore single-use -- Materialize the selected full Git history once so the Big Five assessment uses one consistent commit snapshot.
-	const history = git(['log', ...refs, `--until=${report.until}`, '--no-merges', '--format=%H%x09%h%x09%aN%x09%aI%x09%s'])
+	const hist = git(['log', ...refs, `--until=${report.until}`, '--no-merges', '--format=%H%x09%h%x09%aN%x09%aI%x09%s'])
 		.split('\n')
 		.filter(Boolean)
-		.map(line => {
-			const [sha, short, author, authoredAt, ...subject] = line.split('\t');
+		.map(l => {
+			const [sha, short, author, authoredAt, ...subject] = l.split('\t');
 			return {
 				sha,
 				short,
@@ -198,12 +198,12 @@ async function main() {
 				subject: subject.join('\t'),
 			};
 		});
-	report.bigFive = assessBigFiveTimeline(report.bigFive, history);
+	report.bigFive = assessBigFiveTimeline(report.bigFive, hist);
 	const commits = git(['log', ...refs, `--since=${report.since}`, `--until=${report.until}`, '--no-merges', '--format=%H%x09%h%x09%aN%x09%aI%x09%s'])
 		.split('\n')
 		.filter(Boolean)
-		.map(line => {
-			const [sha, short, author, authoredAt, ...subject] = line.split('\t');
+		.map(l => {
+			const [sha, short, author, authoredAt, ...subject] = l.split('\t');
 			return {
 				sha,
 				short,
@@ -261,9 +261,9 @@ async function main() {
 			'Sample planning data — replace with recorded goals',
 			report.goals
 				.slice(0, 5)
-				.map(goal => `${goal.person}   ${goal.goal}`)
+				.map(g => `${g.person}   ${g.goal}`)
 				.join('\n\n'),
-			[...srcs, ...report.goals.map(goal => `${goal.person}: ${goal.source}; ${goal.status}`)],
+			[...srcs, ...report.goals.map(g => `${g.person}: ${g.source}; ${g.status}`)],
 		);
 	if (report.bigFive?.milestones?.length)
 		page(
@@ -271,19 +271,19 @@ async function main() {
 			'Illustrative objectives only; progress cannot be assessed from sample wording',
 			report.bigFive.milestones
 				.slice(0, 5)
-				.map((objective, i) => `${String(i + 1).padStart(2, '0')}   ${objective.name}`)
+				.map((o, i) => `${String(i + 1).padStart(2, '0')}   ${o.name}`)
 				.join('\n\n'),
 			[...srcs, report.bigFive.source],
 		);
 	page(
 		'Website activity',
 		`${report.since.slice(0, 10)}–${report.until.slice(0, 10)} · ${refs.join(', ')}`,
-		`${commits.length} non-merge commits\n${mergeCount} merge commits\n${new Set(commits.map(commit => commit.author)).size} attributed contributors\n\nAll recorded commits in this window were authored by ${[...new Set(commits.map(commit => commit.author))].join(', ') || 'no one'}.`,
+		`${commits.length} non-merge commits\n${mergeCount} merge commits\n${new Set(commits.map(c => c.author)).size} attributed contributors\n\nAll recorded commits in this window were authored by ${[...new Set(commits.map(c => c.author))].join(', ') || 'no one'}.`,
 	);
-	if (report.workstreams?.length) page('Workstreams', 'A short view of the code changes', report.workstreams.map(item => `${item.name}\n${item.summary}`).join('\n\n'), srcs);
+	if (report.workstreams?.length) page('Workstreams', 'A short view of the code changes', report.workstreams.map(i => `${i.name}\n${i.summary}`).join('\n\n'), srcs);
 	for (const section of report.contributors ?? []) {
 		if (section.commitCount <= 0) continue;
-		const goal = report.goals?.find(item => section.name.toLowerCase().startsWith(item.person.toLowerCase()));
+		const goal = report.goals?.find(i => section.name.toLowerCase().startsWith(i.person.toLowerCase()));
 		page(
 			section.name,
 			`${section.commitCount} non-merge commits · recorded Git identity`,
@@ -300,11 +300,11 @@ async function main() {
 			]);
 		}
 	}
-	const absent = (report.goals ?? []).filter(goal => !(report.contributors ?? []).some(section => section.name.toLowerCase().startsWith(goal.person.toLowerCase()) && section.commitCount > 0));
+	const absent = (report.goals ?? []).filter(g => !(report.contributors ?? []).some(s => s.name.toLowerCase().startsWith(g.person.toLowerCase()) && s.commitCount > 0));
 	if (absent.length)
-		page('Attribution gaps', 'A missing commit does not establish whether work happened', absent.map(goal => `${goal.person}   No attributed commits; ${goal.status}`).join('\n\n'), [
+		page('Attribution gaps', 'A missing commit does not establish whether work happened', absent.map(g => `${g.person}   No attributed commits; ${g.status}`).join('\n\n'), [
 			...srcs,
-			...absent.map(goal => `${goal.person}: ${goal.source}`),
+			...absent.map(g => `${g.person}: ${g.source}`),
 		]);
 	page(
 		'Evidence and limits',

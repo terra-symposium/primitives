@@ -1,4 +1,18 @@
+/**
+ * tests/ui/checkbox-form.spec.ts
+ * Verifies the contract: registered Checkbox initializes form state and persists before notifying its callback.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.checkbox.initializes-form-value
 // @terra-test-id styling.components.ui.checkbox.persists-change

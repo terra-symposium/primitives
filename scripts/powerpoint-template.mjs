@@ -10,16 +10,19 @@ IMPORTS
 // API
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+
+// COMPONENTS
 import JSZip from 'jszip';
 
+// @terra-test-source styling.scripts.powerpoint-template.convert
 /**
  * Converts a generated PowerPoint deck into a PowerPoint template package.
  *
  * @param {string} srcPath - Path to the generated `.pptx` deck.
  * @param {string} destPath - Path where the `.potx` package is written.
+ *
  * @returns {Promise<void>} Resolves after the converted template is written.
  */
-// @terra-test-source styling.scripts.powerpoint-template.convert
 export async function createPowerPointTemplate(srcPath, destPath) {
 	const zip = await JSZip.loadAsync(await readFile(srcPath));
 	const contentTypes = zip.file('[Content_Types].xml');

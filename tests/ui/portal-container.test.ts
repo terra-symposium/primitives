@@ -3,20 +3,28 @@
  * Tests scoped portal target lookup and forwarding through the public UI API.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
-import { createTerraPortal, PortalContainerProvider, usePortalContainer } from '@terra-symposium/styling/ui';
+import { createTerraPortal, usePortalContainer } from '@terra-symposium/styling/ui';
+
+// COMPONENTS
+import React from 'react';
+import { PortalContainerProvider } from '@terra-symposium/styling/ui';
 
 function ContainerProbe(): React.JSX.Element {
 	const container = usePortalContainer();
 	return React.createElement('output', { 'data-container': container?.id ?? 'none' });
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.portal-container.hook
 // @terra-test-id styling.components.ui.portal-container.provider

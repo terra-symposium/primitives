@@ -1,8 +1,18 @@
-/** Tests public Popover content defaults and local scroll containment. */
+/**
+ * tests/ui/popover.test.tsx
+ * Tests public Popover content defaults and local scroll containment.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { PopoverContent } from '@terra-symposium/styling/ui';
 
 const renderContent = (
@@ -13,6 +23,10 @@ const renderContent = (
 		) => React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	}
 ).render;
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.popover.content
 // @terra-test-id styling.components.ui.popover.stop-scroll

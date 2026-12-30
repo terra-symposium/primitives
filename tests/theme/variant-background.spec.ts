@@ -1,4 +1,18 @@
+/**
+ * tests/theme/variant-background.spec.ts
+ * Verifies the contract: published variant guide renders both complete color and treatment matrices.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.docs.variants.introduction
 // @terra-test-id styling.docs.variants.button-matrix

@@ -1,10 +1,24 @@
-/** Tests the public semantic table primitives and their style contracts. */
+/**
+ * tests/ui/table.test.ts
+ * Tests the public semantic table primitives and their style contracts.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.table.root
 test('Table wraps the native table in a scroll container and forwards table props', () => {

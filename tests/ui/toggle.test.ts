@@ -1,10 +1,24 @@
-/** Tests public Toggle pressed-state, variant, and forwarded accessibility contracts. */
+/**
+ * tests/ui/toggle.test.ts
+ * Tests public Toggle pressed-state, variant, and forwarded accessibility contracts.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Toggle } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.toggle.render
 test('Toggle renders Radix pressed state and applies shared variant props', () => {

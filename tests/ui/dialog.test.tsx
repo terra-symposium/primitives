@@ -3,25 +3,34 @@
  * Covers public Dialog composition and accessible wrapper contracts.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../src/components/ui/index.js';
 
-/** Props observed from the real wrapped element, with children kept as React nodes. */
+/**
+ * Props observed from the real wrapped element, with children kept as React nodes.
+ */
 type ElementProps = { children?: React.ReactNode; [key: string]: unknown };
 
-/** Reads an actual element produced by the component under test. */
+/**
+ * Reads an actual element produced by the component under test.
+ */
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
-/** Invokes the actual forwardRef renderer to inspect its composed output. */
+/**
+ * Invokes the actual forwardRef renderer to inspect its composed output.
+ */
 function renderForwarded(component: unknown, props: ElementProps): React.ReactElement<ElementProps> {
 	return (
 		component as {
@@ -29,6 +38,10 @@ function renderForwarded(component: unknown, props: ElementProps): React.ReactEl
 		}
 	).render(props, null);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.dialog.root
 // @terra-test-id styling.components.ui.dialog.trigger
@@ -144,13 +157,13 @@ it('renders accessible heading, description, and layout wrappers with caller ove
 	assert.match(String(title.props.className), /text-lg font-semibold/u);
 	assert.match(String(title.props.className), /title-extra/u);
 
-	const description = renderForwarded(DialogDescription, {
+	const desc = renderForwarded(DialogDescription, {
 		id: 'dialog-description',
 		children: 'Change the item.',
 	});
-	assert.equal(description.props['data-slot'], 'dialog-description');
-	assert.equal(description.props.id, 'dialog-description');
-	assert.equal(description.props.children, 'Change the item.');
+	assert.equal(desc.props['data-slot'], 'dialog-description');
+	assert.equal(desc.props.id, 'dialog-description');
+	assert.equal(desc.props.children, 'Change the item.');
 	const withHint = renderForwarded(DialogDescription, {
 		tooltip: 'More detail',
 		children: 'Change the item.',

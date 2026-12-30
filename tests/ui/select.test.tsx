@@ -1,17 +1,33 @@
-/** Tests Select's public root and styled Radix option wrappers. */
+/**
+ * tests/ui/select.test.tsx
+ * Tests Select's public root and styled Radix option wrappers.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectVal as SelectValue } from '../../src/components/ui/select.js';
 
-/** Properties of the rendered wrapper, including its actual children. */
+/**
+ * Properties of the rendered wrapper, including its actual children.
+ */
 type ObservedProps = { children?: React.ReactNode; [key: string]: unknown };
 
 type ForwardRenderer = {
 	render: (props: Record<string, unknown>, ref: React.ForwardedRef<unknown>) => React.ReactElement<ObservedProps>;
 };
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.select.root-trigger
 // @terra-test-id styling.components.ui.select.content-scroll-controls

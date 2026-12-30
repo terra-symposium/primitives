@@ -3,16 +3,23 @@
  * Verifies controlled checkbox state, accessible attributes and indicator forwarding.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import * as RadixCheckbox from '@radix-ui/react-checkbox';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
+import * as RadixCheckbox from '@radix-ui/react-checkbox';
 import { Checkbox, CheckboxIndicator } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.checkbox.public-render
 test('Checkbox renders controlled state, accessible name, and caller props', () => {

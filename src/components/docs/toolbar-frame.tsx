@@ -1,9 +1,10 @@
-// @terra-test-source styling.components.docs.toolbar-frame
 /**
  * src/components/docs/toolbar-frame.tsx
  * Shared sticky toolbar wrapper used across Docs hosts.
  * https://ui.shadcn.com/docs/components
  */
+
+// @terra-test-source styling.components.docs.toolbar-frame
 
 /*//////////////////////////////////////////////////
 IMPORTS
@@ -17,6 +18,7 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 // DOCS TOOLBAR
+// @terra-test-source styling.components.docs.toolbar-frame
 /**
  * Provides the shared sticky frame for toolbars in all Docs hosts.
  *
@@ -27,7 +29,6 @@ COMPONENTS
  * @docsUseWhen Use this frame around document controls; labels remain the responsibility of each control.
  * @docsDont Avoid a locally styled toolbar div; use DocsToolbarFrame for its shared styling and behavior.
  */
-// @terra-test-source styling.components.docs.toolbar-frame
 export function DocsToolbarFrame({ children }: { children: ReactNode }) {
 	return (
 		<div

@@ -30,6 +30,7 @@ COMPONENTS
  */
 const ToggleGroupCtx = React.createContext<Required<VariantProps<typeof TOGGLE_VARIANTS>>>({ size: 'md', variant: 'default' });
 
+// @terra-test-source styling.components.ui.toggle-group.render-group
 // hygiene-ignore single-use -- Keep renderToggleGroup as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the shared Radix toggle-group container and variant context.
 /**
  * Renders the shared Radix toggle-group container and variant context.
@@ -39,7 +40,6 @@ const ToggleGroupCtx = React.createContext<Required<VariantProps<typeof TOGGLE_V
  *
  * @return A Radix toggle group that supplies default variants to its items.
  */
-// @terra-test-source styling.components.ui.toggle-group.render-group
 function renderToggleGroup(
 	groupProps: React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> & VariantProps<typeof TOGGLE_VARIANTS>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ToggleGroupPrimitive.Root>>,
@@ -64,6 +64,7 @@ const ToggleGroup = React.forwardRef<React.ElementRef<typeof ToggleGroupPrimitiv
 	renderToggleGroup,
 );
 
+// @terra-test-source styling.components.ui.toggle-group.render-item
 // hygiene-ignore single-use -- Keep renderToggleGroupItem as a named declaration so its authored TSDoc stays attached. TSDoc: Renders one toggle item using explicit overrides or the group's defaults.
 /**
  * Renders one toggle item using explicit overrides or the group's defaults.
@@ -73,7 +74,6 @@ const ToggleGroup = React.forwardRef<React.ElementRef<typeof ToggleGroupPrimitiv
  *
  * @return A styled Radix toggle item.
  */
-// @terra-test-source styling.components.ui.toggle-group.render-item
 function renderToggleGroupItem(
 	itemProps: React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> & VariantProps<typeof TOGGLE_VARIANTS>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ToggleGroupPrimitive.Item>>,

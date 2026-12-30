@@ -23,6 +23,7 @@ import type { CommandDialogProps, CommandInputProps } from './types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.command.root
 // hygiene-ignore single-use -- Keep renderCommandRoot as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the command primitive with the shared base surface classes.
 /**
  * Renders the command primitive with the shared base surface classes.
@@ -32,13 +33,13 @@ COMPONENTS
  *
  * @return The command primitive with shared classes applied.
  */
-// @terra-test-source styling.components.ui.command.root
 function renderCmdRoot(cmdProps: React.ComponentPropsWithoutRef<typeof CommandPrimitive>, ref: React.ForwardedRef<React.ElementRef<typeof CommandPrimitive>>): React.JSX.Element {
 	const { className, ...rest } = cmdProps;
 	return <CommandPrimitive ref={ref} className={cn('flex size-full flex-col overflow-hidden rounded-md bg-white text-primary-12 dark:bg-black', className)} {...rest} />;
 }
 const Cmd = React.forwardRef(renderCmdRoot);
 
+// @terra-test-source styling.components.ui.command.dialog
 /**
  * Cmd dialog.
  *
@@ -50,20 +51,19 @@ const Cmd = React.forwardRef(renderCmdRoot);
  *
  * @return A command palette displayed inside the shared dialog primitive.
  */
-// @terra-test-source styling.components.ui.command.dialog
 function CmdDialog({
 	className,
 	children,
 	size,
-	errorDescription: errDescription,
+	errorDescription: errDesc,
 	...dialogProps
 }: CommandDialogProps & {
 	errorDescription?: React.ReactNode;
 }): React.JSX.Element {
 	return (
 		<Dialog {...dialogProps}>
-			<DialogContent closeClassName='top-4' className={cn('overflow-hidden p-0 shadow-lg [&_[cmdk-list-sizer]]:w-full', className)} size={size} errorDescription={errDescription}>
-				{errDescription && (
+			<DialogContent closeClassName='top-4' className={cn('overflow-hidden p-0 shadow-lg [&_[cmdk-list-sizer]]:w-full', className)} size={size} errorDescription={errDesc}>
+				{errDesc && (
 					<DialogHeader className='px-4 pt-4'>
 						<DialogTitle className='sr-only'>Search</DialogTitle>
 					</DialogHeader>
@@ -87,6 +87,7 @@ function CmdDialog({
 	);
 }
 
+// @terra-test-source styling.components.ui.command.input
 // hygiene-ignore single-use -- Keep renderCommandInput as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a command search input and its optional clear control.
 /**
  * Renders a command search input and its optional clear control.
@@ -96,7 +97,6 @@ function CmdDialog({
  *
  * @return A search input with its leading icon and conditional clear button.
  */
-// @terra-test-source styling.components.ui.command.input
 function renderCmdInput(inputProps: CommandInputProps, ref: React.ForwardedRef<React.ElementRef<typeof CommandPrimitive.Input>>): React.JSX.Element {
 	const { className, onClear, ...primitiveProps } = inputProps;
 	const canClear = Boolean(primitiveProps.value && onClear);
@@ -126,6 +126,7 @@ function renderCmdInput(inputProps: CommandInputProps, ref: React.ForwardedRef<R
 }
 const CmdInput = React.forwardRef(renderCmdInput);
 
+// @terra-test-source styling.components.ui.command.list
 // hygiene-ignore single-use -- Keep renderCommandList as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the scrollable list area inside a command palette.
 /**
  * Renders the scrollable list area inside a command palette.
@@ -135,13 +136,13 @@ const CmdInput = React.forwardRef(renderCmdInput);
  *
  * @return The command list primitive with constrained scrolling.
  */
-// @terra-test-source styling.components.ui.command.list
 function renderCmdList(listProps: React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>, ref: React.ForwardedRef<React.ElementRef<typeof CommandPrimitive.List>>): React.JSX.Element {
 	const { className, ...rest } = listProps;
 	return <CommandPrimitive.List ref={ref} className={cn('max-h-[300px] scroll-py-1 overflow-y-auto overflow-x-hidden', className)} {...rest} />;
 }
 const CmdList = React.forwardRef(renderCmdList);
 
+// @terra-test-source styling.components.ui.command.empty
 // hygiene-ignore single-use -- Keep renderCommandEmpty as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the empty-results indicator inside a command list.
 /**
  * Renders the empty-results indicator inside a command list.
@@ -151,12 +152,12 @@ const CmdList = React.forwardRef(renderCmdList);
  *
  * @return The empty-results primitive with shared spacing.
  */
-// @terra-test-source styling.components.ui.command.empty
 function renderCmdEmpty(emptyProps: React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>, ref: React.ForwardedRef<React.ElementRef<typeof CommandPrimitive.Empty>>): React.JSX.Element {
 	return <CommandPrimitive.Empty ref={ref} className='w-full py-6 text-center text-sm' {...emptyProps} />;
 }
 const CmdEmpty = React.forwardRef(renderCmdEmpty);
 
+// @terra-test-source styling.components.ui.command.group
 // hygiene-ignore single-use -- Keep renderCommandGroup as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a grouped set of command options with shared heading styles.
 /**
  * Renders a grouped set of command options with shared heading styles.
@@ -166,7 +167,6 @@ const CmdEmpty = React.forwardRef(renderCmdEmpty);
  *
  * @return The command group primitive with shared heading styles.
  */
-// @terra-test-source styling.components.ui.command.group
 function renderCmdGroup(groupProps: React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>, ref: React.ForwardedRef<React.ElementRef<typeof CommandPrimitive.Group>>): React.JSX.Element {
 	const { className, ...rest } = groupProps;
 	return (
@@ -183,6 +183,7 @@ function renderCmdGroup(groupProps: React.ComponentPropsWithoutRef<typeof Comman
 }
 const CmdGroup = React.forwardRef(renderCmdGroup);
 
+// @terra-test-source styling.components.ui.command.separator
 // hygiene-ignore single-use -- Keep renderCommandSeparator as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a styled separator between command groups or items.
 /**
  * Renders a styled separator between command groups or items.
@@ -192,7 +193,6 @@ const CmdGroup = React.forwardRef(renderCmdGroup);
  *
  * @return The separator primitive with shared divider styling.
  */
-// @terra-test-source styling.components.ui.command.separator
 function renderCmdSeparator(
 	separatorProps: React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator>,
 	ref: React.ForwardedRef<React.ElementRef<typeof CommandPrimitive.Separator>>,
@@ -204,6 +204,7 @@ const CmdSeparator = Object.assign(React.forwardRef(renderCmdSeparator), {
 	displayName: CommandPrimitive.Separator.displayName,
 });
 
+// @terra-test-source styling.components.ui.command.item
 // hygiene-ignore single-use -- Keep renderCommandItem as a named declaration so its authored TSDoc stays attached. TSDoc: Renders one selectable command option with shared selection styling.
 /**
  * Renders one selectable command option with shared selection styling.
@@ -213,7 +214,6 @@ const CmdSeparator = Object.assign(React.forwardRef(renderCmdSeparator), {
  *
  * @return The command item primitive with shared selection styling.
  */
-// @terra-test-source styling.components.ui.command.item
 function renderCmdItem(itemProps: React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item>, ref: React.ForwardedRef<React.ElementRef<typeof CommandPrimitive.Item>>): React.JSX.Element {
 	const { className, ...rest } = itemProps;
 	return (
@@ -232,6 +232,7 @@ function renderCmdItem(itemProps: React.ComponentPropsWithoutRef<typeof CommandP
 }
 const CmdItem = React.forwardRef(renderCmdItem);
 
+// @terra-test-source styling.components.ui.command.shortcut
 /**
  * Renders secondary shortcut indicator text at the end of a command item.
  *
@@ -240,7 +241,6 @@ const CmdItem = React.forwardRef(renderCmdItem);
  *
  * @return The styled shortcut text span.
  */
-// @terra-test-source styling.components.ui.command.shortcut
 function CmdShortcut({ className, ...spanProps }: React.HTMLAttributes<HTMLSpanElement>): React.JSX.Element {
 	return <span className={cn('ml-auto text-xs tracking-widest text-primary-10', className)} {...spanProps} />;
 }
@@ -250,6 +250,7 @@ CmdShortcut.displayName = 'CmdShortcut';
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.command.search-empty
 /**
  * Renders the generic empty state for search surfaces.
  *
@@ -257,7 +258,6 @@ HELPERS
  *
  * @return Accessible empty-results message with guidance for the user.
  */
-// @terra-test-source styling.components.ui.command.search-empty
 export function SearchEmpty({ query }: { query: string }): React.JSX.Element {
 	return (
 		<div className='flex flex-col items-center justify-center px-4 py-12 text-center' role='status' aria-live='polite'>
@@ -279,6 +279,7 @@ export function SearchEmpty({ query }: { query: string }): React.JSX.Element {
 	);
 }
 
+// @terra-test-source styling.components.ui.command.search-dialog
 /**
  * Searchable command dialog with a shared empty-results fallback.
  *
@@ -294,7 +295,6 @@ export function SearchEmpty({ query }: { query: string }): React.JSX.Element {
  *
  * @return Cmd dialog with its header, input, toolbar, and result list.
  */
-// @terra-test-source styling.components.ui.command.search-dialog
 function SearchDialog({
 	header,
 	input,
@@ -302,7 +302,7 @@ function SearchDialog({
 	listClassName,
 	fallback,
 	loading,
-	errorDescription: errDescription,
+	errorDescription: errDesc,
 	children,
 	...dialogProps
 }: /* Props accepted by a search dialog props. */
@@ -317,7 +317,7 @@ Omit<CommandDialogProps, 'children'> & {
 	children: React.ReactNode;
 }): React.JSX.Element {
 	return (
-		<CmdDialog {...dialogProps} errorDescription={errDescription}>
+		<CmdDialog {...dialogProps} errorDescription={errDesc}>
 			{header}
 			<CmdInput {...input} />
 			{toolbar}

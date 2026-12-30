@@ -22,12 +22,16 @@ import JSZip from 'jszip';
 // TYPES
 import type { TestResult } from '../../scripts/test-report.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 describe('styling.reporting', () => {
 	// @terra-test-id styling.scripts.test-report.manifest-domains
 	it('expands current unit ownership and recognizes configured report domains', () => {
 		assert.ok(filesForDomain('ui').includes('tests/ui/forms.test.ts'));
 		assert.ok(filesForDomain('theme').includes('tests/theme/hue.test.ts'));
-		assert.ok(!filesForDomain('ui').some(file => file.endsWith('.spec.ts')));
+		assert.ok(!filesForDomain('ui').some(f => f.endsWith('.spec.ts')));
 		assert.equal(hasTestDomain('ui'), true);
 		assert.equal(hasTestDomain('unknown'), false);
 	});
@@ -42,7 +46,7 @@ describe('styling.reporting', () => {
 		assert.equal(rows.length, 3);
 		assert.equal(rows[0]?.file, 'tests/ui/forms.test.ts');
 		assert.deepEqual(
-			rows.map(row => row.status),
+			rows.map(r => r.status),
 			['passed', 'failed', 'skipped'],
 		);
 		assert.equal(rows[0].durationMs, 12);
@@ -139,7 +143,7 @@ describe('styling.reporting', () => {
 				replaceFiles: ['tests/theme/variant-background.spec.ts'],
 				removeFiles: ['tests/browser/variant-background.spec.ts', 'tests/tooling/hygiene-runner-commands.test.mjs'],
 			}),
-			[next[0], prior[0]].sort((left, right) => left.id.localeCompare(right.id)),
+			[next[0], prior[0]].sort((l, r) => l.id.localeCompare(r.id)),
 		);
 	});
 
@@ -212,7 +216,7 @@ describe('styling.reporting', () => {
 
 			assert.deepEqual((await fs.readdir(dir)).sort(), ['report.pptx', 'report.xlsx']);
 			const deck = await JSZip.loadAsync(await fs.readFile(path.join(dir, 'report.pptx')));
-			assert.equal(Object.keys(deck.files).filter(file => /^ppt\/slides\/slide\d+\.xml$/u.test(file)).length, 1);
+			assert.equal(Object.keys(deck.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/u.test(f)).length, 1);
 			const slide = await deck.file('ppt/slides/slide1.xml')?.async('string');
 			assert.match(slide ?? '', /browser background changes/u);
 			assert.match(slide ?? '', /<p:pic>/u);
@@ -224,7 +228,7 @@ describe('styling.reporting', () => {
 					.getColumn(1)
 					.values.slice(2)
 					.map(val => JSON.parse(String(val)) as Pick<TestResult, 'id'>)
-					.map(row => row.id),
+					.map(r => r.id),
 				['theme/a', 'theme/another-unit', 'theme/browser', 'ui/a'],
 			);
 		} finally {

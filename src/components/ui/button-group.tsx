@@ -39,6 +39,7 @@ const BUTTON_GROUP_VARIANTS = cva(
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.button-group
 /**
  * Group wrapper for a set of related buttons.
  *
@@ -53,7 +54,6 @@ COMPONENTS
  *
  * @return A grouped button container with orientation-aware styling and ARIA metadata.
  */
-// @terra-test-source styling.components.ui.button-group
 function ButtonGroup({ className, orientation, ...attrs }: React.ComponentProps<'div'> & VariantProps<typeof BUTTON_GROUP_VARIANTS>): React.JSX.Element {
 	return <div role='group' data-slot='button-group' data-orientation={orientation} className={cn(BUTTON_GROUP_VARIANTS({ orientation, className }))} {...attrs} />;
 }

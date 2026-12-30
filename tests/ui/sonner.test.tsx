@@ -1,12 +1,24 @@
 /**
  * tests/ui/sonner.test.tsx
+ * Verifies the contract: public Toaster renders an accessible live notification region.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Toaster } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.sonner.accessible-region
 test('public Toaster renders an accessible live notification region', () => {

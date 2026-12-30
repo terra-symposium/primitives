@@ -1,11 +1,25 @@
-/** Tests public ScrollArea class routing and ScrollBar orientation contracts. */
+/**
+ * tests/ui/scroll-area.test.ts
+ * Tests public ScrollArea class routing and ScrollBar orientation contracts.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import * as RadixScrollArea from '@radix-ui/react-scroll-area';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
+import * as RadixScrollArea from '@radix-ui/react-scroll-area';
 import { ScrollArea, ScrollBar } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.scroll-area.layout
 test('ScrollArea routes layout utilities to its viewport and keeps surface classes on the root', () => {

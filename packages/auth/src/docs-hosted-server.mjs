@@ -1,12 +1,5 @@
 /**
  * packages/auth/src/docs-hosted-server.mjs
- * Authentication package implementation and verification source.
- */
-/*
- * packages/auth/src/docs-hosted-server.mjs
- */
-
-/**
  * Package-owned authentication endpoints for the hosted Docs runtime.
  */
 
@@ -17,13 +10,16 @@ IMPORTS
 // API
 import { checkTerraAuthEmail, completeTerraAuthHandoff, startTerraAuthHandoff } from './server.mjs';
 
-/** Creates a no-store JSON response for a hosted auth route. */
+/**
+ * Creates a no-store JSON response for a hosted auth route.
+ */
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /**
  * Resolves the SMTP and optional DKIM transport for a hosted Docs instance.
  *
  * @param {NodeJS.ProcessEnv} [env] SMTP and DKIM settings.
+ *
  * @returns {object|undefined} Nodemailer transport and sender configuration, if configured.
  */
 export function resolveHostedDocsMailTransport(env = process.env) {
@@ -51,6 +47,7 @@ export function resolveHostedDocsMailTransport(env = process.env) {
  * @param {NodeJS.ProcessEnv} [env] SMTP and DKIM settings.
  * @param {{appName?: string}} [options] Message branding options.
  * @param {string} [options.appName] Product name included in the email subject and body.
+ *
  * @returns {((payload: {email: string, otp: string}) => Promise<void>)|undefined} OTP delivery callback, when SMTP is configured.
  */
 export function createHostedDocsOtpSender(env = process.env, { appName = 'Docs' } = {}) {
@@ -71,13 +68,14 @@ export function createHostedDocsOtpSender(env = process.env, { appName = 'Docs' 
 /**
  * Checks the email existence endpoint used by the staged auth form.
  *
- * @param {Request} request Incoming JSON email lookup request.
+ * @param {Request} req Incoming JSON email lookup request.
  * @param {object} database Existing Better Auth database adapter.
+ *
  * @returns {Promise<Response>} JSON response describing email availability or validation failure.
  */
-export async function checkHostedDocsEmail(request, database) {
-	if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
-	const input = await request.json();
+export async function checkHostedDocsEmail(req, database) {
+	if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+	const input = await req.json();
 	const email = String(input.email ?? '').trim();
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
 	return json(await checkTerraAuthEmail(database, email));
@@ -86,21 +84,22 @@ export async function checkHostedDocsEmail(request, database) {
 /**
  * Routes the hosted Docs auth API through the shared Better Auth instance.
  *
- * @param {Request} request Incoming auth request.
+ * @param {Request} req Incoming auth request.
  * @param {object} runtime Host database, auth instance, provider and broker configuration.
+ *
  * @returns {Promise<Response>} Auth endpoint response.
  */
-export async function handleHostedDocsAuthRequest(request, runtime) {
-	const url = new URL(request.url);
+export async function handleHostedDocsAuthRequest(req, runtime) {
+	const url = new URL(req.url);
 	if (url.pathname === '/api/auth/handoff/start')
-		return startTerraAuthHandoff(request, {
+		return startTerraAuthHandoff(req, {
 			database: runtime.pool,
 			client: runtime.config.auth?.client || 'julianna',
 			brokerURL: runtime.brokerURL,
 			providers: Object.keys(runtime.providerIds),
 		});
 	if (url.pathname === '/api/auth/handoff/callback')
-		return completeTerraAuthHandoff(request, {
+		return completeTerraAuthHandoff(req, {
 			auth: runtime.auth,
 			database: runtime.pool,
 			secret: runtime.secret,
@@ -109,5 +108,5 @@ export async function handleHostedDocsAuthRequest(request, runtime) {
 			providers: Object.keys(runtime.providerIds),
 		});
 	if (!url.pathname.startsWith('/api/auth/')) url.pathname = `/api/auth${url.pathname.replace(/^\/.+?\//u, '/')}`;
-	return runtime.auth.handler(new Request(url, request));
+	return runtime.auth.handler(new Request(url, req));
 }

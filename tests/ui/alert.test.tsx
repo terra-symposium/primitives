@@ -1,10 +1,24 @@
-/** Renders alert primitives and status helpers through the public package entry. */
+/**
+ * tests/ui/alert.test.tsx
+ * Renders alert primitives and status helpers through the public package entry.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Alert, AlertDescription, AlertError, AlertInfo, AlertSuccess, AlertTitle, AlertWarning } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.alert.surface
 test('Alert renders the alert role, default surface, forwarded attributes, and caller class', () => {

@@ -1,10 +1,24 @@
-/** Render the shared empty-state surfaces through their owning source module. */
+/**
+ * tests/ui/empty.test.tsx
+ * Render the shared empty-state surfaces through their owning source module.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Empty, EmptyState } from '../../src/components/ui/empty.js';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.empty.render
 // @terra-test-id styling.components.ui.empty-state.render

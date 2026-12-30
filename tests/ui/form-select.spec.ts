@@ -1,4 +1,18 @@
+/**
+ * tests/ui/form-select.spec.ts
+ * Verifies the contract: FormSelect updates React Hook Form state and composed option helpers remain selectable.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.form-select.hydrated-rhf-selection
 // @terra-test-id styling.components.ui.form-select.initialize-field

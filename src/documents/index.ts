@@ -41,6 +41,7 @@ export const DOCUMENT_TEMPLATE_FILES = {
 	documentDemo: 'terra-document-demo.docx',
 } as const;
 
+// @terra-test-source styling.documents.resolve-template
 /**
  * Resolves the on-disk path to a shipped native Office template.
  *
@@ -48,7 +49,6 @@ export const DOCUMENT_TEMPLATE_FILES = {
  *
  * @return The absolute path to the packaged template.
  */
-// @terra-test-source styling.documents.resolve-template
 export function resolveDocumentTemplate(name: (typeof DOCUMENT_TEMPLATE_FILES)[keyof typeof DOCUMENT_TEMPLATE_FILES]): string {
 	return fileURLToPath(new URL(`./templates/${name}`, import.meta.url));
 }

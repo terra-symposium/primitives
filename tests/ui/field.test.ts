@@ -1,5 +1,6 @@
 /**
  * tests/ui/field.test.ts
+ * Verifies the contract: public Field applies the default and requested orientation and forwards div props.
  */
 
 /*//////////////////////////////////////////////////
@@ -31,18 +32,18 @@ test('public Field applies the default and requested orientation and forwards di
 // @terra-test-id styling.components.field.label-description
 test('public FieldLabel and FieldDescription retain semantic slots and forward props', () => {
 	const label = renderToStaticMarkup(React.createElement(FieldLabel, { htmlFor: 'email', id: 'email-label', className: 'custom-label' }, 'Email address'));
-	const description = renderToStaticMarkup(React.createElement(FieldDescription, { id: 'email-help', 'aria-live': 'polite', className: 'custom-help' }, 'Used for receipts'));
+	const desc = renderToStaticMarkup(React.createElement(FieldDescription, { id: 'email-help', 'aria-live': 'polite', className: 'custom-help' }, 'Used for receipts'));
 
 	assert.match(label, /^<label[^>]*>Email address<\/label>$/);
 	assert.match(label, /\sfor="email"/);
 	assert.match(label, /\sid="email-label"/);
 	assert.match(label, /\sdata-slot="field-label"/);
 	assert.match(label, /\sclass="[^"]*custom-label"/);
-	assert.match(description, /^<p[^>]*>Used for receipts<\/p>$/);
-	assert.match(description, /\sdata-slot="field-description"/);
-	assert.match(description, /\sid="email-help"/);
-	assert.match(description, /\saria-live="polite"/);
-	assert.match(description, /\sclass="[^"]*custom-help"/);
+	assert.match(desc, /^<p[^>]*>Used for receipts<\/p>$/);
+	assert.match(desc, /\sdata-slot="field-description"/);
+	assert.match(desc, /\sid="email-help"/);
+	assert.match(desc, /\saria-live="polite"/);
+	assert.match(desc, /\sclass="[^"]*custom-help"/);
 });
 
 // @terra-test-id styling.components.field.error-states

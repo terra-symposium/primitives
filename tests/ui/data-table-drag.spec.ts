@@ -1,3 +1,13 @@
+/**
+ * tests/ui/data-table-drag.spec.ts
+ * Verifies the contract: DataTable shows both insertion edges, updates the preview, and reorders on drop.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
 
 async function dragEvent(tgt: import('@playwright/test').Locator, type: 'dragstart' | 'dragover' | 'drop' | 'dragend', clientY = 0, data = '') {
@@ -24,6 +34,10 @@ async function expectInsertionEdge(row: import('@playwright/test').Locator, edge
 		expect(shadow).toMatch(edge === 'before' ? /^rgb\(\d+, \d+, \d+\) 0px 4px 0px 0px inset$/u : /^rgb\(\d+, \d+, \d+\) 0px -4px 0px 0px inset$/u);
 	}
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.data-table.drag.preview
 // @terra-test-id styling.components.data-table.drag.before-and-after

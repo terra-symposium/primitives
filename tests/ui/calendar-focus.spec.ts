@@ -1,4 +1,18 @@
+/**
+ * tests/ui/calendar-focus.spec.ts
+ * Verifies the contract: moves browser focus to DayPicker’s automatically focused day after hydration.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.calendar.focus-effect
 test('moves browser focus to DayPicker’s automatically focused day after hydration', async ({ page }) => {

@@ -46,12 +46,12 @@ const FormItemCtx = React.createContext<IdArgs>({} as IdArgs);
 FormItemCtx.displayName = 'FormItemCtx';
 const Form = FormProvider;
 
+// @terra-test-source styling.components.ui.form.optional-context
 /**
  * Reads React Hook Form state when a control is nested in a form provider.
  *
  * @return The active form context, or `null` when the control is used standalone.
  */
-// @terra-test-source styling.components.ui.form.optional-context
 function useOptionalFormCtx<TFieldValues extends FieldValues = FieldValues>(): UseFormReturn<TFieldValues> | null {
 	return useFormContext<TFieldValues>() as UseFormReturn<TFieldValues> | null;
 }
@@ -60,6 +60,7 @@ function useOptionalFormCtx<TFieldValues extends FieldValues = FieldValues>(): U
 HOOKS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.form.field-context
 /**
  * Reads the current field name, generated accessibility IDs, and validation state.
  *
@@ -67,7 +68,6 @@ HOOKS
  *
  * @throws Error when called outside a `FormField` context.
  */
-// @terra-test-source styling.components.ui.form.field-context
 function useFormField() {
 	const fieldCtx = React.useContext(FormFieldCtx);
 	const { getFieldState, formState } = useFormContext();
@@ -87,6 +87,7 @@ function useFormField() {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.form.field-controller
 /**
  * Form field.
  *
@@ -94,7 +95,6 @@ COMPONENTS
  *
  * @return A controller connected to the current form field context.
  */
-// @terra-test-source styling.components.ui.form.field-controller
 function FormField<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>(
 	fieldProps: ControllerProps<TFieldValues, TName>,
 ): React.JSX.Element {
@@ -105,6 +105,7 @@ function FormField<TFieldValues extends FieldValues = FieldValues, TName extends
 	);
 }
 
+// @terra-test-source styling.components.ui.form.item
 // hygiene-ignore single-use -- Keep FormItemRender as a named React component to preserve its identity. TSDoc: Renders the provider boundary that gives each form item a stable ID.
 /**
  * Renders the provider boundary that gives each form item a stable ID.
@@ -114,7 +115,6 @@ function FormField<TFieldValues extends FieldValues = FieldValues, TName extends
  *
  * @return A provider-wrapped form item container.
  */
-// @terra-test-source styling.components.ui.form.item
 function FormItemRender(attrs: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
 	return (
@@ -125,6 +125,7 @@ function FormItemRender(attrs: React.HTMLAttributes<HTMLDivElement>, ref: React.
 }
 const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(FormItemRender);
 
+// @terra-test-source styling.components.ui.form.label
 // hygiene-ignore single-use -- Keep FormLabelRender as a named React component to preserve its identity. TSDoc: Renders a form label connected to the current field and its error state.
 /**
  * Renders a form label connected to the current field and its error state.
@@ -134,7 +135,6 @@ const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
  *
  * @return The associated, error-aware form label.
  */
-// @terra-test-source styling.components.ui.form.label
 function FormLabelRender(attrs: React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>, ref: React.ForwardedRef<React.ElementRef<typeof LabelPrimitive.Root>>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
 	const { error: err, formItemId } = useFormField();
@@ -142,6 +142,7 @@ function FormLabelRender(attrs: React.ComponentPropsWithoutRef<typeof LabelPrimi
 }
 const FormLabel = React.forwardRef<React.ElementRef<typeof LabelPrimitive.Root>, React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>>(FormLabelRender);
 
+// @terra-test-source styling.components.ui.form.control
 // hygiene-ignore single-use -- Keep FormControlRender as a named React component to preserve its identity. TSDoc: Renders a slotted control with form IDs and validation accessibility state.
 /**
  * Renders a slotted control with form IDs and validation accessibility state.
@@ -151,13 +152,13 @@ const FormLabel = React.forwardRef<React.ElementRef<typeof LabelPrimitive.Root>,
  *
  * @return The slot with associated description and validation attributes.
  */
-// @terra-test-source styling.components.ui.form.control
 function FormControlRender(attrs: React.ComponentPropsWithoutRef<typeof Slot>, ref: React.ForwardedRef<React.ElementRef<typeof Slot>>): React.JSX.Element {
-	const { error: err, formItemId, formDescriptionId, formMessageId } = useFormField();
-	return <Slot ref={ref} id={formItemId} aria-describedby={!err ? formDescriptionId : `${formDescriptionId} ${formMessageId}`} aria-invalid={!!err} {...attrs} />;
+	const { error: err, formItemId, formDescriptionId: formDescId, formMessageId: formMsgId } = useFormField();
+	return <Slot ref={ref} id={formItemId} aria-describedby={!err ? formDescId : `${formDescId} ${formMsgId}`} aria-invalid={!!err} {...attrs} />;
 }
 const FormControl = React.forwardRef<React.ElementRef<typeof Slot>, React.ComponentPropsWithoutRef<typeof Slot>>(FormControlRender);
 
+// @terra-test-source styling.components.ui.form.description
 // hygiene-ignore single-use -- Keep FormDescriptionRender as a named React component to preserve its identity. TSDoc: Renders explanatory text linked to its current form field.
 /**
  * Renders explanatory text linked to its current form field.
@@ -167,14 +168,14 @@ const FormControl = React.forwardRef<React.ElementRef<typeof Slot>, React.Compon
  *
  * @return The field's associated description text.
  */
-// @terra-test-source styling.components.ui.form.description
-function FormDescriptionRender(attrs: React.HTMLAttributes<HTMLParagraphElement>, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
+function FormDescRender(attrs: React.HTMLAttributes<HTMLParagraphElement>, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
-	const { formDescriptionId } = useFormField();
-	return <p ref={ref} id={formDescriptionId} className={cn('text-sm text-primary-9', className)} {...otherAttrs} />;
+	const { formDescriptionId: formDescId } = useFormField();
+	return <p ref={ref} id={formDescId} className={cn('text-sm text-primary-9', className)} {...otherAttrs} />;
 }
-const FormDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormDescriptionRender);
+const FormDesc = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormDescRender);
 
+// @terra-test-source styling.components.ui.form.message
 // hygiene-ignore single-use -- Keep FormMessageRender as a named React component to preserve its identity. TSDoc: Renders validation feedback, returning nothing when no message exists.
 /**
  * Renders validation feedback, returning nothing when no message exists.
@@ -184,24 +185,23 @@ const FormDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttribu
  *
  * @return The validation message or `null` when no message is available.
  */
-// @terra-test-source styling.components.ui.form.message
-function FormMessageRender(attrs: React.HTMLAttributes<HTMLParagraphElement>, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element | null {
+function FormMsgRender(attrs: React.HTMLAttributes<HTMLParagraphElement>, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element | null {
 	const { className, children, ...otherAttrs } = attrs;
-	const { error: err, formMessageId } = useFormField();
+	const { error: err, formMessageId: formMsgId } = useFormField();
 	const body = err ? String(err?.message ?? '') : children;
 	if (!body) return null;
 	// prettier-ignore
-	return (<p ref={ref} id={formMessageId} role='alert' aria-live='polite' className={cn('text-sm font-medium text-rose-600', className)} {...otherAttrs}>{body}</p>);
+	return (<p ref={ref} id={formMsgId} role='alert' aria-live='polite' className={cn('text-sm font-medium text-rose-600', className)} {...otherAttrs}>{body}</p>);
 }
-const FormMessage = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormMessageRender);
+const FormMsg = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormMsgRender);
 FormItem.displayName = 'FormItem';
 FormLabel.displayName = 'FormLabel';
 FormControl.displayName = 'FormControl';
-FormDescription.displayName = 'FormDescription';
-FormMessage.displayName = 'FormMessage';
+FormDesc.displayName = 'FormDescription';
+FormMsg.displayName = 'FormMessage';
 /**
  * @docsId form
  * @docsUseWhen Use a form provider when controls need shared validation or submission state.
  * @docsDont Avoid duplicated provider, registration, and error wiring; use Form for its shared styling and behavior.
  */
-export { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, useOptionalFormCtx };
+export { Form, FormControl, FormDesc as FormDescription, FormField, FormItem, FormLabel, FormMsg as FormMessage, useOptionalFormCtx };

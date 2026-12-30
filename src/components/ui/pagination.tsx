@@ -19,6 +19,7 @@ import { ChevronLeft as PrevIcon, ChevronRight as NextIcon } from '@carbon/icons
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.pagination.root
 /**
  * Renders the pagination component.
  *
@@ -27,11 +28,11 @@ COMPONENTS
  *
  * @return A labeled navigation container for page controls.
  */
-// @terra-test-source styling.components.ui.pagination.root
 function Pagination({ className, ...attrs }: React.ComponentProps<'nav'>): React.JSX.Element {
 	return <nav role='navigation' aria-label='pagination' className={cn('mx-auto flex w-full justify-center', className)} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.pagination.content
 // hygiene-ignore single-use -- Keep PaginationContentRender as a named React component to preserve its identity. TSDoc: Renders a horizontally arranged list of pagination controls.
 /**
  * Renders a horizontally arranged list of pagination controls.
@@ -41,7 +42,6 @@ function Pagination({ className, ...attrs }: React.ComponentProps<'nav'>): React
  *
  * @return The pagination control list container.
  */
-// @terra-test-source styling.components.ui.pagination.content
 function PaginationContentRender(attrs: React.ComponentProps<'div'>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
 	return <div ref={ref} className={cn('flex flex-row items-center gap-1 no-underline', className)} {...otherAttrs} />;
@@ -49,6 +49,7 @@ function PaginationContentRender(attrs: React.ComponentProps<'div'>, ref: React.
 
 const PaginationContent = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(PaginationContentRender);
 
+// @terra-test-source styling.components.ui.pagination.item
 // hygiene-ignore single-use -- Keep PaginationItemRender as a named React component to preserve its identity. TSDoc: Renders one pagination action using the shared ghost button styles.
 /**
  * Renders one pagination action using the shared ghost button styles.
@@ -58,7 +59,6 @@ const PaginationContent = React.forwardRef<HTMLDivElement, React.ComponentProps<
  *
  * @return The styled pagination action button.
  */
-// @terra-test-source styling.components.ui.pagination.item
 function PaginationItemRender(attrs: React.ComponentProps<typeof Button>, ref: React.ForwardedRef<HTMLButtonElement>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
 	return <Button variant='ghost' ref={ref} className={cn('w-fit px-0 no-underline enabled:hover:bg-primary-3', className)} {...otherAttrs} />;
@@ -66,6 +66,7 @@ function PaginationItemRender(attrs: React.ComponentProps<typeof Button>, ref: R
 
 const PaginationItem = React.forwardRef<HTMLButtonElement, React.ComponentProps<typeof Button>>(PaginationItemRender);
 
+// @terra-test-source styling.components.ui.pagination.link
 /**
  * Renders the pagination link component.
  *
@@ -78,7 +79,6 @@ const PaginationItem = React.forwardRef<HTMLButtonElement, React.ComponentProps<
  *
  * @return A link styled and announced according to its page state.
  */
-// @terra-test-source styling.components.ui.pagination.link
 function PaginationLink({
 	className,
 	isActive,
@@ -91,15 +91,15 @@ function PaginationLink({
 	disabled?: boolean;
 	size?: NonNullable<React.ComponentProps<typeof Button>['size']>;
 } & React.ComponentProps<'a'>): React.JSX.Element {
+	// @terra-test-source styling.components.ui.pagination.disabled-click
 	// hygiene-ignore single-use -- Keep preventDisabledPaginationNavigation as a named declaration so its authored TSDoc stays attached. TSDoc: Prevents navigation when a page link is disabled.
 	/**
 	 * Prevents navigation when a page link is disabled.
 	 *
-	 * @param event - Click event from the pagination anchor.
+	 * @param e - Click event from the pagination anchor.
 	 */
-	// @terra-test-source styling.components.ui.pagination.disabled-click
-	function preventDisabledPaginationNavigation(event: React.MouseEvent<HTMLAnchorElement>): void {
-		event.preventDefault();
+	function preventDisabledPaginationNavigation(e: React.MouseEvent<HTMLAnchorElement>): void {
+		e.preventDefault();
 	}
 	return (
 		<ButtonLink
@@ -115,6 +115,7 @@ function PaginationLink({
 	);
 }
 
+// @terra-test-source styling.components.ui.pagination.previous
 /**
  * Pagination previous.
  *
@@ -123,7 +124,6 @@ function PaginationLink({
  *
  * @return A control that links to the previous page.
  */
-// @terra-test-source styling.components.ui.pagination.previous
 function PaginationPrev({ className, ...attrs }: React.ComponentProps<typeof PaginationLink>): React.JSX.Element {
 	return (
 		<PaginationLink aria-label='Go to previous page' size='default' className={cn('gap-1 pl-2.5 !no-underline', className)} {...attrs}>
@@ -133,6 +133,7 @@ function PaginationPrev({ className, ...attrs }: React.ComponentProps<typeof Pag
 	);
 }
 
+// @terra-test-source styling.components.ui.pagination.next
 /**
  * Pagination next.
  *
@@ -141,7 +142,6 @@ function PaginationPrev({ className, ...attrs }: React.ComponentProps<typeof Pag
  *
  * @return A control that links to the next page.
  */
-// @terra-test-source styling.components.ui.pagination.next
 function PaginationNext({ className, ...attrs }: React.ComponentProps<typeof PaginationLink>): React.JSX.Element {
 	return (
 		<PaginationLink aria-label='Go to next page' size='default' className={cn('gap-1 pr-2.5 !no-underline', className)} {...attrs}>

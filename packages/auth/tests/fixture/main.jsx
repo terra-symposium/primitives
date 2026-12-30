@@ -1,4 +1,6 @@
-/** packages/auth/tests/fixture/main.jsx */
+/**
+ * packages/auth/tests/fixture/main.jsx
+ */
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AuthFlow, { AuthFooter, AuthProfileWizard } from '@terra-symposium/auth/astro-flow';
@@ -10,7 +12,7 @@ import '@terra-symposium/styling/global.css';
 const calls = { signUp: 0, verifyEmail: 0, signIn: 0 };
 const query = new URLSearchParams(location.search);
 const mode = query.get('mode') === 'signUp' ? 'signUp' : 'signIn';
-const operations = {
+const ops = {
 	checkEmail: async () => ({ data: { exists: mode === 'signIn', hasPassword: true, isVerified: true } }),
 	signIn: async () => (query.has('mfa') ? { data: { twoFactorRequired: true } } : ++calls.signIn === 1 ? { error: { status: 401 } } : { data: { redirectUrl: '/signed-in' } }),
 	signUp: async () => (++calls.signUp === 1 ? { error: { status: 503 } } : { data: { isVerified: false } }),
@@ -40,7 +42,7 @@ function Fixture() {
 			<main className='mx-auto mt-20 max-w-md rounded-xl border p-8'>
 				<AuthFlow
 					mode={mode}
-					operations={operations}
+					operations={ops}
 					providers={query.has('no-social') ? [] : undefined}
 					emailPlaceholder={query.has('custom-copy') ? 'john.doe@example.com' : undefined}
 					emailContinueLabel={query.has('custom-copy') ? 'Continue with my email' : undefined}
@@ -59,7 +61,7 @@ function Fixture() {
 				emailPasswordEnabled={!query.has('sso-only')}
 				onClose={() => setOpen(false)}
 				onChange={() => {
-					setChanged(value => value + 1);
+					setChanged(val => val + 1);
 					setOpen(false);
 				}}
 			/>

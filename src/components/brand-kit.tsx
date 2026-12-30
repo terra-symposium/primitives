@@ -195,20 +195,20 @@ export function MediaKitAssetCard({
 			<CardFooter aria-label={actionsLabel || `${title} actions`} className={cn('min-h-9 justify-between gap-2 text-primary-11 text-sm', footerClass)}>
 				<p className='font-semibold'>{title}</p>
 				<div className='flex items-center gap-2'>
-					{actions.map((action, i) => (
+					{actions.map((a, i) => (
 						<ButtonLink
-							key={action.href || i}
-							href={action.href}
-							download={action.download}
-							target={action.target}
-							rel={action.rel ?? (action.target === '_blank' ? 'noopener noreferrer' : undefined)}
-							aria-label={action.ariaLabel || action.label}
-							variant={action.variant ?? 'ghost'}
-							size={action.variant === 'underline' ? 'xs' : 'icon'}
+							key={a.href || i}
+							href={a.href}
+							download={a.download}
+							target={a.target}
+							rel={a.rel ?? (a.target === '_blank' ? 'noopener noreferrer' : undefined)}
+							aria-label={a.ariaLabel || a.label}
+							variant={a.variant ?? 'ghost'}
+							size={a.variant === 'underline' ? 'xs' : 'icon'}
 						>
-							{action.label}
-							{action.icon === 'download' && <DownloadIcon aria-hidden='true' />}
-							{action.icon === 'open' && <OpenIcon aria-hidden='true' />}
+							{a.label}
+							{a.icon === 'download' && <DownloadIcon aria-hidden='true' />}
+							{a.icon === 'open' && <OpenIcon aria-hidden='true' />}
 						</ButtonLink>
 					))}
 				</div>
@@ -264,10 +264,10 @@ export function BrandLogoGallery({
 								imageClassName: l.imageClassName ?? 'block h-auto w-full',
 								src: l.preview,
 							}}
-							actions={l.downloads.map(file => ({
-								ariaLabel: `Download ${l.label} as ${file.format}`,
-								download: file.filename,
-								href: file.href,
+							actions={l.downloads.map(f => ({
+								ariaLabel: `Download ${l.label} as ${f.format}`,
+								download: f.filename,
+								href: f.href,
 								icon: 'download' as const,
 							}))}
 						/>
@@ -349,7 +349,7 @@ export function BrandLogoGallery({
 								</div>
 							</div>
 							<div className='mt-4 flex w-full min-w-0 items-center justify-center rounded-lg border border-primary-6 bg-primary-1 p-4' style={{ aspectRatio: '1' }}>
-								<img src={`${base}${filename('png')}`} alt={(g.variants.find(item => item.slug === variantSlug) ?? g.variants[0]).alt} className='max-h-full max-w-full not-prose' />
+								<img src={`${base}${filename('png')}`} alt={(g.variants.find(i => i.slug === variantSlug) ?? g.variants[0]).alt} className='max-h-full max-w-full not-prose' />
 							</div>
 						</CardContent>
 						<CardFooter aria-label={`${g.label} downloads`} className='justify-start gap-2'>
@@ -455,12 +455,12 @@ export function BrandTypography(): React.JSX.Element {
 		{
 			key: 'font',
 			label: '🔤 Font',
-			render: row => <span style={style(row)}>{row.font}</span>,
+			render: r => <span style={style(r)}>{r.font}</span>,
 		},
 		{
 			key: 'example',
 			label: '🧪 Example',
-			render: row => <span style={style(row)}>{row.example}</span>,
+			render: r => <span style={style(r)}>{r.example}</span>,
 		},
 	];
 	return <DataTable rows={rows} columns={cols} rowKey='situation' />;

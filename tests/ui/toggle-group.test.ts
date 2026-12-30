@@ -1,10 +1,24 @@
-/** Tests the public ToggleGroup context, variant, value, and prop contracts. */
+/**
+ * tests/ui/toggle-group.test.ts
+ * Tests the public ToggleGroup context, variant, value, and prop contracts.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.toggle-group.render-group.inheritance
 // @terra-test-id styling.components.ui.toggle-group.render-item.inheritance

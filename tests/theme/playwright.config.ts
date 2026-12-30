@@ -1,3 +1,13 @@
+/**
+ * tests/theme/playwright.config.ts
+ * Configures viewport and project selection for browser theme verification.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

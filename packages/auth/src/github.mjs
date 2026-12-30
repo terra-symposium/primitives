@@ -7,36 +7,42 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-/** Starts a GitHub OAuth redirect using the application's Better Auth instance. */
-export async function startGitHubSignIn(auth, request, callbackURL = '/') {
+/**
+ * Starts a GitHub OAuth redirect using the application's Better Auth instance.
+ */
+export async function startGitHubSignIn(auth, req, callbackURL = '/') {
 	const result = await auth.api.signInSocial({
 		body: { provider: 'github', callbackURL },
-		headers: request.headers,
+		headers: req.headers,
 	});
 	if (!result?.url) throw new Error('GitHub sign-in did not return a redirect URL.');
 	return Response.redirect(result.url, 302);
 }
 
-/** Returns a signed-in GitHub identity and refreshed API access token, when available. */
-export async function getGitHubSession(auth, request, fetcher = fetch) {
-	const session = await auth.api.getSession({ headers: request.headers });
+/**
+ * Returns a signed-in GitHub identity and refreshed API access token, when available.
+ */
+export async function getGitHubSession(auth, req, fetcher = fetch) {
+	const session = await auth.api.getSession({ headers: req.headers });
 	if (!session?.user?.id) return null;
-	const accounts = await auth.api.listUserAccounts({ headers: request.headers });
-	const account = accounts.find(item => item.providerId === 'github');
+	const accounts = await auth.api.listUserAccounts({ headers: req.headers });
+	const account = accounts.find(i => i.providerId === 'github');
 	if (!account?.accountId) return null;
-	const tokens = await auth.api.getAccessToken({ body: { accountId: account.accountId }, headers: request.headers });
+	const tokens = await auth.api.getAccessToken({ body: { accountId: account.accountId }, headers: req.headers });
 	if (!tokens.accessToken) return null;
-	const response = await fetcher('https://api.github.com/user', {
+	const res = await fetcher('https://api.github.com/user', {
 		headers: { Authorization: `Bearer ${tokens.accessToken}`, Accept: 'application/vnd.github+json' },
 	});
-	if (!response.ok) return null;
-	const profile = await response.json();
+	if (!res.ok) return null;
+	const profile = await res.json();
 	if (!profile || typeof profile !== 'object' || typeof profile.id !== 'number' || typeof profile.login !== 'string') return null;
 	return { github_user_id: profile.id, github_login: profile.login, access_token: tokens.accessToken };
 }
 
-/** Revokes the current Better Auth session for the incoming request. */
-export async function signOutTerraAuth(auth, request) {
-	const url = new URL('/api/auth/sign-out', request.url);
-	return auth.handler(new Request(url, { method: 'POST', headers: request.headers }));
+/**
+ * Revokes the current Better Auth session for the incoming request.
+ */
+export async function signOutTerraAuth(auth, req) {
+	const url = new URL('/api/auth/sign-out', req.url);
+	return auth.handler(new Request(url, { method: 'POST', headers: req.headers }));
 }

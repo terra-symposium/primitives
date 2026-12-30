@@ -1,13 +1,27 @@
-/** Tests the public Textarea renderer and its native ref/change/blur adapters. */
+/**
+ * tests/ui/textarea.test.tsx
+ * Tests the public Textarea renderer and its native ref/change/blur adapters.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Textarea } from '@terra-symposium/styling/ui';
 
 type TextareaElement = React.ReactElement<React.ComponentProps<'textarea'>, 'textarea'>;
 const renderTextarea = (Textarea as unknown as { render: (props: React.ComponentProps<typeof Textarea>, ref: React.Ref<HTMLTextAreaElement>) => TextareaElement }).render;
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.textarea.render
 // @terra-test-id styling.components.ui.textarea.ref

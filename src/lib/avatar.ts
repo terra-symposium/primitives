@@ -1,12 +1,9 @@
-// @terra-test-source styling.lib.avatar.get-initials
 /**
  * src/lib/avatar.ts
- * Return the first available identity initial, matching the original Terra UI helper.
- *
- * @param identity - Names and email available for the fallback initial.
- *
- * @return Uppercase initial, or an empty string when the identity has no text.
+ * Returns the first available identity initial for avatar fallback text, matching the original UI helper.
  */
+
+// @terra-test-source styling.lib.avatar.get-initials
 /**
  * Returns the first available identity initial for avatar fallback text.
  *

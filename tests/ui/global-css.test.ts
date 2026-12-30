@@ -1,5 +1,6 @@
 /**
  * tests/ui/global-css.test.ts
+ * Verifies the contract: published styling stylesheet contracts.
  */
 
 /*//////////////////////////////////////////////////

@@ -1,10 +1,24 @@
-/** Tests public Pagination structure, link state, and page-action semantics. */
+/**
+ * tests/ui/pagination.test.tsx
+ * Tests public Pagination structure, link state, and page-action semantics.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrev as PaginationPrevious } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.pagination.root
 // @terra-test-id styling.components.ui.pagination.content

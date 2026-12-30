@@ -24,6 +24,10 @@ import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { Packer } from 'docx';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test.describe('PowerPoint template package conversion', powerpointTemplateConversion);
 
 function powerpointTemplateConversion(): void {
@@ -143,7 +147,7 @@ test('spreadsheet template provides editable inputs and calculated overview', as
 	const workbook = createSpreadsheetTemplate({ title: 'Quarterly plan', brand: { hue: null, logo: false } });
 	assert.equal(workbook.title, 'Quarterly plan');
 	assert.deepEqual(
-		workbook.worksheets.map(sheet => sheet.name),
+		workbook.worksheets.map(s => s.name),
 		['Overview', 'Inputs'],
 	);
 	assert.equal(workbook.getWorksheet('Overview')?.getCell('A1').value, 'Quarterly plan');

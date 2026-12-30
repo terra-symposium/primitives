@@ -83,6 +83,7 @@ const CARD_SUMMARY_VARIANTS: Record<
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.card.root
 // hygiene-ignore single-use -- Keep CardRender as a named React component to preserve its identity. TSDoc: Renders a card as a div, anchor, slotted child, or collapsible summary.
 /**
  * Renders a card as a div, anchor, slotted child, or collapsible summary.
@@ -92,7 +93,6 @@ COMPONENTS
  *
  * @return A card container with inherited size context.
  */
-// @terra-test-source styling.components.ui.card.root
 function CardRender(cardProps: CardProps, ref: React.ForwardedRef<HTMLDivElement | HTMLAnchorElement>): React.JSX.Element {
 	const props = cardProps;
 	const {
@@ -246,6 +246,7 @@ function CardRender(cardProps: CardProps, ref: React.ForwardedRef<HTMLDivElement
  */
 const Card = React.forwardRef<HTMLDivElement | HTMLAnchorElement, CardProps>(CardRender);
 
+// @terra-test-source styling.components.ui.card.summary
 /**
  * Marker child whose props configure the collapsible summary rendered by `Card`.
  *
@@ -253,12 +254,12 @@ const Card = React.forwardRef<HTMLDivElement | HTMLAnchorElement, CardProps>(Car
  *
  * @return `null`; the parent card renders the configured summary.
  */
-// @terra-test-source styling.components.ui.card.summary
 function CardSummary(_props: CardSummaryProps): null {
 	return null;
 }
 
 // HEADER
+// @terra-test-source styling.components.ui.card.header
 // hygiene-ignore single-use -- Keep CardHeaderRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the card header and optional action aligned at its trailing edge.
 /**
  * Renders the card header and optional action aligned at its trailing edge.
@@ -268,7 +269,6 @@ function CardSummary(_props: CardSummaryProps): null {
  *
  * @return A card header using the current card size context.
  */
-// @terra-test-source styling.components.ui.card.header
 function CardHeaderRender(
 	headerProps: React.HTMLAttributes<HTMLDivElement> & {
 		topRight?: React.ReactNode;
@@ -277,7 +277,7 @@ function CardHeaderRender(
 	ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
 	const { className, topRight, variant = 'default', children, ...props } = headerProps;
-	const hasCardAction = React.Children.toArray(children).some(child => React.isValidElement(child) && child.type === CardAction);
+	const hasCardAction = React.Children.toArray(children).some(c => React.isValidElement(c) && c.type === CardAction);
 	return (
 		<div
 			data-slot='card-header'
@@ -309,6 +309,7 @@ const CardHeader = React.forwardRef<
 >(CardHeaderRender);
 
 // TITLE
+// @terra-test-source styling.components.ui.card.title
 // hygiene-ignore single-use -- Keep CardTitleRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the card title and optional explanatory tooltip.
 /**
  * Renders the card title and optional explanatory tooltip.
@@ -318,7 +319,6 @@ const CardHeader = React.forwardRef<
  *
  * @return The card title heading, optionally wrapped in a tooltip.
  */
-// @terra-test-source styling.components.ui.card.title
 function CardTitleRender(
 	titleProps: React.HTMLAttributes<HTMLHeadingElement> & {
 		tooltip?: React.ReactNode;
@@ -349,6 +349,7 @@ function CardTitleRender(
  */
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement> & { tooltip?: React.ReactNode }>(CardTitleRender);
 
+// @terra-test-source styling.components.ui.card.heading
 /**
  * Renders a card heading using a caller-selected heading tag and inherited size.
  *
@@ -357,7 +358,6 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
  *
  * @return A heading element styled for the current card size.
  */
-// @terra-test-source styling.components.ui.card.heading
 function CardHeadingRender(
 	headingProps: React.HTMLAttributes<HTMLHeadingElement> & {
 		as?: 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'div';
@@ -396,24 +396,24 @@ const CardHeading = React.forwardRef<
 >(CardHeadingRender);
 
 // DESCRIPTION
+// @terra-test-source styling.components.ui.card.description
 // hygiene-ignore single-use -- Keep CardDescriptionRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders card description text and an optional explanatory tooltip.
 /**
  * Renders card description text and an optional explanatory tooltip.
  *
- * @param descriptionProps - Paragraph content, tooltip, and native attributes.
+ * @param descProps - Paragraph content, tooltip, and native attributes.
  * @param ref - Ref forwarded to the paragraph element.
  *
  * @return Card description text, optionally wrapped in a tooltip.
  */
-// @terra-test-source styling.components.ui.card.description
-function CardDescriptionRender(
-	descriptionProps: React.HTMLAttributes<HTMLParagraphElement> & {
+function CardDescRender(
+	descProps: React.HTMLAttributes<HTMLParagraphElement> & {
 		tooltip?: React.ReactNode;
 	},
 	ref: React.ForwardedRef<HTMLParagraphElement>,
 ): React.JSX.Element {
-	const { className, tooltip, children, ...props } = descriptionProps;
-	const description = (
+	const { className, tooltip, children, ...props } = descProps;
+	const desc = (
 		<p
 			data-slot='card-description'
 			ref={ref}
@@ -437,17 +437,18 @@ function CardDescriptionRender(
 	);
 	return tooltip ? (
 		<Hint content={tooltip} disabledTrigger>
-			{description}
+			{desc}
 		</Hint>
 	) : (
-		description
+		desc
 	);
 }
 /**
  * Subordinate description text within a card.
  */
-const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { tooltip?: React.ReactNode }>(CardDescriptionRender);
+const CardDesc = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { tooltip?: React.ReactNode }>(CardDescRender);
 
+// @terra-test-source styling.components.ui.card.action
 /**
  * Renders the action slot at the trailing edge of a card header.
  *
@@ -456,13 +457,13 @@ const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttribu
  *
  * @return The positioned card action container.
  */
-// @terra-test-source styling.components.ui.card.action
 function CardActionRender(actionProps: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { className, ...props } = actionProps;
 	return <div data-slot='card-action' ref={ref} className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)} {...props} />;
 }
 const CardAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(CardActionRender);
 
+// @terra-test-source styling.components.ui.card.text
 /**
  * Renders card body text using a selected paragraph or div tag.
  *
@@ -471,7 +472,6 @@ const CardAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
  *
  * @return Body text styled for the current card size.
  */
-// @terra-test-source styling.components.ui.card.text
 function CardTextRender(textProps: React.HTMLAttributes<HTMLParagraphElement> & { as?: 'p' | 'div' }, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
 	const { as: Comp = 'p', className, ...props } = textProps;
 	return (
@@ -498,6 +498,7 @@ function CardTextRender(textProps: React.HTMLAttributes<HTMLParagraphElement> & 
  */
 const CardText = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement> & { as?: 'p' | 'div' }>(CardTextRender);
 
+// @terra-test-source styling.components.ui.card.quote
 /**
  * Renders a blockquote with typography from the current card size.
  *
@@ -506,7 +507,6 @@ const CardText = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTM
  *
  * @return A card-styled blockquote.
  */
-// @terra-test-source styling.components.ui.card.quote
 function CardQuoteRender(quoteProps: React.HTMLAttributes<HTMLElement>, ref: React.ForwardedRef<HTMLElement>): React.JSX.Element {
 	const { className, ...props } = quoteProps;
 	return (
@@ -534,6 +534,7 @@ function CardQuoteRender(quoteProps: React.HTMLAttributes<HTMLElement>, ref: Rea
  */
 const CardQuote = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(CardQuoteRender);
 
+// @terra-test-source styling.components.ui.card.meta
 /**
  * Renders attribution or timestamp text using a selected inline tag.
  *
@@ -542,7 +543,6 @@ const CardQuote = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement
  *
  * @return Card metadata styled for the current card size.
  */
-// @terra-test-source styling.components.ui.card.meta
 function CardMetaRender(
 	metaProps: React.HTMLAttributes<HTMLElement> & {
 		as?: 'span' | 'cite' | 'p' | 'div';
@@ -576,6 +576,7 @@ function CardMetaRender(
 const CardMeta = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement> & { as?: 'span' | 'cite' | 'p' | 'div' }>(CardMetaRender);
 
 // CONTENT
+// @terra-test-source styling.components.ui.card.content
 // hygiene-ignore single-use -- Keep CardContentRender as a named React component to preserve its identity. TSDoc: Renders the card content body with inherited size spacing and typography.
 /**
  * Renders the card content body with inherited size spacing and typography.
@@ -585,7 +586,6 @@ const CardMeta = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>
  *
  * @return A card content body using its inherited size.
  */
-// @terra-test-source styling.components.ui.card.content
 function CardContentRender(contentProps: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { className, ...props } = contentProps;
 	const size = React.useContext(CARD_SIZE_CTX);
@@ -597,6 +597,7 @@ function CardContentRender(contentProps: React.HTMLAttributes<HTMLDivElement>, r
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(CardContentRender);
 
 // FOOTER
+// @terra-test-source styling.components.ui.card.footer
 // hygiene-ignore single-use -- Keep CardFooterRender as a named React component to preserve its identity. TSDoc: Renders the card footer with inherited size padding.
 /**
  * Renders the card footer with inherited size padding.
@@ -606,7 +607,6 @@ const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
  *
  * @return A card footer container.
  */
-// @terra-test-source styling.components.ui.card.footer
 function CardFooterRender(footerProps: React.HTMLAttributes<HTMLDivElement>, ref: React.ForwardedRef<HTMLDivElement>): React.JSX.Element {
 	const { className, ...props } = footerProps;
 	return (
@@ -626,7 +626,7 @@ Card.displayName = 'Card';
 CardHeader.displayName = 'CardHeader';
 CardTitle.displayName = 'CardTitle';
 CardHeading.displayName = 'CardHeading';
-CardDescription.displayName = 'CardDescription';
+CardDesc.displayName = 'CardDescription';
 CardText.displayName = 'CardText';
 CardQuote.displayName = 'CardQuote';
 CardMeta.displayName = 'CardMeta';
@@ -639,4 +639,4 @@ CardAction.displayName = 'CardAction';
  * @docsUseWhen Use a card for grouped content; enable interaction only when the whole surface acts as a control.
  * @docsDont Avoid a styled article or clickable div; use Card for its shared styling and behavior.
  */
-export { Card, CardSummary, CardHeader, CardFooter, CardTitle, CardHeading, CardDescription, CardAction, CardText, CardQuote, CardMeta, CardContent };
+export { Card, CardSummary, CardHeader, CardFooter, CardTitle, CardHeading, CardDesc as CardDescription, CardAction, CardText, CardQuote, CardMeta, CardContent };

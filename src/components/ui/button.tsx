@@ -42,6 +42,7 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 // @terra-test-source styling.components.ui.button.render
+// @terra-test-source styling.components.ui.button.render
 // hygiene-ignore single-use -- Keep ButtonRender as a named React component to preserve its identity. TSDoc: Renders the primary button with form, loading, and menu-trigger states.
 /**
  * Renders the primary button with form, loading, and menu-trigger states.
@@ -51,7 +52,6 @@ COMPONENTS
  *
  * @return A button or slotted child with accessible loading behavior.
  */
-// @terra-test-source styling.components.ui.button.render
 function ButtonRender(buttonProps: ButtonProps, ref: React.ForwardedRef<HTMLButtonElement>): React.JSX.Element {
 	const { className, variant = 'primary-saturated', size = 'md', asChild = false, disabled = false, loading = false, loadingText, menuTrigger, children, type = 'button', ...props } = buttonProps;
 	const Comp = asChild ? Slot : 'button';
@@ -98,6 +98,7 @@ function ButtonRender(buttonProps: ButtonProps, ref: React.ForwardedRef<HTMLButt
 }
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(ButtonRender);
 
+// @terra-test-source styling.components.ui.button.link
 // hygiene-ignore single-use -- Keep ButtonLinkRender as a named React component to preserve its identity. TSDoc: Renders an anchor using button variants and optional selected-state treatment.
 /**
  * Renders an anchor using button variants and optional selected-state treatment.
@@ -107,7 +108,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(ButtonRender);
  *
  * @return An anchor styled as a button.
  */
-// @terra-test-source styling.components.ui.button.link
 function ButtonLinkRender(linkProps: ButtonLinkProps, ref: React.ForwardedRef<HTMLAnchorElement>): React.JSX.Element {
 	const { children, className, variant = 'underline', size = 'md', controlEnvironment, ...props } = linkProps;
 	const ariaLabel = typeof props['aria-label'] === 'string' ? props['aria-label'] : undefined;

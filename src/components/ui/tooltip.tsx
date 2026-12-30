@@ -68,6 +68,7 @@ const tooltipVariants = cva(
 );
 
 // @terra-test-source styling.components.ui.tooltip.content
+// @terra-test-source styling.components.ui.tooltip.content
 // hygiene-ignore single-use -- Keep renderTooltipContent as a named declaration so its authored TSDoc stays attached. TSDoc: Renders tooltip content, its trigger-relative placement, and the arrow.
 /**
  * Renders tooltip content, its trigger-relative placement, and the arrow.
@@ -77,7 +78,6 @@ const tooltipVariants = cva(
  *
  * @return A portal containing the styled tooltip content and arrow.
  */
-// @terra-test-source styling.components.ui.tooltip.content
 function renderTooltipContent(tooltipProps: TooltipContentProps, ref: React.ForwardedRef<React.ElementRef<typeof TooltipPrimitive.Content>>): React.JSX.Element {
 	const { size, className, sideOffset = -8, collisionPadding = 8, children, ...props } = tooltipProps;
 	return (
@@ -102,6 +102,7 @@ const TooltipContent = React.forwardRef<React.ElementRef<typeof TooltipPrimitive
 TooltipContent.displayName = 'TooltipContent';
 
 // @terra-test-source styling.components.ui.tooltip.text
+// @terra-test-source styling.components.ui.tooltip.text
 /**
  * Renders the text tooltip component.
  *
@@ -116,7 +117,6 @@ TooltipContent.displayName = 'TooltipContent';
  *
  * @return The trigger content with its tooltip when explanatory text is provided.
  */
-// @terra-test-source styling.components.ui.tooltip.text
 export default function TextTooltip({
 	content,
 	side = 'top',
@@ -156,6 +156,7 @@ export default function TextTooltip({
 	);
 }
 
+// @terra-test-source styling.components.ui.tooltip.arrow
 /**
  * Renders the arrow component.
  *
@@ -163,7 +164,6 @@ export default function TextTooltip({
  *
  * @return An SVG arrow with the tooltip's outline path.
  */
-// @terra-test-source styling.components.ui.tooltip.arrow
 function Arrow(arrowProps: React.SVGProps<SVGSVGElement>): React.JSX.Element {
 	return (
 		<svg {...arrowProps} width='15' height='15' viewBox='0 0 15 15' aria-hidden='true'>

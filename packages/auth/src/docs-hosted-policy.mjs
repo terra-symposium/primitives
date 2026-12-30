@@ -1,12 +1,5 @@
 /**
  * packages/auth/src/docs-hosted-policy.mjs
- * Authentication package implementation and verification source.
- */
-/*
- * packages/auth/src/docs-hosted-policy.mjs
- */
-
-/**
  * Hosted Docs authorization decisions backed by the shared Docs role policy.
  */
 
@@ -24,6 +17,7 @@ import { hasWarrant } from './docs-legacy-warrants.mjs';
  *
  * @param {object} cfg Hosted Docs config-file values.
  * @param {object} manifestDocs Project `docs` package settings.
+ *
  * @returns {object} Merged hosted Docs settings.
  */
 export function mergeHostedDocsAuthSettings(cfg, manifestDocs) {
@@ -36,6 +30,7 @@ export function mergeHostedDocsAuthSettings(cfg, manifestDocs) {
  *
  * @param {object} settings Project's Docs auth settings.
  * @param {NodeJS.ProcessEnv} [env] Environment overrides for auth configuration.
+ *
  * @returns {object|null} Resolved hosted policy, or null for legacy deployments.
  */
 export function resolveHostedDocsPolicy(settings, env = process.env) {
@@ -61,7 +56,9 @@ export function resolveHostedDocsPolicy(settings, env = process.env) {
 	return policy;
 }
 
-/** Checks whether a hosted user has the legacy global admin grant. */
+/**
+ * Checks whether a hosted user has the legacy global admin grant.
+ */
 function legacyAdmin(user, adminEmails) {
 	const email = String(user?.email ?? '')
 		.trim()
@@ -77,6 +74,7 @@ function legacyAdmin(user, adminEmails) {
  * @param {string} path Normalized Docs path.
  * @param {string[]} [adminEmails] Legacy global admin emails.
  * @param {string} [readAccess] Legacy public or warrant-based read mode.
+ *
  * @returns {boolean} Whether the user may read the path.
  */
 export function hostedDocsCanRead(policy, user, path, adminEmails = [], readAccess = 'public') {
@@ -91,6 +89,7 @@ export function hostedDocsCanRead(policy, user, path, adminEmails = [], readAcce
  * @param {object|null} user Signed-in user and access record.
  * @param {string} path Normalized Docs path.
  * @param {string[]} [adminEmails] Legacy global admin emails.
+ *
  * @returns {boolean} Whether the user may write the path.
  */
 export function hostedDocsCanWrite(policy, user, path, adminEmails = []) {
@@ -104,6 +103,7 @@ export function hostedDocsCanWrite(policy, user, path, adminEmails = []) {
  * @param {object|null} policy Shared role and warrant policy, when enabled.
  * @param {object|null} user Signed-in user and access record.
  * @param {string[]} [adminEmails] Legacy global admin emails.
+ *
  * @returns {boolean} Whether the user may change role or warrant records.
  */
 export function hostedDocsCanManageUsers(policy, user, adminEmails = []) {

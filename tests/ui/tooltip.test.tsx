@@ -1,9 +1,19 @@
-/** Tests public Tooltip wrapper states, content presentation, and decorative arrow. */
+/**
+ * tests/ui/tooltip.test.tsx
+ * Tests public Tooltip wrapper states, content presentation, and decorative arrow.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { TextTooltip, TooltipContent, TooltipProvider } from '@terra-symposium/styling/ui';
 
 const renderContent = (
@@ -14,6 +24,10 @@ const renderContent = (
 		) => React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	}
 ).render;
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.tooltip.content
 // @terra-test-id styling.components.ui.tooltip.arrow
@@ -29,7 +43,7 @@ test('TooltipContent applies shared positioning and renders its decorative arrow
 		ref,
 	).props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	const children = React.Children.toArray(content.props.children);
-	const arrowWrapper = children.find(child => React.isValidElement(child) && child.type !== 'string') as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
+	const arrowWrapper = children.find(c => React.isValidElement(c) && c.type !== 'string') as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 
 	assert.equal(content.props.sideOffset, -8);
 	assert.equal(content.props.collisionPadding, 8);
@@ -38,7 +52,7 @@ test('TooltipContent applies shared positioning and renders its decorative arrow
 	assert.match(String(content.props.className), /text-base/u);
 	assert.match(String(content.props.className), /px-3 py-1\.5/u);
 	assert.match(String(content.props.className), /custom-tooltip/u);
-	assert.ok(children.some(child => child === 'More information'));
+	assert.ok(children.some(c => c === 'More information'));
 	assert.ok(React.isValidElement(arrowWrapper));
 	assert.equal(arrowWrapper.props.asChild, true);
 	assert.match(String(arrowWrapper.props.className), /fill-white stroke-gray-6 dark:fill-black/u);

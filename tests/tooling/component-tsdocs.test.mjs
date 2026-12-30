@@ -1,3 +1,13 @@
+/**
+ * tests/tooling/component-tsdocs.test.mjs
+ * Verifies the contract: component entries are grouped, named, and sorted consistently.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -16,20 +26,24 @@ before(() => {
 	docs = JSON.parse(output.slice(start + prefix.length, end));
 });
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id styling.tooling.component-tsdocs.discovery
 test('component entries are grouped, named, and sorted consistently', () => {
 	const slugs = Object.keys(docs);
 	assert.ok(slugs.length > 0, 'generator should discover component entries');
 	assert.deepEqual(
 		slugs,
-		[...slugs].sort((first, second) => first.localeCompare(second)),
+		[...slugs].sort((f, s) => f.localeCompare(s)),
 		'component slugs should use stable alphabetical order',
 	);
 	const typedCache = readFileSync('dist/cache/component-tsdocs.ts', 'utf8').match(/^type ComponentDocs = Record<([\s\S]*?), \{ title: string;/mu)?.[1];
 	assert.ok(typedCache, 'generated TypeScript should declare the component cache key union');
-	const typedSlugs = [...typedCache.matchAll(/"([^"]+)"/gu)].map(match => match[1]);
+	const typedSlugs = [...typedCache.matchAll(/"([^"]+)"/gu)].map(m => m[1]);
 	assert.deepEqual(typedSlugs, slugs, 'the generated TypeScript key union should match the cache entries');
-	assert.deepEqual(Object.fromEntries(['checkbox', 'alert', 'dialog', 'accordion', 'data-table'].map(slug => [slug, docs[slug].group])), {
+	assert.deepEqual(Object.fromEntries(['checkbox', 'alert', 'dialog', 'accordion', 'data-table'].map(s => [s, docs[s].group])), {
 		checkbox: 'Actions and forms',
 		alert: 'Content and feedback',
 		dialog: 'Menus and overlays',
@@ -42,7 +56,7 @@ test('component entries are grouped, named, and sorted consistently', () => {
 			docs[slug].title,
 			slug
 				.split('-')
-				.map(word => word[0].toUpperCase() + word.slice(1))
+				.map(w => w[0].toUpperCase() + w.slice(1))
 				.join(' '),
 		);
 });
@@ -53,20 +67,20 @@ test('component exports retain their source, demo choice, signature, and JSDoc t
 	assert.equal(docs.toaster.source, 'src/components/ui/sonner.tsx');
 	assert.equal(docs.alert.demoExport, 'AlertInfo', 'explicit showcase exports should override inferred components');
 	assert.equal(docs.popover.demoExport, 'Popover', 'component exports should be inferred when no override exists');
-	const button = docs.button.members.find(member => member.name === 'Button');
+	const button = docs.button.members.find(m => m.name === 'Button');
 	assert.ok(button?.signature.includes('React.ButtonHTMLAttributes<HTMLButtonElement>'), 'public component signatures should retain inherited button props');
 	assert.ok(button?.signature.includes('React.RefAttributes<HTMLButtonElement>'), 'public component signatures should retain ref props');
-	const alertErr = docs.alert.members.find(member => member.name === 'AlertError');
-	assert.equal(alertErr?.tags.find(tag => tag.name === 'return')?.text, 'A destructive alert titled `Error` unless a custom title is provided.');
+	const alertErr = docs.alert.members.find(m => m.name === 'AlertError');
+	assert.equal(alertErr?.tags.find(t => t.name === 'return')?.text, 'A destructive alert titled `Error` unless a custom title is provided.');
 });
 
 // @terra-test-id styling.tooling.component-tsdocs.props
 test('component props retain literal defaults and finite string choices', () => {
-	const button = docs.button.members.find(member => member.name === 'Button');
+	const button = docs.button.members.find(m => m.name === 'Button');
 	assert.equal(button?.props.find(prop => prop.name === 'disabled')?.defaultValue, 'false');
-	const accordion = docs.accordion.members.find(member => member.name === 'Accordion');
+	const accordion = docs.accordion.members.find(m => m.name === 'Accordion');
 	assert.deepEqual(accordion?.props.find(prop => prop.name === 'type')?.choices, ['single', 'multiple']);
-	const toggleGroup = docs['toggle-group'].members.find(member => member.name === 'ToggleGroup');
+	const toggleGroup = docs['toggle-group'].members.find(m => m.name === 'ToggleGroup');
 	assert.deepEqual(toggleGroup?.props.find(prop => prop.name === 'size')?.choices, ['sm', 'xs', 'md', 'lg', 'xl']);
 });
 

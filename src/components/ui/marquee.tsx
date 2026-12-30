@@ -21,7 +21,9 @@ import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 TYPES
 //////////////////////////////////////////////////*/
 
-/** Configuration for repeated text, animation, interaction, and responsive row layout. */
+/**
+ * Configuration for repeated text, animation, interaction, and responsive row layout.
+ */
 import type { MarqueeProps } from '../../lib/types.js';
 
 const SPEEDS = [0.86, 1.08, 0.93, 1.17, 0.98, 1.12, 0.9, 1.04];
@@ -178,9 +180,9 @@ export function Marquee({
 	/**
 	 * Holds the selected row while its pointer is pressed.
 	 */
-	function holdRow(event: PointerEvent<HTMLDivElement>, i: number): void {
-		if (!pauseOnClick || (event.pointerType === 'mouse' && event.button !== 0)) return;
-		event.currentTarget.setPointerCapture(event.pointerId);
+	function holdRow(e: PointerEvent<HTMLDivElement>, i: number): void {
+		if (!pauseOnClick || (e.pointerType === 'mouse' && e.button !== 0)) return;
+		e.currentTarget.setPointerCapture(e.pointerId);
 		setHeldRow(i);
 	}
 
@@ -195,9 +197,9 @@ export function Marquee({
 	/**
 	 * Holds a focused row while Enter or Space is down.
 	 */
-	function holdRowWithKeyboard(event: KeyboardEvent<HTMLDivElement>, i: number): void {
-		if (!pauseOnClick || (event.key !== 'Enter' && event.key !== ' ')) return;
-		event.preventDefault();
+	function holdRowWithKeyboard(e: KeyboardEvent<HTMLDivElement>, i: number): void {
+		if (!pauseOnClick || (e.key !== 'Enter' && e.key !== ' ')) return;
+		e.preventDefault();
 		setHeldRow(i);
 	}
 
@@ -205,9 +207,9 @@ export function Marquee({
 	/**
 	 * Releases a focused row when Enter or Space is lifted.
 	 */
-	function releaseRowWithKeyboard(event: KeyboardEvent<HTMLDivElement>, i: number): void {
-		if (event.key !== 'Enter' && event.key !== ' ') return;
-		event.preventDefault();
+	function releaseRowWithKeyboard(e: KeyboardEvent<HTMLDivElement>, i: number): void {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		e.preventDefault();
 		releaseRow(i);
 	}
 
@@ -247,12 +249,12 @@ export function Marquee({
 				aria-label={pauseOnClick ? `Hold to pause marquee row ${i + 1}` : undefined}
 				aria-pressed={pauseOnClick ? heldRow === i : undefined}
 				aria-hidden={pauseOnClick ? undefined : true}
-				onPointerDown={event => holdRow(event, i)}
+				onPointerDown={e => holdRow(e, i)}
 				onPointerUp={() => releaseRow(i)}
 				onPointerCancel={() => releaseRow(i)}
 				onLostPointerCapture={() => releaseRow(i)}
-				onKeyDown={event => holdRowWithKeyboard(event, i)}
-				onKeyUp={event => releaseRowWithKeyboard(event, i)}
+				onKeyDown={e => holdRowWithKeyboard(e, i)}
+				onKeyUp={e => releaseRowWithKeyboard(e, i)}
 				onBlur={() => releaseRow(i)}
 			>
 				<span

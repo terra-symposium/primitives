@@ -1,4 +1,18 @@
+/**
+ * tests/ui/empty.spec.ts
+ * Verifies the contract: file selection uploads the chosen file and clears the input for repeat selection.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.empty.file-change
 test('file selection uploads the chosen file and clears the input for repeat selection', async ({ page }) => {

@@ -59,13 +59,6 @@ if (docsRoot === localDocsRoot) runDocsCommand('pnpm', ['--dir', docsRoot, 'run'
 // module to the relative path expected by that emitted JavaScript.
 if (docsRoot === localDocsRoot) await copyFile(resolve(docsRoot, 'src/lib/regex.mjs'), resolve(docsRoot, 'dist/lib/lib/regex.mjs'));
 
-/**
- * Runs a child process in the repository with the docs site's environment.
- *
- * @param cmd Executable path or command name.
- * @param args Arguments passed to the executable.
- * @param opts Optional spawn settings that override the defaults.
- */
 // Let Docs refresh the search index and copy content assets before Astro starts.
 runDocsCommand(process.execPath, [resolve(docsRoot, 'bin/docs.mjs'), 'build'], { cwd: root, env });
 // Preview must rebuild Astro after Docs prepares its content in the same output folder.

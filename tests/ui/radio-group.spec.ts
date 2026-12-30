@@ -1,5 +1,19 @@
+/**
+ * tests/ui/radio-group.spec.ts
+ * Verifies the contract: radio group seeds the default form value without marking the field dirty.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.radio-group.initializes
 test('radio group seeds the default form value without marking the field dirty', async ({ page }) => {

@@ -1,4 +1,18 @@
+/**
+ * tests/ui/combobox.spec.ts
+ * Verifies the contract: combobox resolves, renders, selects, and clears an option.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.combobox.render
 // @terra-test-id styling.components.ui.combobox.resolve-selection

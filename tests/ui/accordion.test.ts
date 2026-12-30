@@ -3,10 +3,17 @@
  * Covers Accordion size context and per-part overrides through the public UI API.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../src/components/ui/index.js';
 
 const variants = [
@@ -72,6 +79,10 @@ function classBefore(markup: string, anchor: string): string {
 	const valStart = markup.lastIndexOf('class="', anchorIndex) + 'class="'.length;
 	return markup.slice(valStart, markup.indexOf('"', valStart));
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.accordion.root-variants
 test('accordion root variant supplies item, trigger, and content classes', () => {

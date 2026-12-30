@@ -1,11 +1,25 @@
-/** Tests public Switch mixed/boolean state and SwitchThumb forwarding contracts. */
+/**
+ * tests/ui/switch.test.ts
+ * Tests public Switch mixed/boolean state and SwitchThumb forwarding contracts.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import * as RadixSwitch from '@radix-ui/react-switch';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
+import * as RadixSwitch from '@radix-ui/react-switch';
 import { Switch, SwitchThumb } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.switch.state
 test('Switch exposes mixed and boolean checked states without losing the accessible role', () => {

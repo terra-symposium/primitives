@@ -8,8 +8,10 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import React from 'react';
 import { useForm } from 'react-hook-form';
+
+// COMPONENTS
+import React from 'react';
 import { Form } from '../../src/components/ui/form.js';
 import { Checkbox } from '../../src/components/ui/checkbox.js';
 import { Calendar } from '../../src/components/ui/calendar.js';
@@ -149,15 +151,15 @@ export function DataTableHarness() {
 			<DataTableContent
 				rows={rows}
 				rowKey='id'
-				rowProps={(row): React.HTMLAttributes<HTMLTableRowElement> & { 'data-testid': string } => ({ 'data-testid': `row-${row.id}` })}
+				rowProps={(r): React.HTMLAttributes<HTMLTableRowElement> & { 'data-testid': string } => ({ 'data-testid': `row-${r.id}` })}
 				onReorder={(draggedKey, tgtKey, position) => {
 					setLastDrop(`${draggedKey}:${tgtKey}:${position}`);
 					setRows(curr => {
 						const next = [...curr];
-						const from = next.findIndex(row => row.id === draggedKey);
+						const from = next.findIndex(r => r.id === draggedKey);
 						if (from < 0) return curr;
 						const [dragged] = next.splice(from, 1);
-						const tgt = next.findIndex(row => row.id === tgtKey);
+						const tgt = next.findIndex(r => r.id === tgtKey);
 						if (tgt < 0) return curr;
 						next.splice(tgt + (position === 'after' ? 1 : 0), 0, dragged);
 						return next;
@@ -168,15 +170,15 @@ export function DataTableHarness() {
 					{
 						key: 'handle',
 						label: 'Reorder',
-						render: row => (
-							<button draggable aria-label={`Drag ${row.name}`}>
+						render: r => (
+							<button draggable aria-label={`Drag ${r.name}`}>
 								Move
 							</button>
 						),
 					},
 				]}
 			/>
-			<Output name='row-order' value={rows.map(row => row.id).join(',')} />
+			<Output name='row-order' value={rows.map(r => r.id).join(',')} />
 			<Output name='last-drop' value={lastDrop} />
 		</>
 	);
@@ -301,18 +303,18 @@ export function ConfiguredTableHarness() {
 			<ConfiguredDataTable
 				title='Test records'
 				rows={Array.from({ length: 12 }, (_, i) => ({ id: `r${i + 1}`, name: `Record ${i + 1}`, amount: i + 1 }))}
-				rowKey={row => row.id}
+				rowKey={r => r.id}
 				columns={[
 					{ key: 'name', label: 'Name', kind: 'text', editable: true, validate: val => (typeof val === 'string' && val.trim() ? undefined : 'Name required') },
 					{ key: 'amount', label: 'Amount', kind: 'number', editable: true },
 				]}
 				create={() => ({ id: crypto.randomUUID(), name: '', amount: 0 })}
 				canRemove={() => true}
-				save={async ({ rows, removedIds }) => {
+				save={async ({ rows: rs, removedIds }) => {
 					if (fail) return { table: 'Save failed' };
 					if (conflict) return { table: 'This change conflicts with a newer update.', fields: { r11: { name: 'This record changed elsewhere.' } } };
-					setSaved(`${rows.length}:${removedIds.join(',')}:${rows.find(row => row.id === 'r11')?.name}`);
-					return { rows };
+					setSaved(`${rs.length}:${removedIds.join(',')}:${rs.find(r => r.id === 'r11')?.name}`);
+					return { rows: rs };
 				}}
 				rowActions={() => <button type='button'>Inspect</button>}
 			/>
@@ -337,15 +339,15 @@ export function ServerTableHarness() {
 			<ConfiguredDataTable
 				title='Server records'
 				rows={rows.slice(0, 10)}
-				rowKey={row => row.id}
+				rowKey={r => r.id}
 				columns={[
-					{ key: 'name', label: 'Name', kind: 'text', editable: row => row.id !== 's1' },
+					{ key: 'name', label: 'Name', kind: 'text', editable: r => r.id !== 's1' },
 					{ key: 'value', label: 'Value', kind: 'number' },
 				]}
-				canRemove={row => row.id !== 's1'}
+				canRemove={r => r.id !== 's1'}
 				serverPagination={{ total: rows.length, page, rows: rows.slice(page * 10, page * 10 + 10), onPageChange: setPage }}
 				save={async ({ rows: draft }) => {
-					setSaved(draft.find(row => row.id === 's11')?.name ?? 'missing');
+					setSaved(draft.find(r => r.id === 's11')?.name ?? 'missing');
 					return { rows: draft };
 				}}
 			/>

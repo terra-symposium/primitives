@@ -85,6 +85,7 @@ PALETTE HELPERS
 
 // hygiene-ignore single-use -- Keep hex as a named declaration so its authored TSDoc stays attached. TSDoc: Converts a space-separated RGB triplet to a hash-prefixed hexadecimal color.
 // @terra-test-source styling.documents.theme.hex
+// @terra-test-source styling.documents.theme.hex
 /**
  * Converts a space-separated RGB triplet to a hash-prefixed hexadecimal color.
  *
@@ -92,7 +93,6 @@ PALETTE HELPERS
  *
  * @returns The channels combined as a hash-prefixed hexadecimal color.
  */
-// @terra-test-source styling.documents.theme.hex
 function hex(rgb: string): string {
 	const channels: string[] = [];
 	for (const channel of rgb.split(' ')) {
@@ -101,6 +101,7 @@ function hex(rgb: string): string {
 	return `#${channels.join('')}`;
 }
 
+// @terra-test-source styling.documents.theme.token
 /**
  * Selects one palette entry and converts it to hexadecimal notation.
  *
@@ -110,7 +111,6 @@ function hex(rgb: string): string {
  *
  * @returns The selected color as a hash-prefixed hexadecimal string.
  */
-// @terra-test-source styling.documents.theme.token
 function token(scales: ColorScales, i: number, appearance: 'light' | 'dark' = 'light'): string {
 	return hex(scales[appearance][i]!);
 }
@@ -119,6 +119,7 @@ function token(scales: ColorScales, i: number, appearance: 'light' | 'dark' = 'l
 BRAND PALETTE
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.documents.theme.create-brand
 /**
  * Builds the color, logo, and font settings shared by native Office templates.
  *
@@ -126,7 +127,6 @@ BRAND PALETTE
  *
  * @returns A resolved brand with generated scales and merged public color roles.
  */
-// @terra-test-source styling.documents.theme.create-brand
 export function createDocumentBrand(opts: TerraDocumentBrandOptions = {}): TerraDocumentBrand {
 	const hue = opts.hue === undefined ? Math.random() * 300 : opts.hue;
 	const logo = opts.logo === false ? false : (opts.logo ?? 'terra-wordmark');
@@ -182,12 +182,12 @@ export function createDocumentBrand(opts: TerraDocumentBrandOptions = {}): Terra
 	};
 }
 
+// @terra-test-source styling.documents.theme.random-hue
 /**
  * Returns a random hue in the same 0–300 range used by the Terra website.
  *
  * @returns A random hue value.
  */
-// @terra-test-source styling.documents.theme.random-hue
 export function randomDocumentHue(): number {
 	return Math.random() * 300;
 }

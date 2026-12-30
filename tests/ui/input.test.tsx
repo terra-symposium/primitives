@@ -1,14 +1,28 @@
-/** Tests Input rendering, React Hook Form registration, and native adapters. */
+/**
+ * tests/ui/input.test.tsx
+ * Tests Input rendering, React Hook Form registration, and native adapters.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useForm } from 'react-hook-form';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Form, Input } from '@terra-symposium/styling/ui';
 
 type InputProps = React.ComponentProps<typeof Input>;
 const renderInput = (Input as unknown as { render: (props: InputProps, ref: React.Ref<HTMLInputElement>) => React.ReactElement }).render;
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.input.render
 test('Input preserves native props and renders icon, adornment, and clear states', () => {

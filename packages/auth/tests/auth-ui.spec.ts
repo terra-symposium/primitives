@@ -1,4 +1,6 @@
-/** packages/auth/tests/auth-ui.spec.ts */
+/**
+ * packages/auth/tests/auth-ui.spec.ts
+ */
 import { expect, test } from '@playwright/test';
 
 test('shared signup validates profile and passwords, displays failures, and verifies six digits', async ({ page }) => {

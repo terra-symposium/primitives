@@ -18,7 +18,9 @@ import { createRoot } from 'react-dom/client';
 import { AuthCodeField } from '@terra-symposium/auth/ui';
 import { ErrorBoundary as TerraRootErrorBoundary } from '@terra-symposium/boundaries/react';
 
-/** Mounts the shared six-digit verification code input in the hosted dialog. */
+/**
+ * Mounts the shared six-digit verification code input in the hosted dialog.
+ */
 function AuthCodeInput() {
 	const [val, setVal] = useState('');
 	window.getTerraAuthCode = () => val;

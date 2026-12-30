@@ -283,7 +283,7 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 		const rgb = palette.accent
 			.slice(1)
 			.match(G_REGEX())!
-			.map(part => parseInt(part, 16) / 255);
+			.map(p => parseInt(p, 16) / 255);
 		const linear = rgb.map(val => (val <= 0.04045 ? val / 12.92 : ((val + 0.055) / 1.055) ** 2.4));
 		return linear[0]! * 0.2126 + linear[1]! * 0.7152 + linear[2]! * 0.0722 > 0.35 ? palette.text : palette.paper;
 	})();
@@ -331,9 +331,9 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 	const variantHues = Array.from({ length: 6 }, (_, i) => ((typeof brand.hue === 'number' ? brand.hue : 200) + i * 50) % 300);
 	const masterVariants =
 		opts.showcase === false
-			? variantHues.flatMap((hue, i) => [
-					{ hue, index: i + 1, role: 'P' as const },
-					{ hue, index: i + 1, role: 'S' as const },
+			? variantHues.flatMap((h, i) => [
+					{ hue: h, index: i + 1, role: 'P' as const },
+					{ hue: h, index: i + 1, role: 'S' as const },
 				])
 			: [
 					{
@@ -373,7 +373,7 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 			const rgb = palette.accent
 				.slice(1)
 				.match(G_REGEX())!
-				.map(part => parseInt(part, 16) / 255);
+				.map(p => parseInt(p, 16) / 255);
 			const linear = rgb.map(val => (val <= 0.04045 ? val / 12.92 : ((val + 0.055) / 1.055) ** 2.4));
 			return linear[0]! * 0.2126 + linear[1]! * 0.7152 + linear[2]! * 0.0722 > 0.35 ? palette.text : palette.paper;
 		})();
@@ -579,12 +579,12 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 									},
 								]
 							: []),
-						...bodyPositions.map((position, i) => ({
+						...bodyPositions.map((p, i) => ({
 							placeholder: {
 								options: {
 									name: `Content ${i + 1}`,
 									type: 'body',
-									...position,
+									...p,
 									fontFace: font,
 									fontSize: 18,
 									color: officeColor(name === 'Cover' && i === 1 ? palette.text : isDark ? palette.darkMuted : saturated ? foreground : palette.muted),
@@ -761,8 +761,8 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 		const none = { type: 'none' },
 			bottom = { type: 'solid', color: officeColor(palette.border), pt: 0.7 };
 		item.addTable(
-			rows.map((row, i) =>
-				row.map((val, j) => ({
+			rows.map((r, i) =>
+				r.map((val, j) => ({
 					text: val,
 					options: {
 						fontFace: font,
@@ -1015,10 +1015,10 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 			['Design', 'Sketch an approach'],
 			['Build', 'Make a first version'],
 			['Share', 'Present the result'],
-		].forEach(([name, note], i) => {
+		].forEach(([n, o], i) => {
 			const x = inset + i * 3.05;
-			text(a, name, x, 3.82, 2.7, 0.5, 22);
-			text(a, note, x, 4.52, 2.7, 0.7, 16, palette.muted);
+			text(a, n, x, 3.82, 2.7, 0.5, 22);
+			text(a, o, x, 4.52, 2.7, 0.7, 16, palette.muted);
 		});
 	}
 	{
@@ -1073,10 +1073,10 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 	}
 	{
 		const a = slide('List', 'What the pilot supports', 'The evidence points to a measured next step.');
-		['Repeat the four-session format', 'Track attendance and completion again', 'Compare results before expanding'].forEach((item, i) => {
+		['Repeat the four-session format', 'Track attendance and completion again', 'Compare results before expanding'].forEach((t, i) => {
 			const y = 2.7 + i * 0.95;
 			text(a, `0${i + 1}`, inset, y, 0.7, 0.46, 17, palette.accentText);
-			text(a, item, 1.48, y, 10.6, 0.52, 22, palette.text, {
+			text(a, t, 1.48, y, 10.6, 0.52, 22, palette.text, {
 				underline: { color: officeColor(palette.border), style: 'sng' },
 			});
 		});
@@ -1182,8 +1182,8 @@ async function specializeEditablePlaceholders(fileName: string): Promise<void> {
 			title: 'What the data shows',
 			bodies: ['Replace the native chart data.', 'One sentence states the takeaway.'],
 		},
-		...(['primary', 'secondary', 'gray', 'destructive', 'success', 'caution'] as const).map(family => ({
-			title: `${family[0]!.toUpperCase()}${family.slice(1)} surfaces`,
+		...(['primary', 'secondary', 'gray', 'destructive', 'success', 'caution'] as const).map(f => ({
+			title: `${f[0]!.toUpperCase()}${f.slice(1)} surfaces`,
 			bodies: [`Light and dark card and badge treatments.`],
 		})),
 	];
@@ -1245,14 +1245,14 @@ async function roundGraphicPictures(fileName: string): Promise<void> {
 			return picture.replace('<a:prstGeom prst="rect"><a:avLst/>', '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 3000"/></a:avLst>');
 		});
 		if (name === 'ppt/slides/slide2.xml') {
-			let nextId = Math.max(...[...updated.matchAll(/<p:cNvPr id="(\d+)"/g)].map(match => Number(match[1]))) + 1;
+			let nextId = Math.max(...[...updated.matchAll(/<p:cNvPr id="(\d+)"/g)].map(m => Number(m[1]))) + 1;
 			const labels = [
 				['Made in Sydney', 'location'],
 				['600+ interactive lessons', 'gamification'],
 			] as const;
 			for (const [label, icon] of labels) {
 				const objects = [...updated.matchAll(/<p:sp>[\s\S]*?<\/p:sp>|<p:pic>[\s\S]*?<\/p:pic>/g)];
-				const index = objects.findIndex(match => match[0].startsWith('<p:sp>') && match[0].includes(`<a:t>${label}</a:t>`));
+				const index = objects.findIndex(m => m[0].startsWith('<p:sp>') && m[0].includes(`<a:t>${label}</a:t>`));
 				const shape = objects[index],
 					picture = objects[index + 1];
 				if (!shape || !picture || !picture[0].includes(`descr="${icon} icon"`)) throw new Error(`Missing adjacent ${label} badge parts in ${name}`);

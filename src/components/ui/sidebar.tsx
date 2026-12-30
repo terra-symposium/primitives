@@ -199,13 +199,13 @@ function SidebarProviderRender(
 	/**
 	 * Handles the sidebar keyboard shortcut.
 	 *
-	 * @param event - Keyboard event from the window.
+	 * @param e - Keyboard event from the window.
 	 *
 	 * @return Nothing; the shortcut toggles the sidebar and prevents default.
 	 */
-	function handleSidebarShortcut(event: KeyboardEvent): void {
-		if (event.key === 'b' && (event.metaKey || event.ctrlKey)) {
-			event.preventDefault();
+	function handleSidebarShortcut(e: KeyboardEvent): void {
+		if (e.key === 'b' && (e.metaKey || e.ctrlKey)) {
+			e.preventDefault();
 			toggleSidebar();
 		}
 	}
@@ -413,10 +413,10 @@ function SidebarTriggerRender(triggerProps: React.ComponentProps<typeof Button>,
 	/**
 	 * Forwards the trigger click and then toggles the sidebar.
 	 *
-	 * @param event - Click event from the trigger button.
+	 * @param e - Click event from the trigger button.
 	 */
-	function handleClick(event: React.MouseEvent<HTMLButtonElement>): void {
-		SidebarTriggerClick(event, onClick, toggleSidebar);
+	function handleClick(e: React.MouseEvent<HTMLButtonElement>): void {
+		SidebarTriggerClick(e, onClick, toggleSidebar);
 	}
 	return (
 		<TextTooltip content='Toggle Sidebar (⌘B)'>

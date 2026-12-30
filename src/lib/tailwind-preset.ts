@@ -32,6 +32,7 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 // @terra-test-source styling.lib.tailwind-preset.apply-opacity-value
+// @terra-test-source styling.lib.tailwind-preset.apply-opacity-value
 /**
  * Creates a Tailwind color callback for a CSS variable containing RGB channels.
  *
@@ -39,8 +40,8 @@ CONFIG
  *
  * @return A color callback that uses `opacityValue`, falling back to `100` when it is falsy.
  */
-// @terra-test-source styling.lib.tailwind-preset.apply-opacity-value
 function applyOpacityVal(variable: string) {
+	// @terra-test-source styling.lib.tailwind-preset.apply-opacity
 	// hygiene-ignore single-use -- Keep applyOpacity as a named declaration so its authored TSDoc stays attached. TSDoc: Builds an RGB declaration with Tailwind's optional opacity modifier.
 	/**
 	 * Builds an RGB declaration with Tailwind's optional opacity modifier.
@@ -49,13 +50,13 @@ function applyOpacityVal(variable: string) {
 	 *
 	 * @return CSS RGB color using the selected channel variable and opacity.
 	 */
-	// @terra-test-source styling.lib.tailwind-preset.apply-opacity
 	function applyOpacity(prop: Partial<{ opacityVariable: string; opacityValue: number }>): string {
 		return `rgb(var(${variable}) / ${prop?.opacityValue || '100'})`;
 	}
 	return applyOpacity;
 }
 
+// @terra-test-source styling.lib.tailwind-preset.make-opacity-colors
 /**
  * Creates numbered Tailwind color entries for legacy and current scale names.
  *
@@ -65,7 +66,6 @@ function applyOpacityVal(variable: string) {
  *
  * @return Color callbacks keyed by the legacy and current step numbers.
  */
-// @terra-test-source styling.lib.tailwind-preset.make-opacity-colors
 function makeOpacityColors(prefix: string, legacy: readonly number[], curr: readonly number[]): Record<number, ReturnType<typeof applyOpacityVal>> {
 	const colors: Record<number, ReturnType<typeof applyOpacityVal>> = {};
 	for (const step of legacy) colors[step] = applyOpacityVal(`${prefix}${step}`);
@@ -73,6 +73,7 @@ function makeOpacityColors(prefix: string, legacy: readonly number[], curr: read
 	return colors;
 }
 
+// @terra-test-source styling.lib.tailwind-preset.min-width-from-theme
 // hygiene-ignore single-use -- Keep minWidthFromTheme as a named declaration so its authored TSDoc stays attached. TSDoc: Returns the shared maximum-width scale for Tailwind's min-width extension.
 /**
  * Returns the shared maximum-width scale for Tailwind's min-width extension.
@@ -81,11 +82,11 @@ function makeOpacityColors(prefix: string, legacy: readonly number[], curr: read
  *
  * @return A shallow copy of the configured max-width entries.
  */
-// @terra-test-source styling.lib.tailwind-preset.min-width-from-theme
 function minWidthFromTheme({ theme }: ThemeExtOpts): Record<string, string> {
 	return { ...(theme('maxWidth') as Record<string, string>) };
 }
 
+// @terra-test-source styling.lib.tailwind-preset.typography-from-theme
 // hygiene-ignore single-use -- Keep typographyFromTheme as a named declaration so its authored TSDoc stays attached. TSDoc: Builds the shared prose colors and typography rules from Tailwind's theme resolver.
 /**
  * Builds the shared prose colors and typography rules from Tailwind's theme resolver.
@@ -94,7 +95,6 @@ function minWidthFromTheme({ theme }: ThemeExtOpts): Record<string, string> {
  *
  * @return Typography plugin defaults for prose content.
  */
-// @terra-test-source styling.lib.tailwind-preset.typography-from-theme
 function typographyFromTheme({ theme }: ThemeExtOpts) {
 	return {
 		DEFAULT: {
@@ -141,6 +141,7 @@ function typographyFromTheme({ theme }: ThemeExtOpts) {
 	};
 }
 
+// @terra-test-source styling.lib.tailwind-preset.register-variants
 // hygiene-ignore single-use -- Keep registerTailwindVariants as a named declaration so its authored TSDoc stays attached. TSDoc: Registers the shared focus, enabled, and direct-child variants.
 /**
  * Registers the shared focus, enabled, and direct-child variants.
@@ -148,7 +149,6 @@ function typographyFromTheme({ theme }: ThemeExtOpts) {
  * @param addVariant - Registers a named static selector variant.
  * @param matchVariant - Registers the parameterized direct-child selector variant.
  */
-// @terra-test-source styling.lib.tailwind-preset.register-variants
 function registerTailwindVariants({
 	addVariant,
 	matchVariant,
@@ -162,6 +162,7 @@ function registerTailwindVariants({
 	matchVariant('*', childSelector, { values: { DEFAULT: '*' } });
 }
 
+// @terra-test-source styling.lib.tailwind-preset.child-selector
 // hygiene-ignore single-use -- Keep childSelector as a named declaration so its authored TSDoc stays attached. TSDoc: Converts underscores in a matched child selector to spaces.
 /**
  * Converts underscores in a matched child selector to spaces.
@@ -170,7 +171,6 @@ function registerTailwindVariants({
  *
  * @return Selector with spaces restored for CSS syntax.
  */
-// @terra-test-source styling.lib.tailwind-preset.child-selector
 function childSelector(val: string): string {
 	return `:where(& > ${val.replace(/_/g, ' ')})`;
 }

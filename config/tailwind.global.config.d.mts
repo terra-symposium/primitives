@@ -13,10 +13,10 @@ import preset from '../dist/lib/tailwind-preset.js';
 /**
  * Global Tailwind preset, content coverage, safelist and preflight settings.
  */
-declare const config: {
+declare const cfg: {
 	presets: Array<typeof preset>;
 	content: string[];
 	safelist: string[];
 	corePlugins: { preflight: boolean };
 };
-export default config;
+export default cfg;

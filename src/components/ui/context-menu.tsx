@@ -48,6 +48,7 @@ const classes = {
 	palette: cn('rounded-md border p-1 focus:ring-0', OVERLAY_SURFACE_VARIANTS(), OVERLAY_MOTION_VARIANTS(), RADIX_SIDE_POSITION_VARIANTS()),
 };
 
+// @terra-test-source styling.components.ui.context-menu.sub-trigger
 // hygiene-ignore single-use -- Keep ContextMenuSubTriggerRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a context menu sub-trigger item with chevron indicator.
 /**
  * Renders a context menu sub-trigger item with chevron indicator.
@@ -61,7 +62,6 @@ const classes = {
  *
  * @return A submenu trigger with its chevron indicator.
  */
-// @terra-test-source styling.components.ui.context-menu.sub-trigger
 function CtxMenuSubTriggerRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger> &
 		VariantProps<typeof menuItemVariants> & {
@@ -97,6 +97,7 @@ const CtxMenuSubTrigger = React.forwardRef<
 		}
 >(CtxMenuSubTriggerRender);
 
+// @terra-test-source styling.components.ui.context-menu.sub-content
 /**
  * Renders context menu sub-content panel.
  * className: - Additional classes for the submenu panel.
@@ -106,7 +107,6 @@ const CtxMenuSubTrigger = React.forwardRef<
  *
  * @return A styled context menu submenu panel.
  */
-// @terra-test-source styling.components.ui.context-menu.sub-content
 function CtxMenuSubContentRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.SubContent>>,
@@ -123,6 +123,7 @@ function CtxMenuSubContentRender(
 
 const CtxMenuSubContent = React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.SubContent>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>>(CtxMenuSubContentRender);
 
+// @terra-test-source styling.components.ui.context-menu.content
 /**
  * Renders main context menu content panel.
  * collisionPadding: - Minimum distance from viewport edges.
@@ -133,7 +134,6 @@ const CtxMenuSubContent = React.forwardRef<React.ElementRef<typeof ContextMenuPr
  *
  * @return A portal-hosted context menu content panel.
  */
-// @terra-test-source styling.components.ui.context-menu.content
 function CtxMenuContentRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.Content>>,
@@ -157,6 +157,7 @@ function CtxMenuContentRender(
 
 const CtxMenuContent = React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.Content>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>>(CtxMenuContentRender);
 
+// @terra-test-source styling.components.ui.context-menu.item
 /**
  * Renders an interactive context menu item.
  * className: - Additional classes for the menu item.
@@ -168,7 +169,6 @@ const CtxMenuContent = React.forwardRef<React.ElementRef<typeof ContextMenuPrimi
  *
  * @return The styled, interactive context menu item.
  */
-// @terra-test-source styling.components.ui.context-menu.item
 function CtxMenuItemRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & VariantProps<typeof menuItemVariants> & { inset?: boolean },
 	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.Item>>,
@@ -188,6 +188,7 @@ const CtxMenuItem = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & VariantProps<typeof menuItemVariants> & { inset?: boolean }
 >(CtxMenuItemRender);
 
+// @terra-test-source styling.components.ui.context-menu.checkbox-item
 /**
  * Renders a checkbox item and its checked-state indicator.
  * className: - Additional classes for the checkbox item.
@@ -199,7 +200,6 @@ const CtxMenuItem = React.forwardRef<
  *
  * @return A checkbox menu item with a checkmark indicator.
  */
-// @terra-test-source styling.components.ui.context-menu.checkbox-item
 function CtxMenuCheckboxItemRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>>,
@@ -225,6 +225,7 @@ const CtxMenuCheckboxItem = Object.assign(
 	{ displayName: ContextMenuPrimitive.CheckboxItem.displayName },
 );
 
+// @terra-test-source styling.components.ui.context-menu.radio-item
 // hygiene-ignore single-use -- Keep ContextMenuRadioItemRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a radio item and its selected-state bullet.
 /**
  * Renders a radio item and its selected-state bullet.
@@ -236,7 +237,6 @@ const CtxMenuCheckboxItem = Object.assign(
  *
  * @return A radio menu item with its bullet indicator.
  */
-// @terra-test-source styling.components.ui.context-menu.radio-item
 function CtxMenuRadioItemRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.RadioItem>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.RadioItem>>,
@@ -259,6 +259,7 @@ const CtxMenuRadioItem = Object.assign(
 	{ displayName: ContextMenuPrimitive.RadioItem.displayName },
 );
 
+// @terra-test-source styling.components.ui.context-menu.label
 // hygiene-ignore single-use -- Keep ContextMenuLabelRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders an optional inset heading inside the context menu.
 /**
  * Renders an optional inset heading inside the context menu.
@@ -270,7 +271,6 @@ const CtxMenuRadioItem = Object.assign(
  *
  * @return The styled context menu label.
  */
-// @terra-test-source styling.components.ui.context-menu.label
 function CtxMenuLabelRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Label> & {
 		inset?: boolean;
@@ -291,6 +291,7 @@ const CtxMenuLabel = Object.assign(
 	{ displayName: ContextMenuPrimitive.Label.displayName },
 );
 
+// @terra-test-source styling.components.ui.context-menu.separator
 // hygiene-ignore single-use -- Keep ContextMenuSeparatorRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the divider between context menu items.
 /**
  * Renders the divider between context menu items.
@@ -301,7 +302,6 @@ const CtxMenuLabel = Object.assign(
  *
  * @return A context menu separator line.
  */
-// @terra-test-source styling.components.ui.context-menu.separator
 function CtxMenuSeparatorRender(
 	attrs: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ContextMenuPrimitive.Separator>>,
@@ -312,6 +312,7 @@ function CtxMenuSeparatorRender(
 
 const CtxMenuSeparator = React.forwardRef<React.ElementRef<typeof ContextMenuPrimitive.Separator>, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator>>(CtxMenuSeparatorRender);
 
+// @terra-test-source styling.components.ui.context-menu.shortcut
 // hygiene-ignore single-use -- Keep ContextMenuShortcutRender as a named React component to preserve its identity. TSDoc: Renders keyboard shortcut text aligned after a context menu label.
 /**
  * Renders keyboard shortcut text aligned after a context menu label.
@@ -321,7 +322,6 @@ const CtxMenuSeparator = React.forwardRef<React.ElementRef<typeof ContextMenuPri
  *
  * @return The styled keyboard shortcut indicator.
  */
-// @terra-test-source styling.components.ui.context-menu.shortcut
 function CtxMenuShortcutRender(attrs: React.HTMLAttributes<HTMLSpanElement>): React.JSX.Element {
 	const { className, ...otherProps } = attrs;
 	return <span className={cn('ml-auto text-xs tracking-widest opacity-60', className)} {...otherProps} />;

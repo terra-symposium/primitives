@@ -3,24 +3,33 @@
  * Covers the public Drawer wrappers and their Vaul composition contracts.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { it } from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '../../src/components/ui/index.js';
 
-/** Props observed from the real wrapped element, with children kept as React nodes. */
+/**
+ * Props observed from the real wrapped element, with children kept as React nodes.
+ */
 type ElementProps = { children?: React.ReactNode; [key: string]: unknown };
 
-/** Reads an actual element produced by the component under test. */
+/**
+ * Reads an actual element produced by the component under test.
+ */
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
-/** Invokes the actual forwardRef renderer to inspect its composed output. */
+/**
+ * Invokes the actual forwardRef renderer to inspect its composed output.
+ */
 function renderForwarded(component: unknown, props: ElementProps): React.ReactElement<ElementProps> {
 	return (
 		component as {
@@ -28,6 +37,10 @@ function renderForwarded(component: unknown, props: ElementProps): React.ReactEl
 		}
 	).render(props, null);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.drawer.root
 it('defaults background scaling and forwards root state', () => {
@@ -82,18 +95,18 @@ it('preserves accessible copy semantics, refs, and caller classes', () => {
 	assert.match(String(title.props.className), /text-lg font-semibold/u);
 	assert.match(String(title.props.className), /title-extra/u);
 
-	const descriptionRef = React.createRef<HTMLParagraphElement>();
-	const description = renderForwarded(DrawerDescription, {
-		ref: descriptionRef,
+	const descRef = React.createRef<HTMLParagraphElement>();
+	const desc = renderForwarded(DrawerDescription, {
+		ref: descRef,
 		id: 'drawer-description',
 		className: 'description-extra',
 		children: 'Choose what to show.',
 	});
-	assert.equal(description.props.ref, descriptionRef);
-	assert.equal(description.props.id, 'drawer-description');
-	assert.equal(description.props.children, 'Choose what to show.');
-	assert.match(String(description.props.className), /text-sm/u);
-	assert.match(String(description.props.className), /description-extra/u);
+	assert.equal(desc.props.ref, descRef);
+	assert.equal(desc.props.id, 'drawer-description');
+	assert.equal(desc.props.children, 'Choose what to show.');
+	assert.match(String(desc.props.className), /text-sm/u);
+	assert.match(String(desc.props.className), /description-extra/u);
 });
 
 // @terra-test-id styling.components.ui.drawer.header

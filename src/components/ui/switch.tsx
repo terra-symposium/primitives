@@ -22,6 +22,7 @@ const SWITCH_THUMB_CLASSES = 'pointer-events-none block size-4 rounded-full bg-p
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.switch.state
 // hygiene-ignore single-use -- Keep renderSwitch as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the switch root and exposes an indeterminate state accessibly.
 /**
  * Renders the switch root and exposes an indeterminate state accessibly.
@@ -31,7 +32,6 @@ COMPONENTS
  *
  * @return A styled Radix switch with an explicit mixed state when needed.
  */
-// @terra-test-source styling.components.ui.switch.state
 function renderSwitch(
 	switchProps: Omit<React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>, 'checked'> & {
 		checked?: boolean | null;
@@ -64,6 +64,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
 	renderSwitch,
 );
 
+// @terra-test-source styling.components.ui.switch.thumb
 // hygiene-ignore single-use -- Keep renderSwitchThumb as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the switch thumb with the shared sliding transition.
 /**
  * Renders the switch thumb with the shared sliding transition.
@@ -73,7 +74,6 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
  *
  * @return The styled sliding switch thumb.
  */
-// @terra-test-source styling.components.ui.switch.thumb
 function renderSwitchThumb(thumbProps: React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Thumb>, ref: React.ForwardedRef<React.ElementRef<typeof SwitchPrimitives.Thumb>>): React.JSX.Element {
 	const { className, ...props } = thumbProps;
 	return <SwitchPrimitives.Thumb ref={ref} className={cn(SWITCH_THUMB_CLASSES, className)} {...props} />;

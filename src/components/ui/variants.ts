@@ -21,6 +21,7 @@ import type { FormControlVariant, UiColor, UiSize, UiType } from './types.js';
 MATRIX HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.variants.flatten-color-type-grid
 /**
  * Flattens a color-by-treatment class grid into the variant keys used by CVA.
  *
@@ -28,7 +29,6 @@ MATRIX HELPERS
  *
  * @return A flat map whose keys match the CVA variant names.
  */
-// @terra-test-source styling.components.ui.variants.flatten-color-type-grid
 function flattenColorTypeGrid<T extends Record<string, Record<string, string>>>(grid: T): Record<string, string> {
 	const flattened: Record<string, string> = {};
 	for (const [color, types] of Object.entries(grid)) {

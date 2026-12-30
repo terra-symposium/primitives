@@ -1,10 +1,24 @@
-/** Tests the public Calendar composition and its DayPicker render adapters. */
+/**
+ * tests/ui/calendar.test.tsx
+ * Tests the public Calendar composition and its DayPicker render adapters.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Calendar } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.calendar.render
 // @terra-test-id styling.components.ui.calendar.month-dropdown

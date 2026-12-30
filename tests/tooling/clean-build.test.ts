@@ -3,6 +3,11 @@
  * Verifies clean-build's generated-output and cache boundaries in isolation.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { access, copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -19,6 +24,10 @@ async function installScript(parent: string) {
 	await copyFile(script, fixtureScript);
 	return fixtureScript;
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.scripts.clean-build.command.cleanup
 test('clean-build removes generated siblings recursively and preserves dist/cache', async () => {

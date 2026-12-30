@@ -3,16 +3,23 @@
  * Tests public InputOTP layout, slot state, and separator semantics.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { OTPInputContext } from 'input-otp';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
+import { OTPInputContext } from 'input-otp';
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.input-otp.root
 test('InputOTP forwards its value contract and separates input from container classes', () => {

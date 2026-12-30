@@ -46,6 +46,7 @@ const classes = {
 	palette: cn('rounded-md border p-1 focus:ring-0', OVERLAY_SURFACE_VARIANTS(), OVERLAY_MOTION_VARIANTS(), RADIX_SIDE_POSITION_VARIANTS()),
 };
 
+// @terra-test-source styling.components.ui.dropdown-menu.sub-trigger
 // hygiene-ignore single-use -- Keep DropdownMenuSubTriggerRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the trigger for a nested dropdown menu.
 /**
  * Renders the trigger for a nested dropdown menu.
@@ -58,7 +59,6 @@ const classes = {
  *
  * @return A submenu trigger with a trailing chevron.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.sub-trigger
 function DropdownMenuSubTriggerRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
 		inset?: boolean;
@@ -81,6 +81,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
 	}
 >(DropdownMenuSubTriggerRender);
 
+// @terra-test-source styling.components.ui.dropdown-menu.sub-content
 // hygiene-ignore single-use -- Keep DropdownMenuSubContentRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the floating panel for a nested dropdown menu.
 /**
  * Renders the floating panel for a nested dropdown menu.
@@ -91,7 +92,6 @@ const DropdownMenuSubTrigger = React.forwardRef<
  *
  * @return The styled nested dropdown panel.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.sub-content
 function DropdownMenuSubContentRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>,
 	ref: React.ForwardedRef<React.ElementRef<typeof DropdownMenuPrimitive.SubContent>>,
@@ -110,6 +110,7 @@ const DropdownMenuSubContent = React.forwardRef<React.ElementRef<typeof Dropdown
 	DropdownMenuSubContentRender,
 );
 
+// @terra-test-source styling.components.ui.dropdown-menu.content
 // hygiene-ignore single-use -- Keep DropdownMenuContentRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the portaled main dropdown panel.
 /**
  * Renders the portaled main dropdown panel.
@@ -122,7 +123,6 @@ const DropdownMenuSubContent = React.forwardRef<React.ElementRef<typeof Dropdown
  *
  * @return A portaled dropdown panel.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.content
 function DropdownMenuContentRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>,
 	ref: React.ForwardedRef<React.ElementRef<typeof DropdownMenuPrimitive.Content>>,
@@ -147,6 +147,7 @@ function DropdownMenuContentRender(
 
 const DropdownMenuContent = React.forwardRef<React.ElementRef<typeof DropdownMenuPrimitive.Content>, React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>>(DropdownMenuContentRender);
 
+// @terra-test-source styling.components.ui.dropdown-menu.item
 // hygiene-ignore single-use -- Keep DropdownMenuItemRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders an actionable menu item with shared visual variants.
 /**
  * Renders an actionable menu item with shared visual variants.
@@ -159,7 +160,6 @@ const DropdownMenuContent = React.forwardRef<React.ElementRef<typeof DropdownMen
  *
  * @return The styled dropdown menu item.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.item
 function DropdownMenuItemRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & VariantProps<typeof menuItemVariants> & { inset?: boolean },
 	ref: React.ForwardedRef<React.ElementRef<typeof DropdownMenuPrimitive.Item>>,
@@ -179,6 +179,7 @@ const DropdownMenuItem = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & VariantProps<typeof menuItemVariants> & { inset?: boolean }
 >(DropdownMenuItemRender);
 
+// @terra-test-source styling.components.ui.dropdown-menu.checkbox-item
 // hygiene-ignore single-use -- Keep DropdownMenuCheckboxItemRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a toggleable checkbox and its selected indicator.
 /**
  * Renders a toggleable checkbox and its selected indicator.
@@ -191,7 +192,6 @@ const DropdownMenuItem = React.forwardRef<
  *
  * @return The checkbox menu item with a checkmark indicator.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.checkbox-item
 function DropdownMenuCheckboxItemRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>,
 	ref: React.ForwardedRef<React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>>,
@@ -214,6 +214,7 @@ const DropdownMenuCheckboxItem = Object.assign(
 	{ displayName: DropdownMenuPrimitive.CheckboxItem.displayName },
 );
 
+// @terra-test-source styling.components.ui.dropdown-menu.radio-item
 // hygiene-ignore single-use -- Keep DropdownMenuRadioItemRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a radio option with its selected-state bullet.
 /**
  * Renders a radio option with its selected-state bullet.
@@ -225,7 +226,6 @@ const DropdownMenuCheckboxItem = Object.assign(
  *
  * @return The radio menu item with its selection indicator.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.radio-item
 function DropdownMenuRadioItemRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>,
 	ref: React.ForwardedRef<React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>>,
@@ -248,6 +248,7 @@ const DropdownMenuRadioItem = Object.assign(
 	{ displayName: DropdownMenuPrimitive.RadioItem.displayName },
 );
 
+// @terra-test-source styling.components.ui.dropdown-menu.label
 // hygiene-ignore single-use -- Keep DropdownMenuLabelRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a category heading, optionally aligned with inset entries.
 /**
  * Renders a category heading, optionally aligned with inset entries.
@@ -259,7 +260,6 @@ const DropdownMenuRadioItem = Object.assign(
  *
  * @return The dropdown menu section label.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.label
 function DropdownMenuLabelRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
 		inset?: boolean;
@@ -277,6 +277,7 @@ const DropdownMenuLabel = React.forwardRef<
 	}
 >(DropdownMenuLabelRender);
 
+// @terra-test-source styling.components.ui.dropdown-menu.separator
 // hygiene-ignore single-use -- Keep DropdownMenuSeparatorRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the horizontal divider between dropdown sections.
 /**
  * Renders the horizontal divider between dropdown sections.
@@ -287,7 +288,6 @@ const DropdownMenuLabel = React.forwardRef<
  *
  * @return The dropdown menu separator line.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.separator
 function DropdownMenuSeparatorRender(
 	attrs: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>,
 	ref: React.ForwardedRef<React.ElementRef<typeof DropdownMenuPrimitive.Separator>>,
@@ -300,6 +300,7 @@ const DropdownMenuSeparator = React.forwardRef<React.ElementRef<typeof DropdownM
 	DropdownMenuSeparatorRender,
 );
 
+// @terra-test-source styling.components.ui.dropdown-menu.shortcut
 // hygiene-ignore single-use -- Keep DropdownMenuShortcutRender as a named React component to preserve its identity. TSDoc: Renders keyboard shortcut text after a dropdown menu label.
 /**
  * Renders keyboard shortcut text after a dropdown menu label.
@@ -309,7 +310,6 @@ const DropdownMenuSeparator = React.forwardRef<React.ElementRef<typeof DropdownM
  *
  * @return The styled dropdown keyboard shortcut.
  */
-// @terra-test-source styling.components.ui.dropdown-menu.shortcut
 function DropdownMenuShortcutRender(attrs: React.HTMLAttributes<HTMLSpanElement>): React.JSX.Element {
 	const { className, ...otherProps } = attrs;
 	return <span className={cn('ml-auto text-xs tracking-widest opacity-60', className)} {...otherProps} />;

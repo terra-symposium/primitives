@@ -1,9 +1,10 @@
-// @terra-test-source styling.components.ui.calendar.carbon-chevron
 /**
  * src/components/ui/calendar.tsx
  * https://ui.shadcn.com/docs/components/calendar
  * @test dashboard.management.schedule.source-contracts
  */
+
+// @terra-test-source styling.components.ui.calendar.carbon-chevron
 
 /*//////////////////////////////////////////////////
 IMPORTS
@@ -33,6 +34,7 @@ TYPES
 type DayPickerComponents = NonNullable<React.ComponentProps<typeof DayPicker>['components']>;
 
 // @terra-test-source styling.components.ui.calendar.month-dropdown
+// @terra-test-source styling.components.ui.calendar.month-dropdown
 // hygiene-ignore single-use -- Keep formatMonthDropdown as a named declaration so its authored TSDoc stays attached. TSDoc: Formats the month caption used by DayPicker's month dropdown.
 /**
  * Formats the month caption used by DayPicker's month dropdown.
@@ -41,7 +43,6 @@ type DayPickerComponents = NonNullable<React.ComponentProps<typeof DayPicker>['c
  *
  * @return The abbreviated localized month name.
  */
-// @terra-test-source styling.components.ui.calendar.month-dropdown
 function fmtMonthDropdown(date: Date): string {
 	return date.toLocaleString('default', { month: 'short' });
 }
@@ -50,6 +51,7 @@ function fmtMonthDropdown(date: Date): string {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.calendar.root
 // hygiene-ignore single-use -- Keep CalendarRoot as a named React component to preserve its identity. TSDoc: Renders the DayPicker root with the shared calendar data slot.
 /**
  * Renders the DayPicker root with the shared calendar data slot.
@@ -60,13 +62,13 @@ COMPONENTS
  *
  * @return The root div marked as a shared calendar surface.
  */
-// @terra-test-source styling.components.ui.calendar.root
 function CalendarRoot({ className, rootRef, ...rootProps }: React.ComponentProps<NonNullable<DayPickerComponents['Root']>>): React.JSX.Element {
 	return <div data-slot='calendar' ref={rootRef} className={cn(className)} {...rootProps} />;
 }
 
-// hygiene-ignore single-use -- Keep CalendarChevron as a named React component to preserve its identity. TSDoc: Renders the orientation-specific chevron used by DayPicker.
 // @terra-test-source styling.components.ui.calendar.carbon-chevron
+// @terra-test-source styling.components.ui.calendar.chevron
+// hygiene-ignore single-use -- Keep CalendarChevron as a named React component to preserve its identity. TSDoc: Renders the orientation-specific chevron used by DayPicker.
 /**
  * Renders the orientation-specific chevron used by DayPicker.
  *
@@ -76,13 +78,13 @@ function CalendarRoot({ className, rootRef, ...rootProps }: React.ComponentProps
  *
  * @return The left, right, or down chevron icon.
  */
-// @terra-test-source styling.components.ui.calendar.chevron
 function CalendarChevron({ className, orientation, ...chevronProps }: React.ComponentProps<NonNullable<DayPickerComponents['Chevron']>>): React.JSX.Element {
 	if (orientation === 'left') return <ChevronLeftIcon className={cn('size-4', className)} aria-hidden='true' {...chevronProps} />;
 	if (orientation === 'right') return <ChevronRightIcon className={cn('size-4', className)} aria-hidden='true' {...chevronProps} />;
 	return <ChevronDownIcon className={cn('size-4', className)} aria-hidden='true' {...chevronProps} />;
 }
 
+// @terra-test-source styling.components.ui.calendar.week-number
 // hygiene-ignore single-use -- Keep CalendarWeekNumber as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a week number in the center of its table cell.
 /**
  * Renders a week number in the center of its table cell.
@@ -92,7 +94,6 @@ function CalendarChevron({ className, orientation, ...chevronProps }: React.Comp
  *
  * @return A table cell containing the centered week number.
  */
-// @terra-test-source styling.components.ui.calendar.week-number
 function CalendarWeekNumber({
 	children,
 	...weekNumberProps
@@ -111,6 +112,7 @@ INTERNAL HELPERS
 //////////////////////////////////////////////////*/
 
 // @terra-test-source styling.components.ui.calendar.nav-classes
+// @terra-test-source styling.components.ui.calendar.nav-classes
 /**
  * Computes the navigation button class name for the calendar.
  *
@@ -121,7 +123,6 @@ INTERNAL HELPERS
  * @remarks
  * Centralising this keeps the nav controls visually consistent across size presets.
  */
-// @terra-test-source styling.components.ui.calendar.nav-classes
 function getNavButtonClassName(variant: ButtonVariantProps | undefined): string {
 	return cn(
 		'inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold',
@@ -144,6 +145,7 @@ COMPONENT
 //////////////////////////////////////////////////*/
 
 // @terra-test-source styling.components.ui.calendar.render
+// @terra-test-source styling.components.ui.calendar.render
 /**
  * React DayPicker wrapper with compact, fixed-width, and responsive layouts.
  * `size` scales calendar cells and text; `buttonVariant` styles month navigation.
@@ -160,7 +162,6 @@ COMPONENT
  *
  * @return A styled calendar with a custom day button.
  */
-// @terra-test-source styling.components.ui.calendar.render
 function Calendar({
 	className,
 	classNames,
@@ -327,6 +328,7 @@ function Calendar({
 	);
 }
 
+// @terra-test-source styling.components.ui.calendar.day-button
 /**
  * Custom day button that preserves DayPicker focus and selection state styling.
  *
@@ -337,17 +339,16 @@ function Calendar({
  *
  * @return A day button with DayPicker's keyboard and selection state.
  */
-// @terra-test-source styling.components.ui.calendar.day-button
 function CalendarDayButton({ className, day, modifiers, ...dayButtonProps }: React.ComponentProps<typeof DayButton>): React.JSX.Element {
 	// create a ref to manually manage focus
 	const ref = React.useRef<HTMLButtonElement>(null);
 
 	// ensures the focused day is programmatically focused
+	// @terra-test-source styling.components.ui.calendar.focus-effect
 	// hygiene-ignore single-use -- Keep focusDayButton as a named declaration so its authored TSDoc stays attached. TSDoc: Moves browser focus to the button when DayPicker marks the day focused.
 	/**
 	 * Moves browser focus to the button when DayPicker marks the day focused.
 	 */
-	// @terra-test-source styling.components.ui.calendar.focus-effect
 	function focusDayButton(): void {
 		if (modifiers.focused) ref.current?.focus();
 	}

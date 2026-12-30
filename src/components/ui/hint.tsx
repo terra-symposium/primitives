@@ -17,6 +17,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.hint
 /**
  * Adds an informational tooltip to a single child element.
  *
@@ -27,7 +28,6 @@ COMPONENTS
  *
  * @return The trigger element wrapped in the shared tooltip primitives.
  */
-// @terra-test-source styling.components.ui.hint
 function Hint({
 	children,
 	content,

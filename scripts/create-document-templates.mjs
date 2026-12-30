@@ -69,5 +69,3 @@ console.log(JSON.stringify({ packageTemplates, reviewOutput: reviewOutput ?? nul
 /*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
-
-// hygiene-ignore single-use -- Keep template conversion as a separate async operation so ZIP validation and write failures stay within the selected template branch.

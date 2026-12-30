@@ -19,6 +19,7 @@ import { createTerraAuth } from './server.mjs';
  * @param {NodeJS.ProcessEnv} env Environment containing the setting.
  * @param {string} name Environment variable name.
  * @param {boolean} fallback Default value when the setting is absent.
+ *
  * @returns {boolean} Parsed boolean setting.
  */
 function bool(env, name, fallback) {
@@ -40,6 +41,7 @@ function bool(env, name, fallback) {
  * @param {NodeJS.ProcessEnv} env Environment containing provider credentials.
  * @param {string} name Provider name.
  * @param {string} prefix Provider environment variable prefix.
+ *
  * @returns {{clientId: string, clientSecret: string}|undefined} Enabled provider config.
  */
 function provider(settings, env, name, prefix) {
@@ -56,6 +58,7 @@ function provider(settings, env, name, prefix) {
  *
  * @param {object} [settings] The consumer's `docs.auth` package settings.
  * @param {NodeJS.ProcessEnv} [env] Runtime environment overrides.
+ *
  * @returns {object} Normalized Docs authentication configuration.
  */
 export function resolveDocsAuthConfig(settings = {}, env = process.env) {
@@ -72,15 +75,15 @@ export function resolveDocsAuthConfig(settings = {}, env = process.env) {
 		if (!Object.hasOwn(roleDefaults, name)) throw new Error(`Unknown Docs auth role ${name}.`);
 	}
 	const roles = Object.fromEntries(
-		Object.entries(roleDefaults).map(([name, policy]) => {
-			const configured = settings.roles?.[name] ?? {};
+		Object.entries(roleDefaults).map(([n, p]) => {
+			const configured = settings.roles?.[n] ?? {};
 			for (const capability of Object.keys(configured)) {
-				if (!Object.hasOwn(policy, capability)) throw new Error(`Unknown Docs auth capability ${name}.${capability}.`);
+				if (!Object.hasOwn(p, capability)) throw new Error(`Unknown Docs auth capability ${n}.${capability}.`);
 			}
 			for (const capability of ['read', 'write', 'manageUsers']) {
-				if (configured[capability] !== undefined && typeof configured[capability] !== 'boolean') throw new Error(`Docs auth role ${name}.${capability} must be true or false.`);
+				if (configured[capability] !== undefined && typeof configured[capability] !== 'boolean') throw new Error(`Docs auth role ${n}.${capability} must be true or false.`);
 			}
-			return [name, { ...policy, ...configured }];
+			return [n, { ...p, ...configured }];
 		}),
 	);
 	return {
@@ -111,6 +114,7 @@ export function resolveDocsAuthConfig(settings = {}, env = process.env) {
  * @param {string} [configuredBaseURL] Public auth URL, overriding `BETTER_AUTH_URL`.
  * @param {string[]} [configuredOrigins] Browser origins allowed to use this auth instance.
  * @param {string} [configuredSecret] Better Auth signing secret, overriding `BETTER_AUTH_SECRET`.
+ *
  * @returns {{auth: import('better-auth').Auth<any>, config: object}} Auth instance and normalized policy.
  */
 export function createDocsAuth({ settings = {}, database, sendVerificationOTP, env = process.env, baseURL: configuredBaseURL, trustedOrigins: configuredOrigins, secret: configuredSecret }) {
@@ -142,17 +146,17 @@ export function createDocsAuth({ settings = {}, database, sendVerificationOTP, e
 /**
  * Applies Docs policy checks before forwarding an auth API request to Better Auth.
  *
- * @param {object} request Incoming auth request path and method.
+ * @param {object} req Incoming auth request path and method.
  * @param {DocsAuthConfig} cfg Resolved package settings.
  * @param {{mailerConfigured?: boolean}} [runtime] Runtime capabilities supplied by the host.
  * @param {boolean} [runtime.mailerConfigured] Whether the verification email sender is ready.
  *
  * @returns {{status: number, message: string}|null} A blocked response or null when allowed.
  */
-export function guardDocsAuthRequest(request, cfg, runtime = {}) {
+export function guardDocsAuthRequest(req, cfg, runtime = {}) {
 	if (!cfg.enabled) return { status: 404, message: 'Authentication is disabled.' };
-	if (!cfg.methods.emailPassword && ['/api/auth/sign-in/email', '/api/auth/sign-up/email'].includes(request.path)) return { status: 403, message: 'Email and password authentication is disabled.' };
-	if (request.path === '/api/auth/sign-up/email') {
+	if (!cfg.methods.emailPassword && ['/api/auth/sign-in/email', '/api/auth/sign-up/email'].includes(req.path)) return { status: 403, message: 'Email and password authentication is disabled.' };
+	if (req.path === '/api/auth/sign-up/email') {
 		if (!cfg.registrationEnabled) return { status: 403, message: 'Account registration is disabled.' };
 		if (cfg.requireEmailVerification && !runtime.mailerConfigured) return { status: 503, message: 'Verified registration is unavailable because the project mailer is not configured.' };
 	}

@@ -30,7 +30,7 @@ export function normalizeWarrantTarget(val) {
 			.replace(/^\/+|\/+$/gu, '')
 			.split('/')
 			.filter(Boolean)
-			.map((segment, i) => (i === 0 ? segment : segment.replace(/^\d+-/u, '')))
+			.map((s, i) => (i === 0 ? s : s.replace(/^\d+-/u, '')))
 			.join('/') || 'index'
 	);
 }
@@ -62,7 +62,9 @@ export function parseWarrant(warrant) {
 	return { permission: 'write', target, scope: segmentCount === 1 ? 'section' : 'group', global: false, legacy: true };
 }
 
-/** Checks whether a normalized Docs subject falls under a parsed warrant. */
+/**
+ * Checks whether a normalized Docs subject falls under a parsed warrant.
+ */
 function applies(rule, subject) {
 	return rule.global || subject === rule.target || (rule.scope !== 'document' && subject.startsWith(`${rule.target}/`));
 }
@@ -73,12 +75,13 @@ function applies(rule, subject) {
  * @param {string[]} warrants - Warrant strings stored on a user.
  * @param {string} path - Markdown document path.
  * @param {'read'|'write'} [permission='write'] - Requested access level.
+ *
  * @returns {boolean} Whether a matching warrant grants the requested access.
  */
 export function hasWarrant(warrants, path, permission = 'write') {
 	const subject = normalizeWarrantTarget(path);
-	return (Array.isArray(warrants) ? warrants : []).some(warrant => {
-		const rule = parseWarrant(warrant);
+	return (Array.isArray(warrants) ? warrants : []).some(w => {
+		const rule = parseWarrant(w);
 		return Boolean(rule && (rule.permission === permission || (permission === 'read' && rule.permission === 'write')) && applies(rule, subject));
 	});
 }
@@ -89,16 +92,16 @@ export function hasWarrant(warrants, path, permission = 'write') {
  * @param {string[]} warrants - Warrant strings stored on a user.
  * @param {'read'|'write'} permission - Access level displayed by the admin dashboard.
  * @param {string} resource - Markdown path without its file extension.
+ *
  * @returns {{ granted: boolean, managedHere: boolean }} Effective access and editability.
  */
 export function warrantAccess(warrants, permission, resource) {
 	const subject = normalizeWarrantTarget(resource);
-	const rules = (Array.isArray(warrants) ? warrants : []).map(parseWarrant).filter(rule => rule && applies(rule, subject));
-	const writeRules = rules.filter(rule => rule.permission === 'write');
-	const readRules = rules.filter(rule => rule.permission === 'read');
+	const rules = (Array.isArray(warrants) ? warrants : []).map(parseWarrant).filter(r => r && applies(r, subject));
+	const writeRules = rules.filter(r => r.permission === 'write');
+	const readRules = rules.filter(r => r.permission === 'read');
 	const granted = permission === 'write' ? writeRules.length > 0 : writeRules.length > 0 || readRules.length > 0;
-	const managedHere =
-		permission === 'write' ? !writeRules.some(rule => rule.global || rule.target !== subject) : !rules.some(rule => rule.global || rule.permission === 'write' || rule.target !== subject);
+	const managedHere = permission === 'write' ? !writeRules.some(r => r.global || r.target !== subject) : !rules.some(r => r.global || r.permission === 'write' || r.target !== subject);
 
 	return { granted, managedHere };
 }

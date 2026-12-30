@@ -17,6 +17,7 @@ import * as React from 'react';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.message.group
 /**
  * Vertical container for a related sequence of messages.
  *
@@ -25,11 +26,11 @@ COMPONENTS
  *
  * @return A vertical container for related messages.
  */
-// @terra-test-source styling.components.ui.message.group
-function MessageGroup({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
+function MsgGroup({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
 	return <div data-slot='message-group' className={cn('flex min-w-0 flex-col gap-2', className)} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.message.row
 /**
  * Message row; `align="end"` reverses its flex direction.
  *
@@ -39,8 +40,7 @@ function MessageGroup({ className, ...attrs }: React.ComponentProps<'div'>): Rea
  *
  * @return A message row with the requested alignment metadata.
  */
-// @terra-test-source styling.components.ui.message.row
-function Message({
+function Msg({
 	className,
 	align = 'start',
 	...attrs
@@ -50,6 +50,7 @@ function Message({
 	return <div data-slot='message' data-align={align} className={cn('group/message relative flex w-full min-w-0 gap-2 data-[align=end]:flex-row-reverse', className)} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.message.content
 /**
  * Flexible body container for message text and other content.
  *
@@ -58,11 +59,11 @@ function Message({
  *
  * @return A flexible body container for message content.
  */
-// @terra-test-source styling.components.ui.message.content
-function MessageContent({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
+function MsgContent({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
 	return <div data-slot='message-content' className={cn('flex w-full min-w-0 flex-col gap-1.5 break-words', className)} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.message.header
 /**
  * Compact, muted header line for message metadata.
  *
@@ -71,17 +72,16 @@ function MessageContent({ className, ...attrs }: React.ComponentProps<'div'>): R
  *
  * @return A compact, muted metadata line.
  */
-// @terra-test-source styling.components.ui.message.header
-function MessageHeader({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
+function MsgHeader({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
 	return <div data-slot='message-header' className={cn('flex min-w-0 max-w-full items-center px-3 text-xs text-primary-11', className)} {...attrs} />;
 }
-MessageGroup.displayName = 'MessageGroup';
-Message.displayName = 'Message';
-MessageContent.displayName = 'MessageContent';
-MessageHeader.displayName = 'MessageHeader';
+MsgGroup.displayName = 'MessageGroup';
+Msg.displayName = 'Message';
+MsgContent.displayName = 'MessageContent';
+MsgHeader.displayName = 'MessageHeader';
 /**
  * @docsId message
  * @docsUseWhen Keep incoming and outgoing messages in a logical reading order.
  * @docsDont Avoid individually styled chat bubbles; use MessageGroup for its shared styling and behavior.
  */
-export { MessageGroup, Message, MessageContent, MessageHeader };
+export { MsgGroup as MessageGroup, Msg as Message, MsgContent as MessageContent, MsgHeader as MessageHeader };

@@ -51,6 +51,7 @@ const RADIO_CARD_VARIANT_CLASSES: Record<'correct' | 'ghost' | 'incorrect' | 'pr
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.radio-group.render
 // hygiene-ignore single-use -- Keep renderRadioGroup as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a radio group with optional form state synchronization.
 /**
  * Renders a radio group with optional form state synchronization.
@@ -60,7 +61,6 @@ COMPONENTS
  *
  * @return A radio group controlled by React Hook Form when available.
  */
-// @terra-test-source styling.components.ui.radio-group.render
 function renderRadioGroup(
 	groupProps: React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root> & {
 		name?: string;
@@ -71,11 +71,11 @@ function renderRadioGroup(
 	const form = useOptionalFormCtx<FieldValues>();
 	const formVal = form && name ? form.watch(name) : undefined;
 
+	// @terra-test-source styling.components.ui.radio-group.initialize
 	// hygiene-ignore single-use -- Keep initializeRadioValue as a named declaration so its authored TSDoc stays attached. TSDoc: Seeds a registered radio field from its initial value without marking it dirty.
 	/**
 	 * Seeds a registered radio field from its initial value without marking it dirty.
 	 */
-	// @terra-test-source styling.components.ui.radio-group.initialize
 	function initRadioVal(): void {
 		const initialVal = val ?? defaultVal;
 		if (!form || !name || initialVal === undefined || form.getValues(name) !== undefined) return;
@@ -83,6 +83,7 @@ function renderRadioGroup(
 	}
 	React.useEffect(initRadioVal, [form, name, val, defaultVal]);
 
+	// @terra-test-source styling.components.ui.radio-group.change
 	// hygiene-ignore single-use -- Keep handleRadioValueChange as a named declaration so its authored TSDoc stays attached. TSDoc: Saves the selected radio and notifies the optional caller handler.
 	/**
 	 * Saves the selected radio and notifies the optional caller handler.
@@ -91,7 +92,6 @@ function renderRadioGroup(
 	 *
 	 * @return Nothing; form state and caller receive the value in order.
 	 */
-	// @terra-test-source styling.components.ui.radio-group.change
 	function handleRadioValChange(next: string): void {
 		if (form && name)
 			form.setValue(name, next as never, {
@@ -122,6 +122,7 @@ const RadioGroup = React.forwardRef<
 	}
 >(renderRadioGroup);
 
+// @terra-test-source styling.components.ui.radio-group.item
 // hygiene-ignore single-use -- Keep renderRadioGroupItem as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a single radio option with the selected palette treatment.
 /**
  * Renders a single radio option with the selected palette treatment.
@@ -131,7 +132,6 @@ const RadioGroup = React.forwardRef<
  *
  * @return A styled radio item and its indicator.
  */
-// @terra-test-source styling.components.ui.radio-group.item
 function renderRadioGroupItem(
 	itemProps: React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item> & {
 		variant?: 'primary' | 'secondary';
@@ -167,6 +167,7 @@ const RadioGroupItem = React.forwardRef<
 	}
 >(renderRadioGroupItem);
 
+// @terra-test-source styling.components.ui.radio-group.card
 // hygiene-ignore single-use -- Keep renderRadioGroupCard as a named declaration so its authored TSDoc stays attached. TSDoc: Renders a radio option as a full-width selectable card.
 /**
  * Renders a radio option as a full-width selectable card.
@@ -176,7 +177,6 @@ const RadioGroupItem = React.forwardRef<
  *
  * @return A card-shaped radio option.
  */
-// @terra-test-source styling.components.ui.radio-group.card
 function renderRadioGroupCard(
 	cardProps: React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item> & {
 		variant?: 'correct' | 'ghost' | 'incorrect' | 'primary' | 'secondary';
@@ -214,6 +214,7 @@ const RadioGroupCard = React.forwardRef<
 	}
 >(renderRadioGroupCard);
 
+// @terra-test-source styling.components.ui.radio-group.indicator
 // hygiene-ignore single-use -- Keep renderRadioGroupIndicator as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the indicator slot inside an individual radio item.
 /**
  * Renders the indicator slot inside an individual radio item.
@@ -223,7 +224,6 @@ const RadioGroupCard = React.forwardRef<
  *
  * @return The centered radio selection indicator.
  */
-// @terra-test-source styling.components.ui.radio-group.indicator
 function renderRadioGroupIndicator(
 	indicatorProps: React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Indicator>,
 	ref: React.ForwardedRef<React.ElementRef<typeof RadioGroupPrimitive.Indicator>>,

@@ -21,6 +21,7 @@ import { FORM_LABEL_VARIANTS } from './variants.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.label.render
 // hygiene-ignore single-use -- Keep renderLabel as a named declaration so its authored TSDoc stays attached. TSDoc: Renders an accessible form label with shared typography and spacing.
 /**
  * Renders an accessible form label with shared typography and spacing.
@@ -30,7 +31,6 @@ COMPONENTS
  *
  * @return The styled Radix label primitive.
  */
-// @terra-test-source styling.components.ui.label.render
 function renderLabel(labelProps: React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>, ref: React.ForwardedRef<React.ElementRef<typeof LabelPrimitive.Root>>): React.JSX.Element {
 	const { className, ...props } = labelProps;
 	return <LabelPrimitive.Root ref={ref} className={cn(FORM_LABEL_VARIANTS(), className)} {...props} />;

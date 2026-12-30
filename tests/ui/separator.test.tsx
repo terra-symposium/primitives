@@ -1,10 +1,24 @@
-/** Tests the public Separator orientation and accessibility contracts. */
+/**
+ * tests/ui/separator.test.tsx
+ * Tests the public Separator orientation and accessibility contracts.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Separator } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.separator.default
 test('Separator defaults to a decorative horizontal rule', () => {

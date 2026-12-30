@@ -3,11 +3,22 @@
  * Covers the public radio group, item, card, and indicator rendering contracts.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { RadioGroup, RadioGroupCard, RadioGroupIndicator, RadioGroupItem } from '../../src/components/ui/index.js';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.radio-group.render
 // @terra-test-id styling.components.ui.radio-group.item

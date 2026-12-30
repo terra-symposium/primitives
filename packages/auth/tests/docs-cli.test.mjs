@@ -38,7 +38,7 @@ test('Docs migration uses the configured project SQLite database', () => {
 		const database = new DatabaseSync(databasePath);
 		try {
 			const tables = database.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('user', 'session', 'account', 'verification')").all();
-			assert.deepEqual(tables.map(table => table.name).sort(), ['account', 'session', 'user', 'verification']);
+			assert.deepEqual(tables.map(t => t.name).sort(), ['account', 'session', 'user', 'verification']);
 		} finally {
 			database.close();
 		}

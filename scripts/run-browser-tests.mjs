@@ -40,7 +40,7 @@ try {
 	});
 	const records = fs.existsSync(junit) ? parseJUnit(fs.readFileSync(junit, 'utf8'), 'browser') : [];
 	if (records.length) {
-		const genScreenshot = fs.existsSync(browserOutput) ? fs.readdirSync(browserOutput, { recursive: true }).find(name => path.basename(String(name)) === 'variant-background-white.png') : undefined;
+		const genScreenshot = fs.existsSync(browserOutput) ? fs.readdirSync(browserOutput, { recursive: true }).find(n => path.basename(String(n)) === 'variant-background-white.png') : undefined;
 		if (genScreenshot) {
 			fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
 			fs.copyFileSync(path.join(browserOutput, genScreenshot), screenshotPath);

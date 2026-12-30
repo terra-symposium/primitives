@@ -1,5 +1,6 @@
 /**
  * tests/theme/hue.test.ts
+ * Verifies the contract: getHue.
  */
 
 /*//////////////////////////////////////////////////

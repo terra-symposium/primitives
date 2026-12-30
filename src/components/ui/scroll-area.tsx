@@ -27,6 +27,7 @@ COMPONENTS
 
 // hygiene-ignore single-use -- Keep renderScrollArea as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the scroll root, viewport, scrollbar, and corner together.
 // @terra-test-source styling.components.ui.scroll-area.layout
+// @terra-test-source styling.components.ui.scroll-area.layout
 /**
  * Renders the scroll root, viewport, scrollbar, and corner together.
  *
@@ -35,7 +36,6 @@ COMPONENTS
  *
  * @return A scroll area with layout classes routed to the correct element.
  */
-// @terra-test-source styling.components.ui.scroll-area.layout
 function renderScrollArea(areaProps: ScrollAreaProps, ref: React.ForwardedRef<React.ElementRef<typeof ScrollAreaPrimitive.Root>>): React.JSX.Element {
 	const { className, children, viewportClassName, ...props } = areaProps;
 	const rootClasses: string[] = [];
@@ -75,6 +75,7 @@ function renderScrollArea(areaProps: ScrollAreaProps, ref: React.ForwardedRef<Re
 const ScrollArea = React.forwardRef<React.ElementRef<typeof ScrollAreaPrimitive.Root>, ScrollAreaProps>(renderScrollArea);
 
 // @terra-test-source styling.components.ui.scroll-area.scrollbar
+// @terra-test-source styling.components.ui.scroll-area.scrollbar
 // hygiene-ignore single-use -- Keep renderScrollBar as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the scrollbar track with an orientation-aware layout.
 /**
  * Renders the scrollbar track with an orientation-aware layout.
@@ -84,7 +85,6 @@ const ScrollArea = React.forwardRef<React.ElementRef<typeof ScrollAreaPrimitive.
  *
  * @return A styled scrollbar track containing its thumb.
  */
-// @terra-test-source styling.components.ui.scroll-area.scrollbar
 function renderScrollBar(
 	barProps: React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
 	ref: React.ForwardedRef<React.ElementRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>,

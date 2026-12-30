@@ -1,10 +1,24 @@
-/** Tests public Label association, shared styling, and forwarded attributes. */
+/**
+ * tests/ui/label.test.tsx
+ * Tests public Label association, shared styling, and forwarded attributes.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Label } from '@terra-symposium/styling/ui';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.label.default
 test('Label renders shared form typography and disabled-aware peer styling', () => {

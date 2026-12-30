@@ -1,4 +1,18 @@
+/**
+ * tests/ui/configured-data-table.spec.ts
+ * Verifies the contract: drafts persist across pages and search, undo removal, and failed save.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 test('drafts persist across pages and search, undo removal, and failed save', async ({ page }) => {
 	await page.goto('/browser-test/configured-data-table/');
@@ -40,8 +54,8 @@ test('icon Add sits beside default search and focuses an inline row', async ({ p
 	expect(
 		await add.evaluate(element =>
 			[...element.childNodes]
-				.filter(node => node.nodeType === Node.TEXT_NODE)
-				.map(node => node.textContent)
+				.filter(n => n.nodeType === Node.TEXT_NODE)
+				.map(n => n.textContent)
 				.join('')
 				.trim(),
 		),

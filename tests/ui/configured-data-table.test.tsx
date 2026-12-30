@@ -1,18 +1,34 @@
+/**
+ * tests/ui/configured-data-table.test.tsx
+ * Verifies the contract: configured table renders typed readonly values and inactive save.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+
+// COMPONENTS
+import React from 'react';
 import { ConfiguredDataTable } from '../../src/components/configured-data-table.tsx';
 
 type Row = { id: string; name: string; amount: number; date: string; status: string };
 const rows: Row[] = [{ id: 'a', name: 'First', amount: 1200, date: '2026-12-17', status: 'active' }];
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 test('configured table renders typed readonly values and inactive save', () => {
 	const markup = renderToStaticMarkup(
 		<ConfiguredDataTable
 			title='Records'
 			rows={rows}
-			rowKey={row => row.id}
+			rowKey={r => r.id}
 			columns={[
 				{ key: 'name', label: 'Name', kind: 'text' },
 				{ key: 'amount', label: 'Amount', kind: 'number' },
@@ -30,6 +46,6 @@ test('configured table renders typed readonly values and inactive save', () => {
 });
 
 test('configured table supplies a shared empty state', () => {
-	const markup = renderToStaticMarkup(<ConfiguredDataTable title='Records' rows={[]} rowKey={(row: Row) => row.id} columns={[{ key: 'name', label: 'Name', kind: 'text' }]} />);
+	const markup = renderToStaticMarkup(<ConfiguredDataTable title='Records' rows={[]} rowKey={(r: Row) => r.id} columns={[{ key: 'name', label: 'Name', kind: 'text' }]} />);
 	assert.match(markup, /No records yet/);
 });

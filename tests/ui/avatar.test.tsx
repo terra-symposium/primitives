@@ -3,20 +3,27 @@
  * Verifies public avatar wrappers and their image/fallback contracts.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Avatar, AvatarFallback, AvatarImg, OrganisationAvatar, UserAvatar } from '../../src/components/ui/index.js';
 
-/** Props observed from actual rendered avatar elements, including React child nodes. */
+/**
+ * Props observed from actual rendered avatar elements, including React child nodes.
+ */
 type ObservedProps = { children?: React.ReactNode; [key: string]: unknown };
 
-/** Invokes the existing avatar forwardRef renderer to inspect its real output. */
+/**
+ * Invokes the existing avatar forwardRef renderer to inspect its real output.
+ */
 function renderForwardRef(component: unknown, props: Record<string, unknown>): React.ReactElement<ObservedProps> {
 	return (
 		component as {
@@ -24,6 +31,10 @@ function renderForwardRef(component: unknown, props: Record<string, unknown>): R
 		}
 	).render(props, null);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.avatar.primitives
 test('avatar primitives preserve size, slots, image inputs, fallback content, and native attributes', () => {

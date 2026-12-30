@@ -1,5 +1,6 @@
 /**
  * tests/ui/entry.test.ts
+ * Verifies the contract: public UI entry contract.
  */
 
 /*//////////////////////////////////////////////////

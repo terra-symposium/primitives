@@ -47,6 +47,7 @@ COMPONENTS
 
 // FIELD GROUP
 // @terra-test-source styling.components.field.group
+// @terra-test-source styling.components.field.group
 /**
  * Groups a form control with its label and supporting content.
  *
@@ -59,7 +60,6 @@ COMPONENTS
  * @docsUseWhen Connect the label and description to the field they explain.
  * @docsDont Avoid repeated label, hint, and validation wiring; use Field for its shared styling and behavior.
  */
-// @terra-test-source styling.components.field.group
 export function Field({ className, orientation = 'vertical', ...fieldProps }: React.ComponentProps<'div'> & VariantProps<typeof fieldVariants>): React.JSX.Element {
 	return (
 		<div
@@ -74,6 +74,7 @@ export function Field({ className, orientation = 'vertical', ...fieldProps }: Re
 
 // LABEL AND DESCRIPTION
 // @terra-test-source styling.components.field.label
+// @terra-test-source styling.components.field.label
 /**
  * Labels a field and exposes focus and checked state to the containing layout.
  *
@@ -82,7 +83,6 @@ export function Field({ className, orientation = 'vertical', ...fieldProps }: Re
  *
  * @return A label styled for the shared field layout.
  */
-// @terra-test-source styling.components.field.label
 export function FieldLabel({ className, ...labelProps }: React.ComponentProps<typeof Label>): React.JSX.Element {
 	return (
 		<Label
@@ -97,6 +97,7 @@ export function FieldLabel({ className, ...labelProps }: React.ComponentProps<ty
 	);
 }
 
+// @terra-test-source styling.components.field.description
 /**
  * Displays optional supporting instructions under a field.
  *
@@ -105,7 +106,6 @@ export function FieldLabel({ className, ...labelProps }: React.ComponentProps<ty
  *
  * @return A muted field-description paragraph.
  */
-// @terra-test-source styling.components.field.description
 export function FieldDescription({ className, ...descProps }: React.ComponentProps<'p'>): React.JSX.Element {
 	return (
 		<p
@@ -123,6 +123,7 @@ export function FieldDescription({ className, ...descProps }: React.ComponentPro
 
 // VALIDATION FEEDBACK
 // @terra-test-source styling.components.field.error
+// @terra-test-source styling.components.field.error
 /**
  * Displays explicit content or unique validation messages in an alert.
  *
@@ -133,7 +134,6 @@ export function FieldDescription({ className, ...descProps }: React.ComponentPro
  *
  * @return An alert containing explicit or error messages, or null when children and errors are absent.
  */
-// @terra-test-source styling.components.field.error
 export function FieldError({
 	className,
 	children,

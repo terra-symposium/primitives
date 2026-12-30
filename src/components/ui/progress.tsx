@@ -21,6 +21,7 @@ import type { ComponentProps } from 'react';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.progress
 /**
  * Radix progress bar that maps non-finite values to zero and supplies a default
  * accessible label when neither `aria-label` nor `aria-labelledby` is provided.
@@ -34,7 +35,6 @@ COMPONENTS
  * @docsUseWhen Provide a label and an understandable progress value.
  * @docsDont Avoid nested divs imitating a progress bar; use Progress for its shared styling and behavior.
  */
-// @terra-test-source styling.components.ui.progress
 export function Progress({
 	className,
 	value: val,

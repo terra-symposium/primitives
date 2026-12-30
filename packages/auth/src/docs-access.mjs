@@ -106,14 +106,14 @@ export function getDocsPathAccess(access, pagePath, cfg) {
 		warrants = [];
 	}
 	if (!Array.isArray(warrants)) warrants = [];
-	const matches = warrants.filter(warrant => {
-		if (!warrant || typeof warrant.path !== 'string' || !['read', 'write'].includes(warrant.permission)) return false;
-		if (warrant.path === '**') return true;
-		const prefix = warrant.path.endsWith('/**') ? warrant.path.slice(0, -3) : null;
-		return prefix ? pagePath === prefix || pagePath.startsWith(`${prefix}/`) : pagePath === warrant.path;
+	const matches = warrants.filter(w => {
+		if (!w || typeof w.path !== 'string' || !['read', 'write'].includes(w.permission)) return false;
+		if (w.path === '**') return true;
+		const prefix = w.path.endsWith('/**') ? w.path.slice(0, -3) : null;
+		return prefix ? pagePath === prefix || pagePath.startsWith(`${prefix}/`) : pagePath === w.path;
 	});
 	return {
 		read: Boolean(policy.read || policy.write) && matches.length > 0,
-		write: Boolean(policy.write) && matches.some(warrant => warrant.permission === 'write'),
+		write: Boolean(policy.write) && matches.some(w => w.permission === 'write'),
 	};
 }

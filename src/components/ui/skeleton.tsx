@@ -14,6 +14,7 @@ import { cn } from '../../lib/cn.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.skeleton
 /**
  * Pulsing placeholder hidden from assistive technology by default. Set
  * `aria-label` to expose a custom status, or `aria-hidden={false}` to expose `Loading...`.
@@ -25,7 +26,6 @@ COMPONENTS
  *
  * @return A pulsing status placeholder.
  */
-// @terra-test-source styling.components.ui.skeleton
 function Skeleton({ className, 'aria-label': ariaLabel, 'aria-hidden': ariaHidden, ...attrs }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
 	return (
 		<div

@@ -1,12 +1,24 @@
 /**
+ * tests/ui/message.test.tsx
  * Verifies public message layout wrappers and their forwarded attributes.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Message, MessageContent, MessageGroup, MessageHeader } from '../../src/components/ui/index.js';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.message.group
 test('message group renders its slot, children, and caller attributes', () => {

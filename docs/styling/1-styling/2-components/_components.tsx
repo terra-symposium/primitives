@@ -77,7 +77,7 @@ const COMP_GROUPS = new Map(
 				g,
 				Object.entries(componentTsDocs)
 					.filter(([, docs]) => docs.group === g)
-					.map(([slug, docs]) => ({ slug, title: docs.title })),
+					.map(([s, docs]) => ({ slug: s, title: docs.title })),
 			] as const,
 	),
 );
@@ -130,7 +130,7 @@ const DEMO_REGISTRY = Object.fromEntries(
 			}>;
 			exampleCode: string;
 		}>('./_demos/*.tsx', { eager: true }),
-	).map(([path, module]) => [path.slice(path.lastIndexOf('/') + 1, -4), { Preview: module.default, code: module.exampleCode }]),
+	).map(([p, m]) => [p.slice(p.lastIndexOf('/') + 1, -4), { Preview: m.default, code: m.exampleCode }]),
 ) as Record<
 	CompSlug,
 	{
@@ -161,37 +161,37 @@ export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {
 	const [blockQuery, setBlockQuery] = React.useState('');
 	const normQuery = query.trim().toLowerCase();
 	const base = baseProp;
-	const groups = GROUP_ORDER.map(group => ({
-		group,
-		matches: COMP_GROUPS.get(group)?.filter(component => component.title.toLowerCase().includes(normQuery)) ?? [],
+	const groups = GROUP_ORDER.map(g => ({
+		group: g,
+		matches: COMP_GROUPS.get(g)?.filter(c => c.title.toLowerCase().includes(normQuery)) ?? [],
 	}));
-	const blockGroups = BLOCK_GROUPS.map(({ title, ids }) => ({
-		title,
+	const blockGroups = BLOCK_GROUPS.map(({ title: t, ids }) => ({
+		title: t,
 		matches: ids
-			.filter(slug => {
-				const entry = blockApi[slug as BlockSlug];
-				return `${slug} ${entry.symbol} ${entry.useWhen}`.toLowerCase().includes(blockQuery.trim().toLowerCase());
+			.filter(s => {
+				const entry = blockApi[s as BlockSlug];
+				return `${s} ${entry.symbol} ${entry.useWhen}`.toLowerCase().includes(blockQuery.trim().toLowerCase());
 			})
-			.map(slug => ({ slug, title: BLOCK_TITLES[slug as BlockSlug] ?? slug })),
+			.map(s => ({ slug: s, title: BLOCK_TITLES[s as BlockSlug] ?? s })),
 	}));
 
 	return (
 		<div className='grid gap-8'>
 			<div className='grid max-w-md gap-2'>
 				<UI.Label htmlFor='component-search'>Search components</UI.Label>
-				<UI.Input id='component-search' type='search' value={query} onChange={event => setQuery(event.target.value)} placeholder='Search by name' />
+				<UI.Input id='component-search' type='search' value={query} onChange={e => setQuery(e.target.value)} placeholder='Search by name' />
 			</div>
-			{groups.map(({ group, matches }) => {
-				if (matches.length === 0) return null;
+			{groups.map(({ group: g, matches: m }) => {
+				if (m.length === 0) return null;
 				return (
-					<section key={group} className={GRID_GAP_3_CLASS}>
-						<h2>{group}</h2>
+					<section key={g} className={GRID_GAP_3_CLASS}>
+						<h2>{g}</h2>
 						<ul className='grid gap-2 p-0 sm:grid-cols-2' style={{ listStyle: 'none' }}>
-							{matches.map(component => (
-								<li key={component.slug} className='min-w-0' style={{ listStyle: 'none' }}>
-									<UI.Card size='sm' href={`${base}${COMPONENTS_SLUG}/${component.slug}/`} style={{ textDecoration: 'none' }}>
+							{m.map(c => (
+								<li key={c.slug} className='min-w-0' style={{ listStyle: 'none' }}>
+									<UI.Card size='sm' href={`${base}${COMPONENTS_SLUG}/${c.slug}/`} style={{ textDecoration: 'none' }}>
 										<UI.CardHeader>
-											<UI.CardTitle className='!my-0'>{component.title}</UI.CardTitle>
+											<UI.CardTitle className='!my-0'>{c.title}</UI.CardTitle>
 										</UI.CardHeader>
 									</UI.Card>
 								</li>
@@ -200,21 +200,21 @@ export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {
 					</section>
 				);
 			})}
-			{groups.every(({ matches }) => matches.length === 0) && <p>No components match your search.</p>}
+			{groups.every(({ matches: m }) => m.length === 0) && <p>No components match your search.</p>}
 			<div className='grid max-w-md gap-2'>
 				<UI.Label htmlFor='block-search'>Search Docs blocks</UI.Label>
-				<UI.Input id='block-search' type='search' value={blockQuery} onChange={event => setBlockQuery(event.target.value)} placeholder='Search blocks by name or purpose' />
+				<UI.Input id='block-search' type='search' value={blockQuery} onChange={e => setBlockQuery(e.target.value)} placeholder='Search blocks by name or purpose' />
 			</div>
-			{blockGroups.map(({ title, matches }) =>
-				matches.length ? (
-					<section key={title} className={GRID_GAP_3_CLASS}>
-						<h2>Docs blocks · {title}</h2>
+			{blockGroups.map(({ title: t, matches: m }) =>
+				m.length ? (
+					<section key={t} className={GRID_GAP_3_CLASS}>
+						<h2>Docs blocks · {t}</h2>
 						<ul className='grid gap-2 p-0 sm:grid-cols-2' style={{ listStyle: 'none' }}>
-							{matches.map(block => (
-								<li key={block.slug} className='min-w-0' style={{ listStyle: 'none' }}>
-									<UI.Card size='sm' href={`${base}${BLOCK_SLUG}/${block.slug}/`} style={{ textDecoration: 'none' }}>
+							{m.map(b => (
+								<li key={b.slug} className='min-w-0' style={{ listStyle: 'none' }}>
+									<UI.Card size='sm' href={`${base}${BLOCK_SLUG}/${b.slug}/`} style={{ textDecoration: 'none' }}>
 										<UI.CardHeader>
-											<UI.CardTitle className='!my-0'>{block.title}</UI.CardTitle>
+											<UI.CardTitle className='!my-0'>{b.title}</UI.CardTitle>
 										</UI.CardHeader>
 									</UI.Card>
 								</li>
@@ -249,26 +249,26 @@ export function BlockReference({ block: slug }: { block: BlockSlug }): React.JSX
 				<h2>Authoring</h2>
 				<h3>Constraints</h3>
 				<ul>
-					{entry.constraints.map(item => (
-						<li key={item}>{item}</li>
+					{entry.constraints.map(i => (
+						<li key={i}>{i}</li>
 					))}
 				</ul>
 				<h3>Recommended</h3>
 				<ul>
-					{entry.dos.map(item => (
-						<li key={item}>{item}</li>
+					{entry.dos.map(i => (
+						<li key={i}>{i}</li>
 					))}
 				</ul>
 				<h3>Avoid</h3>
 				<ul>
-					{entry.donts.map(item => (
-						<li key={item}>{item}</li>
+					{entry.donts.map(i => (
+						<li key={i}>{i}</li>
 					))}
 				</ul>
 				<h3>Insert</h3>
 				<ol>
-					{entry.insertionSteps.map(item => (
-						<li key={item}>{item}</li>
+					{entry.insertionSteps.map(i => (
+						<li key={i}>{i}</li>
 					))}
 				</ol>
 
@@ -283,15 +283,15 @@ export function BlockReference({ block: slug }: { block: BlockSlug }): React.JSX
 							</UI.TableRow>
 						</UI.TableHeader>
 						<UI.TableBody>
-							{entry.parameters.map(parameter => (
-								<UI.TableRow key={parameter.name}>
+							{entry.parameters.map(p => (
+								<UI.TableRow key={p.name}>
 									<UI.TableCell className='align-top'>
-										<code>{parameter.name}</code>
+										<code>{p.name}</code>
 									</UI.TableCell>
 									<UI.TableCell className='align-top'>
-										<code className='break-all'>{parameter.type}</code>
+										<code className='break-all'>{p.type}</code>
 									</UI.TableCell>
-									<UI.TableCell className='align-top'>{parameter.description || 'No description supplied.'}</UI.TableCell>
+									<UI.TableCell className='align-top'>{p.description || 'No description supplied.'}</UI.TableCell>
 								</UI.TableRow>
 							))}
 						</UI.TableBody>
@@ -358,7 +358,7 @@ function appearanceOpts(
 	boolean: boolean;
 	numeric: boolean;
 }[] {
-	return (componentTsDocs[comp].members.find(item => item.name === memberName)?.props ?? [])
+	return (componentTsDocs[comp].members.find(i => i.name === memberName)?.props ?? [])
 		.filter(
 			prop =>
 				!excluded.includes(prop.name) &&
@@ -412,11 +412,11 @@ function numericAppearanceChoices(name: string): readonly string[] {
  * @return A cloned tree with appearance props applied to matching target elements.
  */
 function applyAppearanceProps(node: React.ReactNode, memberName: string, props: Record<string, unknown>): React.ReactNode {
-	if (Array.isArray(node)) return node.map(child => applyAppearanceProps(child, memberName, props));
+	if (Array.isArray(node)) return node.map(c => applyAppearanceProps(c, memberName, props));
 	if (!React.isValidElement(node)) return node;
 	const originalChildren = (node as React.ReactElement<{ children?: React.ReactNode }>).props.children;
 	const children = Array.isArray(originalChildren)
-		? originalChildren.map(child => applyAppearanceProps(child, memberName, props))
+		? originalChildren.map(c => applyAppearanceProps(c, memberName, props))
 		: React.isValidElement(originalChildren)
 			? applyAppearanceProps(originalChildren, memberName, props)
 			: originalChildren;
@@ -438,14 +438,14 @@ function applyAppearanceProps(node: React.ReactNode, memberName: string, props: 
  * @return Coordinated controls when choices form a colour matrix, otherwise null.
  */
 function appearanceControls({ choices, value: val, onChange, label }: { choices: readonly string[]; value: string; onChange: (val: string) => void; label: string }): React.ReactNode {
-	const matrix = choices.flatMap(choice => {
-		const color = COLORS.find(candidate => choice.startsWith(`${candidate}-`));
-		return color ? [{ choice, color, type: choice.slice(color.length + 1) }] : [];
+	const matrix = choices.flatMap(c => {
+		const color = COLORS.find(c => c.startsWith(`${c}-`));
+		return color ? [{ choice: c, color, type: c.slice(color.length + 1) }] : [];
 	});
 	const colors = [...new Set(matrix.map(opt => opt.color))];
 	const types = [...new Set(matrix.map(opt => opt.type))];
 	if (matrix.length < 8 || colors.length < 3 || types.length < 2) return null;
-	const specials = choices.filter(choice => !matrix.some(opt => opt.choice === choice) && !COLORS.includes(choice as (typeof COLORS)[number]));
+	const specials = choices.filter(c => !matrix.some(opt => opt.choice === c) && !COLORS.includes(c as (typeof COLORS)[number]));
 	const selected = matrix.find(opt => opt.choice === val);
 	const color = selected?.color ?? colors[0]!;
 	const type = selected?.type ?? (specials.includes(val) ? val : types[0]!);
@@ -474,7 +474,9 @@ function appearanceControls({ choices, value: val, onChange, label }: { choices:
 }
 
 // hygiene-ignore single-use -- Keep the static target table module-scoped so each component reference does not rebuild its mapping.
-/** Preferred API member for selecting appearance controls in each authored example. */
+/**
+ * Preferred API member for selecting appearance controls in each authored example.
+ */
 const VARIANT_TGTS: Partial<Record<CompSlug, string>> = {
 	accordion: 'Accordion',
 	'alert-dialog': 'AlertDialogAction',
@@ -517,9 +519,9 @@ function DemoSelect({ label, value: val, choices, onChange }: { label: string; v
 						<UI.SelectVal />
 					</UI.SelectTrigger>
 					<UI.SelectContent>
-						{choices.map(choice => (
-							<UI.SelectItem key={choice} value={choice}>
-								{choice}
+						{choices.map(c => (
+							<UI.SelectItem key={c} value={c}>
+								{c}
 							</UI.SelectItem>
 						))}
 					</UI.SelectContent>
@@ -599,12 +601,12 @@ function CopyableCode({ code, lang = 'tsx', className }: { code: string; lang?: 
  */
 export function ComponentReference({ component: comp }: { component: CompSlug }): React.JSX.Element {
 	const docs = componentTsDocs[comp];
-	const primaryDocs = docs.members.find(member => member.name === docs.demoExport);
-	const useWhen = primaryDocs?.tags.filter(tag => tag.name === 'docsUseWhen').map(tag => tag.text);
-	const avoid = primaryDocs?.tags.filter(tag => tag.name === 'docsDont').map(tag => tag.text);
-	const tgtNames = componentTsDocs[comp].members.filter(member => new RegExp(`<${member.name}(?=[\\s/>])`).test(DEMO_REGISTRY[comp].code)).map(member => member.name);
+	const primaryDocs = docs.members.find(m => m.name === docs.demoExport);
+	const useWhen = primaryDocs?.tags.filter(t => t.name === 'docsUseWhen').map(t => t.text);
+	const avoid = primaryDocs?.tags.filter(t => t.name === 'docsDont').map(t => t.text);
+	const tgtNames = componentTsDocs[comp].members.filter(m => new RegExp(`<${m.name}(?=[\\s/>])`).test(DEMO_REGISTRY[comp].code)).map(m => m.name);
 	const preferredTgt = VARIANT_TGTS[comp] ?? docs.demoExport;
-	const tgtChoices = tgtNames.includes(preferredTgt) ? [preferredTgt, ...tgtNames.filter(name => name !== preferredTgt)] : tgtNames.length > 0 ? tgtNames : [docs.demoExport];
+	const tgtChoices = tgtNames.includes(preferredTgt) ? [preferredTgt, ...tgtNames.filter(n => n !== preferredTgt)] : tgtNames.length > 0 ? tgtNames : [docs.demoExport];
 	const isCodeBlock = comp === 'code-block';
 	const [tgtMember, setTgtMember] = React.useState(isCodeBlock ? 'CodeBlock' : tgtChoices[0]!);
 	const opts = appearanceOpts(comp, tgtMember);
@@ -648,20 +650,20 @@ export function ComponentReference({ component: comp }: { component: CompSlug })
 				<p>{componentNotes[comp]}</p>
 				{useWhen?.length || avoid?.length ? (
 					<div className='grid gap-3 sm:grid-cols-2'>
-						{useWhen?.map(guidance => (
-							<UI.Card key={guidance} size='sm'>
+						{useWhen?.map(g => (
+							<UI.Card key={g} size='sm'>
 								<UI.CardHeader>
 									<UI.CardTitle className='!my-0'>Use when</UI.CardTitle>
 								</UI.CardHeader>
-								<UI.CardContent>{guidance}</UI.CardContent>
+								<UI.CardContent>{g}</UI.CardContent>
 							</UI.Card>
 						))}
-						{avoid?.map(guidance => (
-							<UI.Card key={guidance} size='sm'>
+						{avoid?.map(g => (
+							<UI.Card key={g} size='sm'>
 								<UI.CardHeader>
 									<UI.CardTitle className='!my-0'>Avoid</UI.CardTitle>
 								</UI.CardHeader>
-								<UI.CardContent>{guidance}</UI.CardContent>
+								<UI.CardContent>{g}</UI.CardContent>
 							</UI.Card>
 						))}
 					</div>
@@ -771,11 +773,11 @@ export function ComponentReference({ component: comp }: { component: CompSlug })
 									<div className='grid gap-1'>
 										<strong>{member.name}</strong>
 										{member.summary ? <span>{member.summary}</span> : null}
-										{member.tags.filter(tag => !['docsId', 'docsUseWhen', 'docsDont'].includes(tag.name)).length > 0 ? (
+										{member.tags.filter(t => !['docsId', 'docsUseWhen', 'docsDont'].includes(t.name)).length > 0 ? (
 											<span className='text-sm text-primary-11'>
 												{member.tags
-													.filter(tag => !['docsId', 'docsUseWhen', 'docsDont'].includes(tag.name))
-													.map(tag => `@${tag.name} ${tag.text}`)
+													.filter(t => !['docsId', 'docsUseWhen', 'docsDont'].includes(t.name))
+													.map(t => `@${t.name} ${t.text}`)
 													.join(' · ')}
 											</span>
 										) : null}

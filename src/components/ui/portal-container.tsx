@@ -21,12 +21,12 @@ const PortalContainerCtx = React.createContext<HTMLElement | null>(null);
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.portal-container.hook
 /**
  * Reads the portal target provided by the nearest `PortalContainerProvider`.
  *
  * @return The target element, or `undefined` when no target is available.
  */
-// @terra-test-source styling.components.ui.portal-container.hook
 export function usePortalContainer(): HTMLElement | undefined {
 	return React.useContext(PortalContainerCtx) ?? undefined;
 }
@@ -35,6 +35,7 @@ export function usePortalContainer(): HTMLElement | undefined {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.portal-container.provider
 /**
  * Makes a portal target available to descendant components.
  *
@@ -46,7 +47,6 @@ COMPONENTS
  * @docsUseWhen Scope portalled overlays to the intended container when embedding the UI.
  * @docsDont Avoid a custom portal root and repeated context plumbing; use PortalContainerProvider for its shared styling and behavior.
  */
-// @terra-test-source styling.components.ui.portal-container.provider
 export function PortalContainerProvider({ children, container }: { children: React.ReactNode; container: HTMLElement | null }): React.JSX.Element {
 	return <PortalContainerCtx.Provider value={container}>{children}</PortalContainerCtx.Provider>;
 }
@@ -56,6 +56,7 @@ export function PortalContainerProvider({ children, container }: { children: Rea
  */
 export { PortalContainerProvider as PortalProvider };
 
+// @terra-test-source styling.components.ui.portal-container.portal
 /**
  * Wraps a portal primitive with the nearest shared UI container by default.
  *
@@ -63,7 +64,6 @@ export { PortalContainerProvider as PortalProvider };
  *
  * @return Portal component that inherits the shared container.
  */
-// @terra-test-source styling.components.ui.portal-container.portal
 export function createTerraPortal<
 	P extends {
 		container?: Element | DocumentFragment | null;

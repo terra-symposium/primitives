@@ -15,6 +15,10 @@ import test from 'node:test';
 
 const root = process.cwd();
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('every JavaScript package export resolves to a built artifact', async () => {
 	const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8')) as { exports: Record<string, string | { import?: string }> };
 	for (const [subpath, tgt] of Object.entries(manifest.exports)) {

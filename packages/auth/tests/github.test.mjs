@@ -9,18 +9,18 @@ import { getGitHubSession, signOutTerraAuth, startGitHubSignIn } from '../src/gi
 
 test('GitHub OAuth sign-in uses the Better Auth instance and callback URL', async () => {
 	let input;
-	const auth = { api: { signInSocial: async value => ((input = value), { url: 'https://github.com/oauth' }) } };
-	const request = new Request('http://localhost/api/login');
-	const response = await startGitHubSignIn(auth, request, '/dashboard');
-	assert.equal(response.status, 302);
-	assert.equal(response.headers.get('location'), 'https://github.com/oauth');
+	const auth = { api: { signInSocial: async val => ((input = val), { url: 'https://github.com/oauth' }) } };
+	const req = new Request('http://localhost/api/login');
+	const res = await startGitHubSignIn(auth, req, '/dashboard');
+	assert.equal(res.status, 302);
+	assert.equal(res.headers.get('location'), 'https://github.com/oauth');
 	assert.equal(input.body.provider, 'github');
 	assert.equal(input.body.callbackURL, '/dashboard');
-	assert.equal(input.headers, request.headers);
+	assert.equal(input.headers, req.headers);
 });
 
 test('GitHub session uses Better Auth token refresh and verifies the API profile', async () => {
-	const request = new Request('https://example.test/private', { headers: { cookie: 'better-auth.session_token=ok' } });
+	const req = new Request('https://example.test/private', { headers: { cookie: 'better-auth.session_token=ok' } });
 	let accessTokenCall;
 	let profileCall;
 	const auth = {
@@ -30,8 +30,8 @@ test('GitHub session uses Better Auth token refresh and verifies the API profile
 			getAccessToken: async input => ((accessTokenCall = input), { accessToken: 'fresh-token' }),
 		},
 	};
-	const session = await getGitHubSession(auth, request, async (url, options) => {
-		profileCall = { url, options };
+	const session = await getGitHubSession(auth, req, async (url, opts) => {
+		profileCall = { url, options: opts };
 		return Response.json({ id: 12345, login: 'terra-user' });
 	});
 	assert.deepEqual(session, { github_user_id: 12345, github_login: 'terra-user', access_token: 'fresh-token' });
@@ -47,11 +47,11 @@ test('GitHub session denies requests without a verified GitHub profile', async (
 
 test('sign-out delegates session removal to Better Auth', async () => {
 	let received;
-	const auth = { handler: async request => ((received = request), new Response(null, { status: 204, headers: { 'Set-Cookie': 'better-auth.session_token=; Max-Age=0' } })) };
-	const request = new Request('https://example.test', { headers: { cookie: 'token' } });
-	const response = await signOutTerraAuth(auth, request);
-	assert.equal(response.status, 204);
-	assert.match(response.headers.get('set-cookie'), /Max-Age=0/u);
-	assert.equal(received.headers.get('cookie'), request.headers.get('cookie'));
+	const auth = { handler: async req => ((received = req), new Response(null, { status: 204, headers: { 'Set-Cookie': 'better-auth.session_token=; Max-Age=0' } })) };
+	const req = new Request('https://example.test', { headers: { cookie: 'token' } });
+	const res = await signOutTerraAuth(auth, req);
+	assert.equal(res.status, 204);
+	assert.match(res.headers.get('set-cookie'), /Max-Age=0/u);
+	assert.equal(received.headers.get('cookie'), req.headers.get('cookie'));
 	assert.equal(new URL(received.url).pathname, '/api/auth/sign-out');
 });

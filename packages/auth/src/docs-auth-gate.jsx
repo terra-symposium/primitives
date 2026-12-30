@@ -1,4 +1,6 @@
-/** Shared session gate for applications using the hosted Auth dialog. */
+/**
+ * Shared session gate for applications using the hosted Auth dialog.
+ */
 import { useEffect, useState } from 'react';
 import { AuthDialog } from './docs-hosted-dialog.jsx';
 import { AuthMessage } from './ui.jsx';
@@ -9,15 +11,15 @@ import { AuthMessage } from './ui.jsx';
 export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 	const [user, setUser] = useState(null);
 	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState('');
+	const [err, setErr] = useState('');
 	const [availableProviders, setAvailableProviders] = useState([]);
 
 	async function refresh() {
-		const response = await fetch('/api/auth/get-session', { credentials: 'same-origin' });
-		if (!response.ok) throw new Error('Unable to check your account session.');
-		const session = await response.json();
+		const res = await fetch('/api/auth/get-session', { credentials: 'same-origin' });
+		if (!res.ok) throw new Error('Unable to check your account session.');
+		const session = await res.json();
 		setUser(session?.user ?? null);
-		setError('');
+		setErr('');
 	}
 
 	useEffect(() => {
@@ -26,27 +28,27 @@ export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 			providers
 				? Promise.resolve()
 				: fetch('/api/auth/terra-providers', { credentials: 'same-origin' })
-						.then(response => (response.ok ? response.json() : { providers: [] }))
+						.then(res => (res.ok ? res.json() : { providers: [] }))
 						.then(data => setAvailableProviders(Array.isArray(data.providers) ? data.providers : []))
 						.catch(() => {}),
 		])
-			.catch(err => setError(err.message))
+			.catch(err => setErr(err.message))
 			.finally(() => setLoading(false));
 	}, []);
 
 	async function signOut() {
 		try {
-			const response = await fetch('/api/auth/sign-out', {
+			const res = await fetch('/api/auth/sign-out', {
 				method: 'POST',
 				credentials: 'same-origin',
 				headers: { 'Content-Type': 'application/json' },
 				body: '{}',
 			});
-			if (!response.ok) throw new Error('Could not sign out.');
+			if (!res.ok) throw new Error('Could not sign out.');
 			setUser(null);
-			setError('');
+			setErr('');
 		} catch (err) {
-			setError(err.message);
+			setErr(err.message);
 		}
 	}
 
@@ -59,14 +61,14 @@ export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 	if (user)
 		return (
 			<>
-				{error && <AuthMessage error={error} />}
+				{err && <AuthMessage error={err} />}
 				{children({ user, signOut })}
 			</>
 		);
-	if (error)
+	if (err)
 		return (
 			<main className='auth-loading'>
-				<AuthMessage error={error} />
+				<AuthMessage error={err} />
 				<button
 					type='button'
 					onClick={() => {
@@ -76,11 +78,11 @@ export function AuthGate({ children, providers, emailPasswordEnabled = true }) {
 							providers
 								? Promise.resolve()
 								: fetch('/api/auth/terra-providers', { credentials: 'same-origin' })
-										.then(response => (response.ok ? response.json() : { providers: [] }))
+										.then(res => (res.ok ? res.json() : { providers: [] }))
 										.then(data => setAvailableProviders(Array.isArray(data.providers) ? data.providers : []))
 										.catch(() => {}),
 						])
-							.catch(err => setError(err.message))
+							.catch(err => setErr(err.message))
 							.finally(() => setLoading(false));
 					}}
 				>

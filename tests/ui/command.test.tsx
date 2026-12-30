@@ -3,14 +3,17 @@
  * Covers public command palette and search dialog composition contracts.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import {
 	Cmd as Command,
 	CmdDialog as CommandDialog,
@@ -27,18 +30,28 @@ import {
 	SearchEmpty,
 } from '../../src/components/ui/index.js';
 
-/** Props observed from the real wrapped element, with children kept as React nodes. */
+/**
+ * Props observed from the real wrapped element, with children kept as React nodes.
+ */
 type Props = { children?: React.ReactNode; [key: string]: unknown };
 
-/** Reads an actual element produced by the component under test. */
+/**
+ * Reads an actual element produced by the component under test.
+ */
 function propsOf(element: React.ReactElement): Props {
 	return element.props as Props;
 }
 
-/** Collects rendered child elements while excluding text and empty nodes. */
+/**
+ * Collects rendered child elements while excluding text and empty nodes.
+ */
 function elementsOf(children: React.ReactNode): React.ReactElement<Props>[] {
 	return React.Children.toArray(children).filter(React.isValidElement<Props>);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.command.root
 it('renders the public command root with its base surface, caller class, and forwarded attributes', () => {
@@ -172,7 +185,7 @@ it('composes search input, toolbar, result list, fallback, and loading state', (
 		loading: true,
 		children: results,
 	});
-	const loadingList = elementsOf(loading.props.children).find(element => element.type === CommandList);
+	const loadingList = elementsOf(loading.props.children).find(e => e.type === CommandList);
 	assert(loadingList);
 	const loadingResults = elementsOf(loadingList.props.children);
 	assert.equal(loadingResults.length, 1);
@@ -182,7 +195,7 @@ it('composes search input, toolbar, result list, fallback, and loading state', (
 		input: { value: '' },
 		children: results,
 	});
-	const defaultList = elementsOf(defaultEmpty.props.children).find(element => element.type === CommandList);
+	const defaultList = elementsOf(defaultEmpty.props.children).find(e => e.type === CommandList);
 	assert(defaultList);
 	const [defaultFallback] = elementsOf(elementsOf(defaultList.props.children)[0]?.props.children);
 	assert.equal(defaultFallback.type, SearchEmpty);

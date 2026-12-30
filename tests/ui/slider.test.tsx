@@ -1,10 +1,24 @@
-/** Tests public Slider value selection, thumb labels, and primitive wrappers. */
+/**
+ * tests/ui/slider.test.tsx
+ * Tests public Slider value selection, thumb labels, and primitive wrappers.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Slider, SliderRange, SliderThumb, SliderTrack } from '../../src/components/ui/slider.js';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.slider.values
 test('Slider selects controlled, default, and endpoint thumb values', () => {

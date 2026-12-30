@@ -23,6 +23,7 @@ import type { AriaAttributes, ChangeEvent, ComponentType, DragEvent, JSX, ReactN
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.empty.render
 /**
  * Empty-state content that can also act as a file picker and drop target.
  * Without `onUpload`, `variant` selects a static layout. With `onUpload`, the
@@ -45,13 +46,12 @@ COMPONENTS
  * @docsUseWhen Explain what is absent and provide a next step when one exists.
  * @docsDont Avoid a one-off empty-state illustration and text layout; use Empty for its shared styling and behavior.
  */
-// @terra-test-source styling.components.ui.empty.render
 export function Empty({
 	children,
 	variant,
 	icon: Icon,
 	title,
-	description,
+	description: desc,
 	loading,
 	onUpload,
 	accept,
@@ -97,62 +97,62 @@ export function Empty({
 		className,
 	);
 
+	// @terra-test-source styling.components.ui.empty.drag-over
 	// hygiene-ignore single-use -- Keep handleDragOver as a named declaration so its authored TSDoc stays attached. TSDoc: Keeps the drop target active while a file is dragged over the label.
 	/**
 	 * Keeps the drop target active while a file is dragged over the label.
 	 *
-	 * @param event - Drag-over event from the upload label.
+	 * @param e - Drag-over event from the upload label.
 	 */
-	// @terra-test-source styling.components.ui.empty.drag-over
-	function handleDragOver(event: DragEvent<HTMLLabelElement>): void {
-		event.preventDefault();
+	function handleDragOver(e: DragEvent<HTMLLabelElement>): void {
+		e.preventDefault();
 		if (!uploadDisabled) setIsDragging(true);
 	}
 
+	// @terra-test-source styling.components.ui.empty.drag-leave
 	// hygiene-ignore single-use -- Keep handleDragLeave as a named declaration so its authored TSDoc stays attached. TSDoc: Clears drag state when the pointer leaves the target and its descendants.
 	/**
 	 * Clears drag state when the pointer leaves the target and its descendants.
 	 *
-	 * @param event - Drag-leave event used to check whether the pointer entered a child.
+	 * @param e - Drag-leave event used to check whether the pointer entered a child.
 	 */
-	// @terra-test-source styling.components.ui.empty.drag-leave
-	function handleDragLeave(event: DragEvent<HTMLLabelElement>): void {
-		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false);
+	function handleDragLeave(e: DragEvent<HTMLLabelElement>): void {
+		if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDragging(false);
 	}
 
+	// @terra-test-source styling.components.ui.empty.drop
 	// hygiene-ignore single-use -- Keep handleDrop as a named declaration so its authored TSDoc stays attached. TSDoc: Sends the first dropped file to the upload handler when uploads are enabled.
 	/**
 	 * Sends the first dropped file to the upload handler when uploads are enabled.
 	 *
-	 * @param event - Drop event containing the dropped files.
+	 * @param e - Drop event containing the dropped files.
 	 */
-	// @terra-test-source styling.components.ui.empty.drop
-	function handleDrop(event: DragEvent<HTMLLabelElement>): void {
-		event.preventDefault();
+	function handleDrop(e: DragEvent<HTMLLabelElement>): void {
+		e.preventDefault();
 		setIsDragging(false);
-		const file = event.dataTransfer.files[0];
+		const file = e.dataTransfer.files[0];
 		if (file && !uploadDisabled) onUpload?.(file);
 	}
 
+	// @terra-test-source styling.components.ui.empty.file-change
 	// hygiene-ignore single-use -- Keep handleFileChange as a named declaration so its authored TSDoc stays attached. TSDoc: Sends the first picked file to the upload handler and clears the input.
 	/**
 	 * Sends the first picked file to the upload handler and clears the input.
 	 *
-	 * @param event - Change event from the file input.
+	 * @param e - Change event from the file input.
 	 */
-	// @terra-test-source styling.components.ui.empty.file-change
-	function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
-		const file = event.currentTarget.files?.[0];
+	function handleFileChange(e: ChangeEvent<HTMLInputElement>): void {
+		const file = e.currentTarget.files?.[0];
 		if (file) onUpload?.(file);
-		event.currentTarget.value = '';
+		e.currentTarget.value = '';
 	}
 	const content = (
 		<>
 			{Icon && <Icon className='size-8 shrink-0 text-primary-9' aria-hidden />}
-			{(title !== undefined || description !== undefined || (uploadDisabled && loading !== undefined)) && (
+			{(title !== undefined || desc !== undefined || (uploadDisabled && loading !== undefined)) && (
 				<div className='space-y-1'>
 					{title !== undefined && <p className='m-0 font-medium text-primary-12'>{title}</p>}
-					{description !== undefined && <p className='m-0 text-sm'>{description}</p>}
+					{desc !== undefined && <p className='m-0 text-sm'>{desc}</p>}
 					{uploadDisabled && loading !== undefined && (
 						<span className='inline-flex items-center gap-2 text-sm'>
 							<Spinner /> {loading}
@@ -172,6 +172,7 @@ export function Empty({
 	);
 }
 
+// @terra-test-source styling.components.ui.empty-state.render
 /**
  * Panel-style empty state for tables, directories, and other data surfaces.
  *
@@ -182,10 +183,9 @@ export function Empty({
  *
  * @return A bordered empty-state panel with the supplied content.
  */
-// @terra-test-source styling.components.ui.empty-state.render
-export function EmptyState({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }): JSX.Element {
+export function EmptyState({ title, description: desc, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }): JSX.Element {
 	return (
-		<Empty variant='panel' title={title} description={description} className={cn('min-h-32 items-center border border-dashed border-gray-6 bg-gray-1 p-6 text-center text-gray-12', className)}>
+		<Empty variant='panel' title={title} description={desc} className={cn('min-h-32 items-center border border-dashed border-gray-6 bg-gray-1 p-6 text-center text-gray-12', className)}>
 			{action}
 		</Empty>
 	);

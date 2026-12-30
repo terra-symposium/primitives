@@ -23,6 +23,7 @@ COMPONENTS
 
 // MAPPED LIST
 // @terra-test-source styling.components.data-list.mapped-list
+// @terra-test-source styling.components.data-list.mapped-list
 /**
  * Renders supplied data as an ordered or unordered semantic list.
  *
@@ -35,7 +36,6 @@ COMPONENTS
  *
  * @return An ordered or unordered list containing one rendered item per value.
  */
-// @terra-test-source styling.components.data-list.mapped-list
 export function MappedList<T>({
 	data,
 	getKey,
@@ -66,6 +66,7 @@ export function MappedList<T>({
 	);
 }
 
+// @terra-test-source styling.components.data-list.metric-grid
 /**
  * Renders metric data as a description list with shared item, label, and value styling.
  *
@@ -77,7 +78,6 @@ export function MappedList<T>({
  *
  * @return A description list containing one labelled metric per data item.
  */
-// @terra-test-source styling.components.data-list.metric-grid
 export function MetricGrid({
 	data,
 	className = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3',
@@ -95,10 +95,10 @@ export function MetricGrid({
 		<dl className={className}>
 			{data.map(
 				// @terra-test-source styling.components.data-list.metric-grid.map-item
-				item => (
-					<div key={item.label} className={cn(itemClassName, item.itemClassName)}>
-						<dt className={cn(labelClassName, item.labelClassName)}>{item.label}</dt>
-						<dd className={cn(valClassName, item.valueClassName)}>{item.value}</dd>
+				i => (
+					<div key={i.label} className={cn(itemClassName, i.itemClassName)}>
+						<dt className={cn(labelClassName, i.labelClassName)}>{i.label}</dt>
+						<dd className={cn(valClassName, i.valueClassName)}>{i.value}</dd>
 					</div>
 				),
 			)}

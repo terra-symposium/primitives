@@ -38,6 +38,7 @@ type TextareaProps = React.ComponentProps<'textarea'> & {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.textarea.render
 // hygiene-ignore single-use -- Keep renderTextarea as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the textarea and adapts its callbacks to react-hook-form when a form is present.
 /**
  * Renders the textarea and adapts its callbacks to react-hook-form when a form is present.
@@ -47,12 +48,12 @@ COMPONENTS
  *
  * @return A styled multiline textarea.
  */
-// @terra-test-source styling.components.ui.textarea.render
 function renderTextarea(textareaProps: TextareaProps, ref: React.ForwardedRef<HTMLTextAreaElement>): React.JSX.Element {
 	const { className, variant = 'primary', size = 'md', name, onChange, onBlur, setValueAs: setValAs, ...props } = textareaProps;
 	const form = useOptionalFormCtx<FieldValues>();
 	const registration = form && name ? form.register(name, { setValueAs: setValAs }) : null;
 
+	// @terra-test-source styling.components.ui.textarea.ref
 	/**
 	 * Combines form registration and caller refs for the rendered textarea.
 	 *
@@ -60,37 +61,36 @@ function renderTextarea(textareaProps: TextareaProps, ref: React.ForwardedRef<HT
 	 *
 	 * @return Nothing; both refs receive the element value.
 	 */
-	// @terra-test-source styling.components.ui.textarea.ref
 	function attachTextareaRef(element: HTMLTextAreaElement | null): void {
 		registration?.ref(element);
 		if (typeof ref === 'function') ref(element);
 		else if (ref) ref.current = element;
 	}
 
+	// @terra-test-source styling.components.ui.textarea.change
 	/**
 	 * Updates form state before notifying the caller's change handler.
 	 *
-	 * @param event - Textarea change event.
+	 * @param e - Textarea change event.
 	 *
 	 * @return Nothing; both change handlers are invoked in order.
 	 */
-	// @terra-test-source styling.components.ui.textarea.change
-	function handleTextareaChange(event: React.ChangeEvent<HTMLTextAreaElement>): void {
-		registration?.onChange(event);
-		onChange?.(event);
+	function handleTextareaChange(e: React.ChangeEvent<HTMLTextAreaElement>): void {
+		registration?.onChange(e);
+		onChange?.(e);
 	}
 
+	// @terra-test-source styling.components.ui.textarea.blur
 	/**
 	 * Updates form state before notifying the caller's blur handler.
 	 *
-	 * @param event - Textarea focus event.
+	 * @param e - Textarea focus event.
 	 *
 	 * @return Nothing; both blur handlers are invoked in order.
 	 */
-	// @terra-test-source styling.components.ui.textarea.blur
-	function handleTextareaBlur(event: React.FocusEvent<HTMLTextAreaElement>): void {
-		registration?.onBlur(event);
-		onBlur?.(event);
+	function handleTextareaBlur(e: React.FocusEvent<HTMLTextAreaElement>): void {
+		registration?.onBlur(e);
+		onBlur?.(e);
 	}
 	return (
 		<textarea

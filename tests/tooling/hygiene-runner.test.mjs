@@ -15,6 +15,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id styling.scripts.hygiene-runner.arguments
 test('Hygiene runner resolves repository scope and forwards non-delimiter arguments', () => {
 	const root = process.cwd();
@@ -35,7 +39,7 @@ test('forwards the complete configured check set through both installed runner A
 	try {
 		const runner = path.resolve('scripts/hygiene-runner.mjs');
 		const stub = path.join(dir, 'runner.mjs');
-		for (const [api, command, key] of [
+		for (const [api, cmd, key] of [
 			['runQualityFromCfg', 'quality', 'qualityCommands'],
 			['runHygieneFromCfg', 'hygiene', 'hygieneCommands'],
 		]) {
@@ -46,7 +50,7 @@ test('forwards the complete configured check set through both installed runner A
 					encoding: 'utf8',
 				}),
 			);
-			assert.deepEqual(result.args, [command, '--all', '--warn']);
+			assert.deepEqual(result.args, [cmd, '--all', '--warn']);
 			assert.deepEqual(result.config[key], []);
 			assert.equal(result.config.enabledChecks['documented-cmds'], true);
 			assert.deepEqual(result.config.documentation.cmdRoots, ['.']);

@@ -3,6 +3,11 @@
  * Verifies the repository formatter configuration through Prettier's API.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -11,6 +16,10 @@ import test from 'node:test';
 
 const root = process.cwd();
 const prettierCfg = createRequire(import.meta.url)(path.join(root, 'config/prettier.config.cjs'));
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.config.prettier.output-contract
 test('Prettier applies the repository TypeScript and MDX formatting contracts', async () => {
@@ -21,7 +30,7 @@ test('Prettier applies the repository TypeScript and MDX formatting contracts', 
 	assert.equal(await prettier.format('const answer=(value)=>({label:"result",value});', { ...prettierCfg, filepath: tsPath }), "const answer = value => ({ label: 'result', value });\n");
 
 	const mdxPath = path.join(root, 'docs/fixture.mdx');
-	const mdxOverride = prettierCfg.overrides?.find((entry: { files: string[] }) => entry.files.includes('**/*.mdx'));
+	const mdxOverride = prettierCfg.overrides?.find((e: { files: string[] }) => e.files.includes('**/*.mdx'));
 	assert.equal(mdxOverride?.options.parser, 'mdx');
 	assert.equal(prettierCfg?.proseWrap, 'never');
 	assert.equal(

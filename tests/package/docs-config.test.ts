@@ -3,10 +3,19 @@
  * Covers the local docs-site aliases and resolver settings used by the package.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { join } from 'node:path';
 import config, { toStylingAliasEntry } from '../../config/styling-docs-astro.mjs';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.config.docs.alias-entry.shapes
 test('object-shaped alias entries preserve string and regular-expression keys', () => {
@@ -18,7 +27,7 @@ test('object-shaped alias entries preserve string and regular-expression keys', 
 test('docs-site config maps the local catalog, catchall, and stylesheet entries', () => {
 	const aliases = config.vite?.resolve?.alias;
 	assert.ok(Array.isArray(aliases));
-	const findAlias = (find: string) => aliases.find(alias => alias.find === find);
+	const findAlias = (find: string) => aliases.find(a => a.find === find);
 
 	assert.match(config.srcDir, /\/src\/site\/src$/);
 	assert.equal(findAlias('@terra-symposium/docs-site-catalog')?.replacement, join(config.srcDir, 'lib/catalog.ts'));
@@ -26,7 +35,7 @@ test('docs-site config maps the local catalog, catchall, and stylesheet entries'
 	assert.match(findAlias('@terra-symposium/docs-site-catalog')?.replacement ?? '', /\/src\/site\/src\/lib\/catalog\.ts$/);
 	assert.match(findAlias('@terra-symposium/docs-site-catchall')?.replacement ?? '', /\/site\/src\/pages\/\[\.\.\.slug\]\.astro$/);
 	assert.match(findAlias('@terra-symposium/docs-site-style')?.replacement ?? '', /\/dist\/lib\/style\.css$/);
-	assert.ok(aliases.some(alias => alias.find instanceof RegExp && alias.find.test('../../dist/lib/style.css')));
+	assert.ok(aliases.some(a => a.find instanceof RegExp && a.find.test('../../dist/lib/style.css')));
 });
 
 test('docs-site config preserves unique React and SSR resolver requirements', () => {
@@ -41,7 +50,7 @@ test('docs-site config preserves unique React and SSR resolver requirements', ()
 
 // @terra-test-id styling.config.docs.browser-test-route.enabled
 test('browser test integration injects its harness route only when enabled', async () => {
-	const integration = config.integrations?.find(item => item.name === 'styling-test-routes');
+	const integration = config.integrations?.find(i => i.name === 'styling-test-routes');
 	assert.ok(integration);
 	const setup = integration.hooks?.['astro:config:setup'];
 	assert.ok(typeof setup === 'function');

@@ -1,11 +1,19 @@
 /**
+ * tests/ui/message-scroller.test.tsx
  * Verifies the message-scroller provider and layout wrappers.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '../../src/components/ui/message-scroller.js';
 
 function renderScroller(children: React.ReactNode): string {
@@ -25,6 +33,10 @@ function renderScroller(children: React.ReactNode): string {
 		),
 	);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.message-scroller.provider
 test('provider supplies the context required by the scroller composition', () => {

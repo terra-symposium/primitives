@@ -18,6 +18,7 @@ import { Draggable as GripVerticalIcon } from '@carbon/icons-react';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.resizable.grip
 /**
  * Resizable grip.
  *
@@ -27,7 +28,6 @@ COMPONENTS
  *
  * @return A vertical separator with an optional visible grip.
  */
-// @terra-test-source styling.components.ui.resizable.grip
 function ResizableGrip({
 	withHandle,
 	className,

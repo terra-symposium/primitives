@@ -18,6 +18,7 @@ import * as SeparatorPrimitive from '@radix-ui/react-separator';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.separator.render
 // hygiene-ignore single-use -- Keep renderSeparator as a named declaration so its authored TSDoc stays attached. TSDoc: Separator primitive component.
 /**
  * Separator primitive component.
@@ -27,7 +28,6 @@ COMPONENTS
  *
  * @return A horizontal or vertical divider with shared surface styling.
  */
-// @terra-test-source styling.components.ui.separator.render
 function renderSeparator(separatorProps: React.ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root>, ref: React.ForwardedRef<React.ElementRef<typeof SeparatorPrimitive.Root>>): React.JSX.Element {
 	const { className, orientation = 'horizontal', decorative = true, ...props } = separatorProps;
 	return (

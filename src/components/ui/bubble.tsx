@@ -43,6 +43,7 @@ const BUBBLE_VARIANTS = cva('group/bubble relative flex w-fit min-w-0 max-w-[80%
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.bubble.render
 /**
  * Message bubble whose `variant` selects its surface and whose `align` is exposed as data.
  *
@@ -53,7 +54,6 @@ COMPONENTS
  *
  * @return A message bubble with variant and alignment metadata.
  */
-// @terra-test-source styling.components.ui.bubble.render
 function Bubble({
 	variant = 'default',
 	align = 'start',
@@ -66,6 +66,7 @@ function Bubble({
 	return <div data-slot='bubble' data-variant={variant} data-align={align} className={cn(BUBBLE_VARIANTS({ variant, className }))} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.bubble.content
 /**
  * Rounded, wrapping container for the bubble's body content.
  *
@@ -74,7 +75,6 @@ function Bubble({
  *
  * @return A rounded, wrapping div for message content.
  */
-// @terra-test-source styling.components.ui.bubble.content
 function BubbleContent({ className, ...attrs }: React.ComponentProps<'div'>): React.JSX.Element {
 	return (
 		<div

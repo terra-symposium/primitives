@@ -75,13 +75,13 @@ export function HueDemoPreview({
 	}, [copiedKey]);
 	React.useEffect(() => {
 		if (!container.current) return;
-		const observer = new ResizeObserver(entries => {
+		const obs = new ResizeObserver(entries => {
 			// hygiene-ignore single-use -- Capture the ResizeObserver entry width once before deriving the responsive column count for that notification.
 			const width = entries[0]?.contentRect.width ?? 0;
 			setCols(width >= (compact ? 960 : 1152) ? 12 : 6);
 		});
-		observer.observe(container.current);
-		return () => observer.disconnect();
+		obs.observe(container.current);
+		return () => obs.disconnect();
 	}, [compact]);
 
 	function swatches(title: 'Primary' | 'Secondary', scale: ReturnType<typeof colors>[0]): React.JSX.Element {
@@ -89,10 +89,10 @@ export function HueDemoPreview({
 			<div>
 				<p className={compact ? 'mb-1 text-sm font-medium' : 'mb-2 text-sm font-medium'}>{title}</p>
 				<div className={GRID_GAP_2_CLASS} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} aria-label={`${title} twelve color steps`}>
-					{scale[appearance].map((rgb, i) => {
+					{scale[appearance].map((r, i) => {
 						const key = `${title}-${i}`;
-						const channels = rgb.split(' ').map(channel => Number.parseInt(channel, 10));
-						const hex = `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+						const channels = r.split(' ').map(c => Number.parseInt(c, 10));
+						const hex = `#${channels.map(c => c.toString(16).padStart(2, '0')).join('')}`;
 						const [red = 0, green = 0, blue = 0] = channels;
 						const copied = copiedKey === key;
 						// hygiene-ignore single-use -- Capture the luminance-based foreground class once alongside the RGB values used to render this palette swatch.
@@ -111,7 +111,7 @@ export function HueDemoPreview({
 									void navigator.clipboard?.writeText(hex);
 								}}
 							>
-								<span className='relative flex h-7 w-full items-center justify-center rounded-md' style={{ backgroundColor: `rgb(${rgb})` }}>
+								<span className='relative flex h-7 w-full items-center justify-center rounded-md' style={{ backgroundColor: `rgb(${r})` }}>
 									{copied && <Copy className={iconClass} />}
 								</span>
 								<span className='flex min-w-0 items-center justify-between text-nowrap text-[11px]'>

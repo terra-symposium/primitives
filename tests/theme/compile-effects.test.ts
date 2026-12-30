@@ -3,6 +3,11 @@
  * Covers the effects stylesheet build command in an isolated working directory.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -11,6 +16,10 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const script = path.resolve('scripts/compile-effects.cjs');
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.scripts.compile-effects.main.output
 test('compile-effects transforms nested CSS and writes the generated stylesheet', async () => {

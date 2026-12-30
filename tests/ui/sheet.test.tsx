@@ -3,25 +3,34 @@
  * Covers public Sheet composition, placement, and accessible wrappers.
  */
 
-// ============================================================================
-// IMPORTS
-// ============================================================================
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
+
+// COMPONENTS
+import React from 'react';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '../../src/components/ui/sheet.js';
 
-/** Props observed from the real wrapped element, with children kept as React nodes. */
+/**
+ * Props observed from the real wrapped element, with children kept as React nodes.
+ */
 type ElementProps = { children?: React.ReactNode; [key: string]: unknown };
 
-/** Reads an actual element produced by the component under test. */
+/**
+ * Reads an actual element produced by the component under test.
+ */
 function propsOf(element: React.ReactElement): ElementProps {
 	return element.props as ElementProps;
 }
 
-/** Invokes the actual forwardRef renderer to inspect its composed output. */
+/**
+ * Invokes the actual forwardRef renderer to inspect its composed output.
+ */
 function renderForwarded(component: unknown, props: ElementProps): React.ReactElement<ElementProps> {
 	return (
 		component as {
@@ -29,6 +38,10 @@ function renderForwarded(component: unknown, props: ElementProps): React.ReactEl
 		}
 	).render(props, null);
 }
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 it('preserves Radix root and trigger configuration', () => {
 	const root = React.createElement(Sheet, {
@@ -101,12 +114,12 @@ it('renders accessible sheet copy and layout wrappers with caller attributes', (
 	assert.match(String(title.props.className), /text-lg font-semibold/u);
 	assert.match(String(title.props.className), /title-extra/u);
 
-	const description = renderForwarded(SheetDescription, {
+	const desc = renderForwarded(SheetDescription, {
 		id: 'sheet-description',
 		children: 'Change preferences.',
 	});
-	assert.equal(description.props.id, 'sheet-description');
-	assert.equal(description.props.children, 'Change preferences.');
+	assert.equal(desc.props.id, 'sheet-description');
+	assert.equal(desc.props.children, 'Change preferences.');
 	const withHint = renderForwarded(SheetDescription, {
 		tooltip: 'More detail',
 		children: 'Change preferences.',

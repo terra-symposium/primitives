@@ -40,6 +40,7 @@ SPREADSHEET TEMPLATE
 //////////////////////////////////////////////////*/
 
 // @terra-test-source styling.documents.spreadsheet.argb
+// @terra-test-source styling.documents.spreadsheet.argb
 /**
  * Converts a CSS hex color to the eight-digit ARGB format used by ExcelJS.
  *
@@ -47,11 +48,11 @@ SPREADSHEET TEMPLATE
  *
  * @return The uppercase ARGB color prefixed with full opacity.
  */
-// @terra-test-source styling.documents.spreadsheet.argb
 function argb(val: string): string {
 	return `FF${val.replace(/^#/, '').toUpperCase()}`;
 }
 
+// @terra-test-source styling.documents.spreadsheet.create-template
 /**
  * Creates a two-sheet workbook template with editable planning inputs and linked summary formulas.
  *
@@ -59,7 +60,6 @@ function argb(val: string): string {
  *
  * @return A workbook containing an overview and editable input sheet.
  */
-// @terra-test-source styling.documents.spreadsheet.create-template
 export function createSpreadsheetTemplate(opts: SpreadsheetTemplateOptions = {}): ExcelJS.Workbook {
 	const brand = createDocumentBrand(opts.brand);
 	const c = brand.colors;
@@ -236,6 +236,7 @@ export function createSpreadsheetTemplate(opts: SpreadsheetTemplateOptions = {})
 	return workbook;
 }
 
+// @terra-test-source styling.documents.spreadsheet.edit-template
 /**
  * Reopens a generated XLSX, applies cell edits, and writes a new XLSX.
  *
@@ -247,7 +248,6 @@ export function createSpreadsheetTemplate(opts: SpreadsheetTemplateOptions = {})
  *
  * @throws If a named worksheet does not exist or no cell edits were provided.
  */
-// @terra-test-source styling.documents.spreadsheet.edit-template
 export async function editSpreadsheetTemplate(srcPath: string, destPath: string, edits: SpreadsheetCellEdits): Promise<void> {
 	const workbook = new ExcelJS.Workbook();
 	await workbook.xlsx.readFile(srcPath);
@@ -270,6 +270,7 @@ STYLE HELPERS
 //////////////////////////////////////////////////*/
 
 // @terra-test-source styling.documents.spreadsheet.style-header
+// @terra-test-source styling.documents.spreadsheet.style-header
 /**
  * Applies header height, fill, font color, and vertical alignment to each row cell.
  *
@@ -280,7 +281,6 @@ STYLE HELPERS
  *
  * @return Nothing; the row styles are updated in place.
  */
-// @terra-test-source styling.documents.spreadsheet.style-header
 function styleHeader(row: ExcelJS.Row, fill: string, textColor: string, font: string): void {
 	row.height = 30;
 	for (let col = 1; col <= row.cellCount; col += 1) {
@@ -295,6 +295,7 @@ function styleHeader(row: ExcelJS.Row, fill: string, textColor: string, font: st
 	}
 }
 
+// @terra-test-source styling.documents.spreadsheet.fill-region
 /**
  * Applies a solid fill to every cell in a rectangular worksheet region.
  *
@@ -307,7 +308,6 @@ function styleHeader(row: ExcelJS.Row, fill: string, textColor: string, font: st
  *
  * @return Nothing; worksheet cell fills are updated in place.
  */
-// @terra-test-source styling.documents.spreadsheet.fill-region
 function fillRegion(sheet: ExcelJS.Worksheet, firstRow: number, lastRow: number, firstCol: number, lastCol: number, fill: string): void {
 	for (let row = firstRow; row <= lastRow; row += 1) {
 		for (let col = firstCol; col <= lastCol; col += 1) {
@@ -320,6 +320,7 @@ function fillRegion(sheet: ExcelJS.Worksheet, firstRow: number, lastRow: number,
 	}
 }
 
+// @terra-test-source styling.documents.spreadsheet.style-table-borders
 // hygiene-ignore single-use -- Keep styleTableBorders as a named declaration so its authored TSDoc stays attached. TSDoc: Applies a bottom border to every cell in a rectangular worksheet region.
 /**
  * Applies a bottom border to every cell in a rectangular worksheet region.
@@ -333,7 +334,6 @@ function fillRegion(sheet: ExcelJS.Worksheet, firstRow: number, lastRow: number,
  *
  * @return Nothing; worksheet cell borders are updated in place.
  */
-// @terra-test-source styling.documents.spreadsheet.style-table-borders
 function styleTableBorders(sheet: ExcelJS.Worksheet, startRow: number, endRow: number, startCol: number, endCol: number, line: string): void {
 	for (let row = startRow; row <= endRow; row += 1) {
 		for (let col = startCol; col <= endCol; col += 1) {

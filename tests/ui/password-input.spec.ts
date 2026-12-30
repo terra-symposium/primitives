@@ -1,4 +1,18 @@
+/**
+ * tests/ui/password-input.spec.ts
+ * Verifies the contract: PasswordInput starts hidden and toggles visibility with an accessible button.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id styling.components.ui.password-input.initial-and-toggle
 test('PasswordInput starts hidden and toggles visibility with an accessible button', async ({ page }) => {
