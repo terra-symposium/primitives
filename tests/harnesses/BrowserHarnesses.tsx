@@ -304,17 +304,25 @@ export function RadioHarness() {
 /**
  * Mounts editable records with validation, save failures and conflict handling.
  *
+ * @param reorder - Enables the native ordering handle.
+ * @param bare - Uses the table without a wrapping card.
+ * @param count - Number of records in the draft.
+ *
  * @return The interactive browser harness.
  */
-export function ConfiguredTableHarness() {
+export function ConfiguredTableHarness({ reorder = false, bare = false, count = 12 }: { reorder?: boolean; bare?: boolean; count?: number } = {}) {
 	const [saved, setSaved] = React.useState('none');
+	const [savedOrder, setSavedOrder] = React.useState('none');
 	const [fail, setFail] = React.useState(false);
 	const [conflict, setConflict] = React.useState(false);
 	return (
 		<>
 			<ConfiguredDataTable
 				title='Test records'
-				rows={Array.from({ length: 12 }, (_, i) => ({ id: `r${i + 1}`, name: `Record ${i + 1}`, amount: i + 1 }))}
+				bare={bare}
+				canReorder={reorder}
+				reorderLabel={bare ? row => row.name : undefined}
+				rows={Array.from({ length: count }, (_, i) => ({ id: `r${i + 1}`, name: `Record ${i + 1}`, amount: i + 1 }))}
 				rowKey={r => r.id}
 				columns={[
 					{ key: 'name', label: 'Name', kind: 'text', editable: true, validate: val => (typeof val === 'string' && val.trim() ? undefined : 'Name required') },
@@ -326,6 +334,7 @@ export function ConfiguredTableHarness() {
 					if (fail) return { table: 'Save failed' };
 					if (conflict) return { table: 'This change conflicts with a newer update.', fields: { r11: { name: 'This record changed elsewhere.' } } };
 					setSaved(`${rs.length}:${removedIds.join(',')}:${rs.find(r => r.id === 'r11')?.name}`);
+					setSavedOrder(rs.map(r => r.id).join(','));
 					return { rows: rs };
 				}}
 				rowActions={() => <Button type='button'>Inspect</Button>}
@@ -337,6 +346,7 @@ export function ConfiguredTableHarness() {
 				Toggle conflict
 			</Button>
 			<Output name='saved' value={saved} />
+			<Output name='saved-order' value={savedOrder} />
 		</>
 	);
 }
@@ -354,6 +364,7 @@ export function ServerTableHarness() {
 		<>
 			<ConfiguredDataTable
 				title='Server records'
+				canReorder
 				rows={rows.slice(0, 10)}
 				rowKey={r => r.id}
 				columns={[

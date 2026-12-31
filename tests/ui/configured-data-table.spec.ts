@@ -128,3 +128,62 @@ test('narrow layout keeps Add and Save usable by keyboard', async ({ page }) => 
 	await page.keyboard.press('Enter');
 	await expect(page.getByTestId('saved')).toContainText('13:');
 });
+
+// @terra-test-id styling.components.configured-data-table.reorder.pointer
+// @terra-test-id styling.components.configured-data-table.reorder.keyboard
+// @terra-test-id styling.components.configured-data-table.reorder.persistence
+for (const mode of ['reorder-table', 'reorder-table-bare']) {
+	test(`native row ordering preserves focus, stages, undoes and saves (${mode})`, async ({ page }) => {
+		await page.goto(`/browser-test/${mode}/`);
+		const prefix = mode === 'reorder-table-bare' ? 'Move Record ' : 'Move r';
+		const rowOrder = page.getByRole('button', { name: new RegExp(`^${prefix}[1-5]$`, 'u') });
+		const moveFirst = page.getByRole('button', { name: `${prefix}1`, exact: true });
+		const save = page.getByRole('button', { name: 'Save' });
+		const search = page.getByRole('searchbox', { name: 'Search Test records' });
+		await expect(rowOrder).toHaveCount(5);
+		await expect(save).toBeDisabled();
+		await expect(moveFirst).toHaveAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
+		await moveFirst.focus();
+		await page.keyboard.press('Alt+ArrowDown');
+		await expect(rowOrder.first()).toHaveAttribute('aria-label', `${prefix}2`);
+		await expect(moveFirst).toBeFocused();
+		await page.getByRole('button', { name: 'Undo' }).click();
+		await expect(rowOrder.first()).toHaveAttribute('aria-label', `${prefix}1`);
+		const tgtRow = page.getByRole('button', { name: `${prefix}2`, exact: true }).locator('xpath=ancestor::tr');
+		const bounds = await tgtRow.boundingBox();
+		expect(bounds).not.toBeNull();
+		await moveFirst.dragTo(tgtRow, { targetPosition: { x: 5, y: bounds!.height - 5 } });
+		await expect(rowOrder.first()).toHaveAttribute('aria-label', `${prefix}2`);
+		await expect(page.getByRole('button', { name: 'Redo' })).toBeDisabled();
+		await expect(page.getByTestId('saved-order')).toHaveText('none');
+		await search.fill('Record 1');
+		await expect(moveFirst).toBeDisabled();
+		await expect(moveFirst).toHaveAttribute('draggable', 'false');
+		await search.clear();
+		await expect(rowOrder.first()).toHaveAttribute('aria-label', `${prefix}2`);
+		await page.getByRole('button', { name: 'Toggle failure' }).click();
+		await save.click();
+		await expect(page.getByRole('alert')).toHaveText('Save failed');
+		await expect(rowOrder.first()).toHaveAttribute('aria-label', `${prefix}2`);
+		await page.getByRole('button', { name: 'Toggle failure' }).click();
+		await save.click();
+		await expect(page.getByTestId('saved-order')).toHaveText('r2,r1,r3,r4,r5');
+		await expect(save).toBeDisabled();
+		await moveFirst.focus();
+		await page.keyboard.press('Alt+ArrowUp');
+		await expect(rowOrder.first()).toHaveAttribute('aria-label', `${prefix}1`);
+		await page.getByRole('button', { name: 'Discard' }).click();
+		await expect(rowOrder.first()).toHaveAttribute('aria-label', `${prefix}2`);
+		await expect(save).toBeDisabled();
+	});
+}
+
+// @terra-test-id styling.components.configured-data-table.reorder.incomplete-list
+test('reordering is disabled for paginated or server supplied subsets', async ({ page }) => {
+	await page.goto('/browser-test/reorder-table-paged/');
+	await expect(page.getByRole('button', { name: 'Move r1', exact: true })).toBeDisabled();
+	await page.getByRole('button', { name: 'Next' }).click();
+	await expect(page.getByRole('button', { name: 'Move r11', exact: true })).toBeDisabled();
+	await page.goto('/browser-test/server-data-table/');
+	await expect(page.getByRole('button', { name: 'Move s1', exact: true })).toBeDisabled();
+});

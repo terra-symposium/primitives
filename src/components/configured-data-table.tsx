@@ -1,18 +1,42 @@
-/** Typed, framework independent editing on the shared DataTable renderer. */
+/**
+ * src/components/configured-data-table.tsx
+ * Typed, framework-independent editing on the shared DataTable renderer.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { cn } from '../lib/cn.js';
+
+// COMPONENTS
 import * as React from 'react';
 import { Add, ChevronLeft, ChevronRight, OverflowMenuVertical, Redo, TrashCan, Undo } from '@carbon/icons-react';
-import { cn } from '../lib/cn.js';
 import { DataTableContent } from './data-table.js';
-import type { DataTableColumn } from './data-table.js';
+import { DataTableReorderHandle } from './data-table-reorder.js';
 import { Button } from './ui/button.js';
 import { Input } from './ui/input.js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select.js';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu.js';
-import { DataTableCard } from './data-table.js';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card.js';
+
+// TYPES
+import type { DataTableColumn } from './data-table.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 const FLEX_ITEMS_CENTER_GAP_2_CLASS = 'flex items-center gap-2';
 
+/**
+ * Identifies one row consistently across draft changes and pages.
+ */
 type RowKey = string | number;
+/**
+ * Defines a typed row field and its display, editing and validation rules.
+ */
 export type TableColumn<Row extends object, Field extends keyof Row = keyof Row> = {
 	key: Field;
 	label: string;
@@ -27,11 +51,20 @@ export type TableColumn<Row extends object, Field extends keyof Row = keyof Row>
 	render?: (row: Row) => React.ReactNode;
 	validate?: (val: Row[Field], row: Row) => string | undefined;
 };
+/**
+ * Reports persistence and field-validation failures without losing the draft.
+ */
 export type TableErrors<Row extends object> = {
 	table?: string;
 	fields?: Partial<Record<RowKey, Partial<Record<keyof Row, string>>>>;
 };
+/**
+ * Persists a keyed draft and returns authoritative saved rows or validation errors.
+ */
 export type TableSaveAdapter<Row extends object> = (draft: { rows: readonly Row[]; removedIds: readonly RowKey[]; baseline: readonly Row[] }) => Promise<{ rows: readonly Row[] } | TableErrors<Row>>;
+/**
+ * Supplies server-paginated rows and navigation callbacks to the controlled table.
+ */
 export type TablePagination<Row extends object> = {
 	total: number;
 	page: number;
@@ -40,6 +73,9 @@ export type TablePagination<Row extends object> = {
 	// An adapter supplies a page. The caller keeps the complete draft if pages change.
 	rows: readonly Row[];
 };
+/**
+ * Configures the data-driven table, optional editing, and persistence boundaries.
+ */
 export type ConfiguredDataTableProps<Row extends object> = {
 	title: string;
 	description?: string;
@@ -57,11 +93,24 @@ export type ConfiguredDataTableProps<Row extends object> = {
 	save?: TableSaveAdapter<Row>;
 	canRemove?: (row: Row) => boolean;
 	canReorder?: boolean;
+	reorderLabel?: (row: Row) => string;
 	confirmRemove?: (row: Row) => boolean | Promise<boolean>;
 	serverPagination?: TablePagination<Row>;
 	searchText?: (row: Row) => string;
 };
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Presents a row's domain actions in the shared overflow menu.
+ *
+ * @param rowKey - Stable identity used by the trigger's accessible name.
+ * @param actions - Domain actions rendered in the menu.
+ *
+ * @return A controlled row actions menu.
+ */
 function RowActionsMenu({ rowKey, actions }: { rowKey: RowKey; actions: React.ReactNode }): React.JSX.Element {
 	const [open, setOpen] = React.useState(false);
 	return (
@@ -84,6 +133,32 @@ function RowActionsMenu({ rowKey, actions }: { rowKey: RowKey; actions: React.Re
 	);
 }
 
+/**
+ * Renders a defined record directory and retains its keyed editable draft until Save.
+ *
+ * @param title - Display and accessible search title.
+ * @param description - Optional card description.
+ * @param bare - Renders controls and table without a wrapping card.
+ * @param emptyState - Optional message for an empty directory.
+ * @param detail - Optional additional content for each row.
+ * @param rows - Initial authoritative row records.
+ * @param rowKey - Extracts the stable row identity.
+ * @param cols - Column display, editing and validation definitions.
+ * @param create - Creates an unsaved inline record.
+ * @param createDialog - Optional alternative creation workflow.
+ * @param header - Additional card header content.
+ * @param rowActions - Domain-specific row actions.
+ * @param rowDelete - Domain-specific row deletion control.
+ * @param save - Controlled batch persistence callback.
+ * @param canRemove - Determines whether an individual record can be removed.
+ * @param canReorder - Enables native draggable and keyboard row ordering.
+ * @param reorderLabel - Optional human-readable name for each row reorder handle.
+ * @param confirmRemove - Optional user confirmation before staging removal.
+ * @param serverPagination - Optional externally paginated rows and callbacks.
+ * @param searchText - Optional searchable text accessor.
+ *
+ * @return The configured, editable data directory.
+ */
 export function ConfiguredDataTable<Row extends object>({
 	title,
 	description,
@@ -101,6 +176,7 @@ export function ConfiguredDataTable<Row extends object>({
 	save,
 	canRemove,
 	canReorder,
+	reorderLabel,
 	confirmRemove,
 	serverPagination,
 	searchText,
@@ -154,6 +230,28 @@ export function ConfiguredDataTable<Row extends object>({
 	const pages = Math.max(1, Math.ceil(total / 10));
 	const serverDraftRow = focusId === null ? undefined : draft.find(row => rowKey(row) === focusId && !serverPagination?.rows.some(item => rowKey(item) === focusId));
 	const visible = serverPagination ? (serverDraftRow ? [serverDraftRow, ...filtered] : filtered) : filtered.slice(currPage * 10, currPage * 10 + 10);
+	const reorderEnabled = Boolean(save && canReorder && !saving && !serverPagination && !query.trim() && visible.length === draft.length && currPage === 0);
+	/**
+	 * Stages a valid stable-key insertion and discards redo history for the new edit.
+	 *
+	 * @param dragged - Stable identity of the moving record.
+	 * @param tgt - Stable identity of the target record.
+	 * @param position - Insertion edge relative to the target.
+	 */
+	function reorderRows(dragged: React.Key, tgt: React.Key, position: 'before' | 'after'): void {
+		if (!reorderEnabled || dragged === tgt) return;
+		const src = draft.findIndex(row => rowKey(row) === dragged);
+		const dest = draft.findIndex(row => rowKey(row) === tgt);
+		if (src < 0 || dest < 0) return;
+		const insertion = dest + (position === 'after' ? 1 : 0) - (src < dest ? 1 : 0);
+		if (insertion === src) return;
+		const next = [...draft];
+		const [moved] = next.splice(src, 1);
+		next.splice(insertion, 0, moved!);
+		snapshot();
+		setFuture([]);
+		setDraft(next);
+	}
 	const resolvedEmptyState = query.trim()
 		? { title: 'No matching results', description: 'Try a different search.' }
 		: (emptyState ?? { title: 'No records yet', description: 'Records will appear here when available.' });
@@ -241,28 +339,15 @@ export function ConfiguredDataTable<Row extends object>({
 			label: 'Order',
 			width: 'icon',
 			render: row => (
-				<Button
-					size='sm'
-					variant='gray-ghost'
-					draggable
-					aria-label={`Move ${rowKey(row)}`}
-					onDragStart={event => event.dataTransfer.setData('text/plain', String(rowKey(row)))}
-					onKeyDown={event => {
-						if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
-						event.preventDefault();
-						const index = draft.findIndex(item => rowKey(item) === rowKey(row));
-						const tgt = index + (event.key === 'ArrowUp' ? -1 : 1);
-						if (tgt < 0 || tgt >= draft.length) return;
-						snapshot();
-						setDraft(prev => {
-							const next = [...prev];
-							[next[index], next[tgt]] = [next[tgt]!, next[index]!];
-							return next;
-						});
+				<DataTableReorderHandle
+					rowKey={rowKey(row)}
+					label={reorderLabel?.(row)}
+					disabled={!reorderEnabled}
+					onMove={direction => {
+						const tgt = draft[draft.findIndex(item => rowKey(item) === rowKey(row)) + direction];
+						if (tgt) reorderRows(rowKey(row), rowKey(tgt), direction === -1 ? 'before' : 'after');
 					}}
-				>
-					⋮⋮
-				</Button>
+				/>
 			),
 		});
 	if (rowActions || rowDelete || canRemove)
@@ -322,6 +407,7 @@ export function ConfiguredDataTable<Row extends object>({
 			setDraft(result.rows);
 			setRemovedIds([]);
 			setHistory([]);
+			setFuture([]);
 			setErrs({});
 			setFocusId(null);
 		} catch (error) {
@@ -330,6 +416,67 @@ export function ConfiguredDataTable<Row extends object>({
 			setSaving(false);
 		}
 	};
+	const draftControls = (
+		<div className='flex flex-wrap items-center gap-2'>
+			{save && (
+				<>
+					<Button
+						variant='gray-ghost'
+						size='icon-sm'
+						aria-label='Undo'
+						title='Undo'
+						disabled={!history.length || saving}
+						onClick={() => {
+							const last = history.at(-1);
+							if (!last) return;
+							setFuture(prev => [...prev, { rows: draft, removed: removedIds }]);
+							setDraft(last.rows);
+							setRemovedIds(last.removed);
+							setHistory(prev => prev.slice(0, -1));
+						}}
+					>
+						<Undo aria-hidden='true' />
+					</Button>
+					<Button
+						variant='gray-ghost'
+						size='icon-sm'
+						aria-label='Redo'
+						title='Redo'
+						disabled={!future.length || saving}
+						onClick={() => {
+							const next = future.at(-1);
+							if (!next) return;
+							setHistory(prev => [...prev, { rows: draft, removed: removedIds }]);
+							setDraft(next.rows);
+							setRemovedIds(next.removed);
+							setFuture(prev => prev.slice(0, -1));
+						}}
+					>
+						<Redo aria-hidden='true' />
+					</Button>
+					<Button
+						variant='primary-tonal'
+						size='sm'
+						disabled={!dirty || saving}
+						onClick={() => {
+							setDraft(baseline);
+							setRemovedIds([]);
+							setHistory([]);
+							setFuture([]);
+							setErrs({});
+						}}
+					>
+						Discard
+					</Button>
+				</>
+			)}
+			{save && (
+				<Button variant='primary' size='sm' disabled={!dirty || saving} loading={saving} onClick={() => void doSave()}>
+					Save
+				</Button>
+			)}
+		</div>
+	);
 	if (bare)
 		return (
 			<div className='min-w-0'>
@@ -372,7 +519,16 @@ export function ConfiguredDataTable<Row extends object>({
 					</p>
 				)}
 				<div className='overflow-x-auto'>
-					<DataTableContent size='xs' tableLayout='fixed' rows={visible} columns={tableCols} rowKey={rowKey} emptyState={resolvedEmptyState} detail={detail} />
+					<DataTableContent
+						size='xs'
+						tableLayout='fixed'
+						rows={visible}
+						columns={tableCols}
+						rowKey={rowKey}
+						emptyState={resolvedEmptyState}
+						detail={detail}
+						onReorder={reorderEnabled ? reorderRows : undefined}
+					/>
 				</div>
 				<div className='flex flex-wrap items-center justify-between gap-3 py-3'>
 					<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
@@ -400,13 +556,7 @@ export function ConfiguredDataTable<Row extends object>({
 							<ChevronRight aria-hidden='true' />
 						</Button>
 					</div>
-					<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
-						{save && (
-							<Button variant='primary' size='sm' disabled={!dirty || saving} loading={saving} onClick={() => void doSave()}>
-								Save
-							</Button>
-						)}
-					</div>
+					{draftControls}
 				</div>
 			</div>
 		);
@@ -465,23 +615,7 @@ export function ConfiguredDataTable<Row extends object>({
 						rowKey={rowKey}
 						emptyState={resolvedEmptyState}
 						detail={detail}
-						onReorder={
-							canReorder && save
-								? (dragged, tgt, position) => {
-										snapshot();
-										setDraft(prev => {
-											const next = [...prev];
-											const src = next.findIndex(row => rowKey(row) === dragged);
-											if (src < 0) return prev;
-											const [moved] = next.splice(src, 1);
-											const dest = next.findIndex(row => rowKey(row) === tgt);
-											if (dest < 0) return prev;
-											next.splice(dest + (position === 'after' ? 1 : 0), 0, moved);
-											return next;
-										});
-									}
-								: undefined
-						}
+						onReorder={reorderEnabled ? reorderRows : undefined}
 					/>
 				</div>
 			</CardContent>
@@ -511,65 +645,7 @@ export function ConfiguredDataTable<Row extends object>({
 						<ChevronRight aria-hidden='true' />
 					</Button>
 				</div>
-				<div className='flex flex-wrap items-center gap-2'>
-					{save && (
-						<>
-							<Button
-								variant='gray-ghost'
-								size='icon-sm'
-								aria-label='Undo'
-								title='Undo'
-								disabled={!history.length || saving}
-								onClick={() => {
-									const last = history.at(-1);
-									if (!last) return;
-									setFuture(prev => [...prev, { rows: draft, removed: removedIds }]);
-									setDraft(last.rows);
-									setRemovedIds(last.removed);
-									setHistory(prev => prev.slice(0, -1));
-								}}
-							>
-								<Undo aria-hidden='true' />
-							</Button>
-							<Button
-								variant='gray-ghost'
-								size='icon-sm'
-								aria-label='Redo'
-								title='Redo'
-								disabled={!future.length || saving}
-								onClick={() => {
-									const next = future.at(-1);
-									if (!next) return;
-									setHistory(prev => [...prev, { rows: draft, removed: removedIds }]);
-									setDraft(next.rows);
-									setRemovedIds(next.removed);
-									setFuture(prev => prev.slice(0, -1));
-								}}
-							>
-								<Redo aria-hidden='true' />
-							</Button>
-							<Button
-								variant='primary-tonal'
-								size='sm'
-								disabled={!dirty || saving}
-								onClick={() => {
-									setDraft(baseline);
-									setRemovedIds([]);
-									setHistory([]);
-									setFuture([]);
-									setErrs({});
-								}}
-							>
-								Discard
-							</Button>
-						</>
-					)}
-					{save && (
-						<Button variant='primary' size='sm' disabled={!dirty || saving} loading={saving} onClick={() => void doSave()}>
-							Save
-						</Button>
-					)}
-				</div>
+				{draftControls}
 			</CardFooter>
 		</Card>
 	);

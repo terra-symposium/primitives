@@ -27,7 +27,22 @@ CONFIG
 
 const { name: n = '' } = Astro.params;
 export function getStaticPaths() {
-	return ['calendar', 'carousel', 'checkbox', 'combobox', 'data-table', 'configured-data-table', 'server-data-table', 'empty', 'form-select', 'password', 'radio-group'].map(n => ({
+	return [
+		'calendar',
+		'carousel',
+		'checkbox',
+		'combobox',
+		'data-table',
+		'configured-data-table',
+		'reorder-table',
+		'reorder-table-bare',
+		'reorder-table-paged',
+		'server-data-table',
+		'empty',
+		'form-select',
+		'password',
+		'radio-group',
+	].map(n => ({
 		params: { name: n },
 	}));
 }
@@ -44,6 +59,9 @@ export function getStaticPaths() {
 		{n === 'combobox' && <ComboboxHarness client:load />}
 		{n === 'data-table' && <DataTableHarness client:load />}
 		{n === 'configured-data-table' && <ConfiguredTableHarness client:load />}
+		{n === 'reorder-table' && <ConfiguredTableHarness reorder count={5} client:load />}
+		{n === 'reorder-table-bare' && <ConfiguredTableHarness reorder bare count={5} client:load />}
+		{n === 'reorder-table-paged' && <ConfiguredTableHarness reorder client:load />}
 		{n === 'server-data-table' && <ServerTableHarness client:load />}
 		{n === 'empty' && <EmptyHarness client:load />}
 		{n === 'form-select' && <FormSelectHarness client:load />}

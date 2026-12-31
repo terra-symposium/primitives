@@ -10,7 +10,7 @@ IMPORTS
 
 // API
 import { cn } from '../lib/cn.js';
-import { useState } from 'react';
+import { useDataTableReorder } from './data-table-reorder.js';
 
 // COMPONENTS
 import { Button } from './ui/button.js';
@@ -21,7 +21,7 @@ import { MappedFormFields } from './forms.js';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table.js';
 
 // TYPES
-import type { ComponentProps, DragEvent as ReactDragEvent, JSX, Key, ReactNode } from 'react';
+import type { ComponentProps, JSX, Key, ReactNode } from 'react';
 import type { MappedFormField } from './forms.js';
 import type { TableSize } from './ui/table.js';
 
@@ -95,7 +95,6 @@ HELPERS
  *
  * @return The combined class string, or an empty string when no setting adds a class.
  */
-// @terra-test-source styling.components.data-table.cell-classes
 function cellContentClass(cell: Pick<DataTableCell, 'verticalAlign' | 'height' | 'textSize' | 'fontWeight'>, emphasize: boolean): string | undefined {
 	return cn(cell.verticalAlign === 'top' && 'align-top', cell.height === 'auto' && 'h-auto', cell.textSize === 'sm' && 'text-sm', (cell.fontWeight === 'semibold' || emphasize) && 'font-semibold');
 }
@@ -113,10 +112,11 @@ COMPONENTS
  * @param rowClassName - Optional classes applied to the table row.
  * @param rowProps - Optional native table-row properties excluding content and styling.
  * @param emphasizeFirstCol - Whether the first cell receives the stronger text weight.
+ * @param size - Cell padding preset.
+ * @param controlVariant - Variant applied to mapped field controls.
  *
  * @return A shared table row containing the defined cells.
  */
-// @terra-test-source styling.components.data-table.row
 export function DataTableRow({
 	cells,
 	rowClassName,
@@ -132,6 +132,7 @@ export function DataTableRow({
 	size?: TableSize;
 	controlVariant?: 'primary' | 'primary-ghost';
 }): JSX.Element {
+	// @terra-test-source styling.components.data-table.cell
 	/**
 	 * Renders one cell using its alignment, width, mapped field, and emphasis settings.
 	 *
@@ -140,7 +141,6 @@ export function DataTableRow({
 	 *
 	 * @return A row header or data cell containing the mapped control or content.
 	 */
-	// @terra-test-source styling.components.data-table.cell
 	function renderCell(t: DataTableCell, i: number): JSX.Element {
 		const className = cn(ALIGN_CLASS[t.align ?? 'left'], t.width && WIDTH_CLASS[t.width], cellContentClass(t, emphasizeFirstCol && i === 0));
 		const plainText = typeof t.content === 'string' || typeof t.content === 'number';
@@ -205,7 +205,6 @@ export function DataTableRow({
  *
  * @return Table content or the configured editor empty state, with overflow framing in editor mode.
  */
-// @terra-test-source styling.components.data-table.content
 export function DataTableContent<Row extends object>({
 	rows,
 	columns: cols,
@@ -241,21 +240,14 @@ export function DataTableContent<Row extends object>({
 	pendingRowKey?: Key | null;
 	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
 }): JSX.Element {
-	const [activeDragKey, setActiveDragKey] = useState<Key | null>(null);
-	const [activeDropTgt, setActiveDropTgt] = useState<{
-		key: Key;
-		position: 'before' | 'after';
-	} | null>(null);
+	const reorder = useDataTableReorder(onReorder);
 
 	function getRowKey(row: Row, index: number): Key {
 		const id = typeof rowKey === 'function' ? rowKey(row, index) : rowKey ? row[rowKey as keyof Row] : index;
 		return typeof id === 'string' || typeof id === 'number' ? id : index;
 	}
 
-	function getDropPosition(clientY: number, bounds: DOMRect): 'before' | 'after' {
-		return clientY < bounds.top + bounds.height / 2 ? 'before' : 'after';
-	}
-
+	// @terra-test-source styling.components.data-table.column-header
 	/**
 	 * Renders one heading cell using its label, alignment, and width configuration.
 	 *
@@ -264,7 +256,6 @@ export function DataTableContent<Row extends object>({
 	 *
 	 * @return A table heading cell for the column.
 	 */
-	// @terra-test-source styling.components.data-table.column-header
 	function renderColHeader(d: DataTableColumn<Row>, i: number): JSX.Element {
 		return (
 			<TableHead key={d.key || i} style={size === 'xs' ? { height: 'auto', padding: 0 } : undefined} className={cn(ALIGN_CLASS[d.align ?? 'left'], d.width && WIDTH_CLASS[d.width])}>
@@ -273,6 +264,7 @@ export function DataTableContent<Row extends object>({
 		);
 	}
 
+	// @terra-test-source styling.components.data-table.table-row
 	/**
 	 * Builds the cells, optional detail row, and row presentation for one record.
 	 *
@@ -281,7 +273,6 @@ export function DataTableContent<Row extends object>({
 	 *
 	 * @return A keyed fragment containing the record row and any detail row.
 	 */
-	// @terra-test-source styling.components.data-table.table-row
 	function renderTableRow(t: Row, i: number): JSX.Element {
 		const key = getRowKey(t, i);
 		const rowDetail = detail?.(t, i);
@@ -305,54 +296,17 @@ export function DataTableContent<Row extends object>({
 			});
 		}
 		const customRowProps = rowProps?.(t, i);
-		const sharedDragProps = onReorder
-			? {
-					onDragStartCapture: (event: ReactDragEvent<HTMLTableRowElement>) => {
-						if (!(event.target instanceof Element) || !event.target.closest('[draggable="true"]')) return;
-						setActiveDragKey(key);
-						setActiveDropTgt(null);
-					},
-					onDragOver: (event: ReactDragEvent<HTMLTableRowElement>) => {
-						if (activeDragKey === null) return;
-						if (activeDragKey === key) {
-							setActiveDropTgt(null);
-							return;
-						}
-						event.preventDefault();
-						setActiveDropTgt({
-							key,
-							position: getDropPosition(event.clientY, event.currentTarget.getBoundingClientRect()),
-						});
-					},
-					onDrop: (event: ReactDragEvent<HTMLTableRowElement>) => {
-						if (activeDragKey === null || activeDragKey === key) return;
-						event.preventDefault();
-						onReorder(activeDragKey, key, getDropPosition(event.clientY, event.currentTarget.getBoundingClientRect()));
-						setActiveDragKey(null);
-						setActiveDropTgt(null);
-					},
-					onDragEndCapture: () => {
-						setActiveDragKey(null);
-						setActiveDropTgt(null);
-					},
-				}
-			: {};
+
 		return (
 			<Fragment key={key}>
 				{renderRow ? (
 					renderRow(t, i)
 				) : (
 					<DataTableRow
-						rowProps={{ ...customRowProps, ...sharedDragProps }}
+						rowProps={{ ...customRowProps, ...reorder.rowProps(key) }}
 						size={size}
 						controlVariant={controlVariant}
-						rowClassName={cn(
-							pendingRowKey !== undefined && pendingRowKey === key && 'opacity-60',
-							activeDragKey === key && 'opacity-40',
-							activeDropTgt?.key === key && activeDropTgt.position === 'before' && 'data-table-drop-before',
-							activeDropTgt?.key === key && activeDropTgt.position === 'after' && 'data-table-drop-after',
-							rowClassName?.(t, i),
-						)}
+						rowClassName={cn(pendingRowKey !== undefined && pendingRowKey === key && 'opacity-60', reorder.rowClassName(key), rowClassName?.(t, i))}
 						emphasizeFirstColumn={emphasizeFirstCol}
 						cells={rowCells}
 					/>
@@ -401,9 +355,38 @@ export function DataTableContent<Row extends object>({
 export { DataTableContent as DataTable };
 
 // @terra-test-source styling.components.data-table.card
-/** Renders a data table inside the shared directory card composition.
+/**
+ * Renders a data table inside the shared directory card composition.
  *
- * @param props Card metadata and either table data or custom table content.
+ * @param title - Directory heading.
+ * @param description - Directory description.
+ * @param header - Optional supplemental heading content.
+ * @param action - Optional heading action.
+ * @param toolbar - Custom toolbar content.
+ * @param toolbarData - Optional mapped toolbar controls.
+ * @param pagination - Pagination controls.
+ * @param add - Optional creation control.
+ * @param save - Optional asynchronous persistence callback.
+ * @param saving - Whether persistence is pending.
+ * @param footer - Supplemental footer content.
+ * @param rows - Row records rendered in the table.
+ * @param cols - Column definitions.
+ * @param rowKey - Stable identity property or accessor.
+ * @param rowClassName - Optional row class accessor.
+ * @param rowProps - Optional native row properties accessor.
+ * @param renderRow - Optional custom row renderer.
+ * @param detail - Supplemental row details.
+ * @param variant - Table layout behavior.
+ * @param tableLayout - Automatic or fixed column sizing.
+ * @param tableWidth - Optional minimum width preset.
+ * @param size - Cell padding preset.
+ * @param controlVariant - Mapped control variant.
+ * @param emptyState - Optional empty-directory message.
+ * @param emphasizeFirstCol - Highlights the first cell in a row.
+ * @param pendingRowKey - Stable key of a pending record.
+ * @param onReorder - Controlled shared row insertion callback.
+ * @param children - Custom content when rows and columns are omitted.
+ *
  * @return A card containing its directory header, toolbar, table, and actions.
  */
 export function DataTableCard<Row extends object = Record<string, unknown>>({
