@@ -13,7 +13,7 @@ import { createRoot } from 'react-dom/client';
 
 // COMPONENTS
 import React from 'react';
-import AuthFlow, { AuthFooter, AuthProfileWizard } from '@terra-symposium/auth/astro-flow';
+import AuthFlow, { AuthFooter, AuthProfileWizard, AuthProvisionalProfile } from '@terra-symposium/auth/astro-flow';
 import { AuthDialog } from '@terra-symposium/auth/docs/dialog';
 import { Button } from '@terra-symposium/styling/ui';
 import { ErrorBoundary as TerraRootErrorBoundary } from '@terra-symposium/boundaries/react';
@@ -79,6 +79,19 @@ function Fixture() {
 				/>
 			</main>
 		);
+	if (query.has('provisional'))
+		return (
+			<AuthProvisionalProfile
+				draft={{ email: 'provisional@example.test', values: { firstName: 'Ada' } }}
+				fields={[{ name: 'firstName', label: 'First name', step: 1, required: true }]}
+				editing={query.has('editing')}
+				editHref='/?provisional&editing'
+				cancelHref='/?provisional'
+				onSave={async () => ({ data: { redirectTo: '/?provisional' } })}
+				onResend={async () => ({ data: { ok: true } })}
+				onLeave={async () => ({ data: { ok: true } })}
+			/>
+		);
 	if (query.has('flow'))
 		return (
 			<main className='mx-auto mt-20 max-w-md rounded-xl border p-8'>
@@ -100,7 +113,7 @@ function Fixture() {
 			<output aria-label='Auth changes'>{changed}</output>
 			<AuthDialog
 				open={open}
-				user={null}
+				user={query.has('account') ? { email: 'test@example.test', canAdmin: true } : null}
 				providers={query.has('social') ? ['google'] : []}
 				emailPasswordEnabled={!query.has('sso-only')}
 				onClose={() => setOpen(false)}

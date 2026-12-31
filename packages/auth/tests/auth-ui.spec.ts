@@ -104,10 +104,29 @@ test('profile wizard requires a role and submits the keyboard-selected option', 
 	await expect(page).toHaveURL(/profile-radio/);
 	await teacher.click();
 	await expect(teacher).toBeChecked();
-	await teacher.press('ArrowRight');
+	await teacher.focus();
+	// Radix defers roving focus; model a brief physical tap instead of an instantaneous keyup.
+	await page.keyboard.press('ArrowRight', { delay: 35 });
+	await expect(student).toBeFocused();
 	await expect(student).toBeChecked();
 	await page.getByRole('button', { name: 'Complete profile' }).click();
 	await expect(page).toHaveURL(/signed-in\?role=student$/);
+});
+
+test('provisional profile review and cancellation use native shared links on mobile', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/?provisional');
+	const edit = page.getByRole('link', { name: 'Edit profile' });
+	await expect(edit).toHaveAttribute('data-slot', 'button');
+	await expect(edit).toHaveAttribute('href', '/?provisional&editing');
+	await edit.focus();
+	await edit.press('Enter');
+	await expect(page).toHaveURL(/provisional&editing$/);
+	const cancel = page.getByRole('link', { name: 'Cancel' });
+	await expect(cancel).toHaveAttribute('data-slot', 'button');
+	await expect(cancel).toHaveAttribute('href', '/?provisional');
+	await cancel.click();
+	await expect(page).toHaveURL(/provisional$/);
 });
 
 test('profile wizard displays unsuccessful completion results instead of stopping silently', async ({ page }) => {

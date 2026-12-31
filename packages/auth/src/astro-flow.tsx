@@ -1398,9 +1398,9 @@ export function AuthProvisionalProfile({
 					<AuthProfileFields fields={fields} values={vals} onChange={(name, val) => setVals(curr => ({ ...curr, [name]: val }))} />
 					<div className='flex gap-3'>
 						<AuthSubmitButton loading={pending}>{copy.saveLabel ?? 'Save profile'}</AuthSubmitButton>
-						<Button asChild variant='secondary'>
-							<a href={cancelHref}>Cancel</a>
-						</Button>
+						<ButtonLink href={cancelHref} variant='secondary'>
+							Cancel
+						</ButtonLink>
 					</div>
 					{err && <AuthMessage error={err} />}
 				</AuthForm>
@@ -1413,9 +1413,9 @@ export function AuthProvisionalProfile({
 						{draft.expiresAt && <p className='mt-2 text-sm'>This draft expires {draft.expiresAt}.</p>}
 					</div>
 					<div className='flex flex-wrap gap-3'>
-						<Button asChild>
-							<a href={editHref}>Edit profile</a>
-						</Button>
+						<ButtonLink href={editHref} variant='primary'>
+							Edit profile
+						</ButtonLink>
 						<Button type='button' variant='secondary' disabled={pending} onClick={() => void run(onResend, 'A verification email could not be sent.')}>
 							{copy.resendLabel ?? 'Resend verification email'}
 						</Button>

@@ -61,3 +61,18 @@ test('hosted Docs can present only configured social sign-in', async ({ page }) 
 	await expect(page.getByLabel('Email')).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Create an account' })).toHaveCount(0);
 });
+
+test('hosted account actions expose shared accessible navigation links on mobile', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/admin?account');
+	await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+	const back = page.getByRole('link', { name: 'Return to documentation' });
+	const admin = page.getByRole('link', { name: 'Admin dashboard' });
+	await expect(back).toHaveAttribute('href', '/');
+	await expect(back).toHaveAttribute('data-slot', 'button');
+	await expect(admin).toHaveAttribute('href', '/admin');
+	await expect(admin).toHaveAttribute('data-slot', 'button');
+	await back.focus();
+	await back.press('Enter');
+	await expect(page).toHaveURL(/127\.0\.0\.1:39773\/$/);
+});

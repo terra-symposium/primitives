@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
 
 // COMPONENTS
 import { AuthCodeField, AuthField, AuthForm, AuthLinkButton, AuthMessage, AuthSocialButtons, AuthSubmitButton } from './ui.jsx';
-import { Button } from '@terra-symposium/styling/ui';
+import { Button, ButtonLink } from '@terra-symposium/styling/ui';
 
 // DATA
 import { AUTH_SUBMIT_CLASS } from './ui.jsx';
@@ -310,8 +310,16 @@ export function AuthDialog({ open, user, providers = [], socialMode = 'handoff',
 					<>
 						<h2 id='auth-title'>Your account</h2>
 						<p>{user?.email}</p>
-						{window.location.pathname === '/admin' && <a href='/'>Return to documentation</a>}
-						{user?.canAdmin && <a href='/admin'>Admin dashboard</a>}
+						{window.location.pathname === '/admin' && (
+							<ButtonLink href='/' variant='underline' size='sm'>
+								Return to documentation
+							</ButtonLink>
+						)}
+						{user?.canAdmin && (
+							<ButtonLink href='/admin' variant='underline' size='sm'>
+								Admin dashboard
+							</ButtonLink>
+						)}
 						<Button variant='outline' disabled={busy} onClick={signOut} loading={busyAction === 'sign-out'}>
 							Sign out
 						</Button>
