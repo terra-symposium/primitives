@@ -28,97 +28,68 @@ import { Packer } from 'docx';
 TESTS
 //////////////////////////////////////////////////*/
 
-test.describe('PowerPoint template package conversion', powerpointTemplateConversion);
-
-/**
- * Registers the successful and invalid package conversion cases.
- */
-function powerpointTemplateConversion(): void {
+test.describe('PowerPoint template package conversion', () => {
 	// @terra-test-id styling.scripts.powerpoint-template.convert.presentation-type
 	test('rewrites only the presentation content type and retains package entries', async () => {
-		assert.match(await convertsPresentationPackage(), /PartName="\/ppt\/presentation\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.presentationml\.template\.main\+xml"/u);
+		const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-'));
+		try {
+			const src = path.join(dir, 'source.pptx');
+			const output = path.join(dir, 'output.potx');
+			const zip = new JSZip();
+			zip.file(
+				'[Content_Types].xml',
+				'<Types><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>',
+			);
+			zip.file('ppt/presentation.xml', '<presentation/>');
+			await writeFile(src, await zip.generateAsync({ type: 'nodebuffer' }));
+
+			await createPowerPointTemplate(src, output);
+
+			const converted = await JSZip.loadAsync(await readFile(output));
+			const contentTypes = await converted.file('[Content_Types].xml')?.async('string');
+			assert.match(contentTypes ?? '', /PartName="\/ppt\/presentation\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.presentationml\.template\.main\+xml"/u);
+			assert.match(contentTypes ?? '', /PartName="\/ppt\/slides\/slide1\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.presentationml\.slide\+xml"/u);
+			assert.ok(converted.file('ppt/presentation.xml'));
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
 	});
-	test('rejects packages without content types', rejectsMissingContentTypes);
-	test('rejects content types without a presentation override', rejectsMissingPresentationOverride);
-	test('surfaces destination write failures', rejectsUnwritableDest);
-}
-
-/**
- * Converts a minimal native presentation package and verifies retained entries.
- *
- * @returns The converted package content-type declaration.
- */
-async function convertsPresentationPackage(): Promise<string> {
-	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-'));
-	try {
-		const src = path.join(dir, 'source.pptx');
-		const output = path.join(dir, 'output.potx');
-		const zip = new JSZip();
-		zip.file(
-			'[Content_Types].xml',
-			'<Types><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>',
-		);
-		zip.file('ppt/presentation.xml', '<presentation/>');
-		await writeFile(src, await zip.generateAsync({ type: 'nodebuffer' }));
-
-		await createPowerPointTemplate(src, output);
-
-		const converted = await JSZip.loadAsync(await readFile(output));
-		const contentTypes = await converted.file('[Content_Types].xml')?.async('string');
-		assert.match(contentTypes ?? '', /PartName="\/ppt\/presentation\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.presentationml\.template\.main\+xml"/u);
-		assert.match(contentTypes ?? '', /PartName="\/ppt\/slides\/slide1\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.presentationml\.slide\+xml"/u);
-		assert.ok(converted.file('ppt/presentation.xml'));
-		return contentTypes ?? '';
-	} finally {
-		await rm(dir, { recursive: true, force: true });
-	}
-}
-
-/**
- * Ensures a package without a content-type manifest is rejected.
- */
-async function rejectsMissingContentTypes(): Promise<void> {
-	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-invalid-'));
-	try {
-		const src = path.join(dir, 'missing-content-types.pptx');
-		await writeFile(src, await new JSZip().file('ppt/presentation.xml', '<presentation/>').generateAsync({ type: 'nodebuffer' }));
-		await assert.rejects(createPowerPointTemplate(src, path.join(dir, 'output.potx')), /Missing package content types in missing-content-types\.pptx\./u);
-	} finally {
-		await rm(dir, { recursive: true, force: true });
-	}
-}
-
-/**
- * Ensures a package without a presentation content-type override is rejected.
- */
-async function rejectsMissingPresentationOverride(): Promise<void> {
-	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-invalid-'));
-	try {
-		const src = path.join(dir, 'missing-presentation.pptx');
-		await writeFile(src, await new JSZip().file('[Content_Types].xml', '<Types><Default Extension="xml" ContentType="application/xml"/></Types>').generateAsync({ type: 'nodebuffer' }));
-		await assert.rejects(createPowerPointTemplate(src, path.join(dir, 'output.potx')), /Missing presentation content type in missing-presentation\.pptx\./u);
-	} finally {
-		await rm(dir, { recursive: true, force: true });
-	}
-}
-
-/**
- * Verifies that writing to a missing destination directory surfaces the error.
- */
-async function rejectsUnwritableDest(): Promise<void> {
-	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-write-'));
-	try {
-		const src = path.join(dir, 'source.pptx');
-		const zip = new JSZip().file(
-			'[Content_Types].xml',
-			'<Types><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/></Types>',
-		);
-		await writeFile(src, await zip.generateAsync({ type: 'nodebuffer' }));
-		await assert.rejects(createPowerPointTemplate(src, path.join(dir, 'missing', 'output.potx')), { code: 'ENOENT' });
-	} finally {
-		await rm(dir, { recursive: true, force: true });
-	}
-}
+	test('rejects packages without content types', async () => {
+		const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-invalid-'));
+		try {
+			const src = path.join(dir, 'missing-content-types.pptx');
+			await writeFile(src, await new JSZip().file('ppt/presentation.xml', '<presentation/>').generateAsync({ type: 'nodebuffer' }));
+			await assert.rejects(createPowerPointTemplate(src, path.join(dir, 'output.potx')), /Missing package content types in missing-content-types\.pptx\./u);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
+	test('rejects content types without a presentation override', async () => {
+		const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-invalid-'));
+		try {
+			const src = path.join(dir, 'missing-presentation.pptx');
+			await writeFile(src, await new JSZip().file('[Content_Types].xml', '<Types><Default Extension="xml" ContentType="application/xml"/></Types>').generateAsync({ type: 'nodebuffer' }));
+			await assert.rejects(createPowerPointTemplate(src, path.join(dir, 'output.potx')), /Missing presentation content type in missing-presentation\.pptx\./u);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
+	test('surfaces destination write failures', async () => {
+		const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-potx-write-'));
+		try {
+			const src = path.join(dir, 'source.pptx');
+			await writeFile(
+				src,
+				await new JSZip()
+					.file('[Content_Types].xml', '<Types><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/></Types>')
+					.generateAsync({ type: 'nodebuffer' }),
+			);
+			await assert.rejects(createPowerPointTemplate(src, path.join(dir, 'missing', 'output.potx')), { code: 'ENOENT' });
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
+});
 
 // @terra-test-id styling.documents.theme.create-brand
 test('document brand resolves deterministic hue and overrides', () => {

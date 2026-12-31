@@ -22,32 +22,31 @@ import type { InputOTPProps } from '../../lib/types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
-// hygiene-ignore single-use -- Keep renderInputOTP as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the one-time-password input with a shared container layout.
 // @terra-test-source styling.components.ui.input-otp.root
-// @terra-test-source styling.components.ui.input-otp.root
-/**
- * Renders the one-time-password input with a shared container layout.
- *
- * @param otpProps - OTP input attributes and optional container class.
- * @param ref - Ref forwarded to the underlying OTP input.
- *
- * @return A styled one-time-password input root.
- */
-function renderInputOTP(otpProps: InputOTPProps, ref: React.ForwardedRef<React.ElementRef<typeof OTPInput>>): React.JSX.Element {
-	const { className, containerClassName, ...props } = otpProps;
-	return (
-		<OTPInput
-			ref={ref}
-			containerClassName={cn('flex h-12 items-center gap-4 has-[:disabled]:opacity-50', containerClassName)}
-			className={cn('font-bold outline-none disabled:cursor-not-allowed', className)}
-			{...props}
-		/>
-	);
-}
 /**
  * Root OTP input component for entering one-time passwords.
  */
-const InputOTP = React.forwardRef<React.ElementRef<typeof OTPInput>, InputOTPProps>(renderInputOTP);
+const InputOTP = React.forwardRef<React.ElementRef<typeof OTPInput>, InputOTPProps>(
+	/**
+	 * Renders the one-time-password input with a shared container layout.
+	 *
+	 * @param otpProps - OTP input attributes and optional container class.
+	 * @param ref - Ref forwarded to the underlying OTP input.
+	 *
+	 * @return A styled one-time-password input root.
+	 */
+	function renderInputOTP(otpProps: InputOTPProps, ref: React.ForwardedRef<React.ElementRef<typeof OTPInput>>): React.JSX.Element {
+		const { className, containerClassName, ...props } = otpProps;
+		return (
+			<OTPInput
+				ref={ref}
+				containerClassName={cn('flex h-12 items-center gap-4 has-[:disabled]:opacity-50', containerClassName)}
+				className={cn('font-bold outline-none disabled:cursor-not-allowed', className)}
+				{...props}
+			/>
+		);
+	},
+);
 
 // @terra-test-source styling.components.ui.input-otp.group
 // @terra-test-source styling.components.ui.input-otp.group

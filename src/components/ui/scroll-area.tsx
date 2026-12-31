@@ -21,54 +21,55 @@ import type { ScrollAreaProps } from '../../lib/types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
-// hygiene-ignore single-use -- Keep renderScrollArea as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the scroll root, viewport, scrollbar, and corner together.
-// @terra-test-source styling.components.ui.scroll-area.layout
 // @terra-test-source styling.components.ui.scroll-area.layout
 /**
- * Renders the scroll root, viewport, scrollbar, and corner together.
- *
- * @param areaProps - Scroll root attributes and viewport class override.
- * @param ref - Ref forwarded to the Radix scroll root.
- *
- * @return A scroll area with layout classes routed to the correct element.
+ * Scroll area with independently styled root and viewport.
  */
-function renderScrollArea(areaProps: ScrollAreaProps, ref: React.ForwardedRef<React.ElementRef<typeof ScrollAreaPrimitive.Root>>): React.JSX.Element {
-	const { className, children, viewportClassName, ...props } = areaProps;
-	const rootClasses: string[] = [];
-	const viewportClasses: string[] = [];
-	const seenViewport = new Set<string>();
-	for (const token of className?.split(/\s+/).filter(Boolean) ?? []) {
-		if (
-			/^(?:flex|inline-flex|grid|inline-grid|contents|grow|shrink|flex-|grid-|gap-|space-[xy]-|items-|justify-|content-|self-|place-|basis-|grow-|shrink-|order-|auto-cols-|auto-rows-|col-|row-)/.test(
-				token.split(':').pop() ?? token,
-			)
-		) {
-			if (!seenViewport.has(token)) {
-				seenViewport.add(token);
-				viewportClasses.push(token);
+const ScrollArea = React.forwardRef<React.ElementRef<typeof ScrollAreaPrimitive.Root>, ScrollAreaProps>(
+	/**
+	 * Renders the scroll root, viewport, scrollbar, and corner together.
+	 *
+	 * @param areaProps - Scroll root attributes and viewport class override.
+	 * @param ref - Ref forwarded to the Radix scroll root.
+	 *
+	 * @return A scroll area with layout classes routed to the correct element.
+	 */
+	function renderScrollArea(areaProps: ScrollAreaProps, ref: React.ForwardedRef<React.ElementRef<typeof ScrollAreaPrimitive.Root>>): React.JSX.Element {
+		const { className, children, viewportClassName, ...props } = areaProps;
+		const rootClasses: string[] = [];
+		const viewportClasses: string[] = [];
+		const seenViewport = new Set<string>();
+		for (const token of className?.split(/\s+/).filter(Boolean) ?? []) {
+			if (
+				/^(?:flex|inline-flex|grid|inline-grid|contents|grow|shrink|flex-|grid-|gap-|space-[xy]-|items-|justify-|content-|self-|place-|basis-|grow-|shrink-|order-|auto-cols-|auto-rows-|col-|row-)/.test(
+					token.split(':').pop() ?? token,
+				)
+			) {
+				if (!seenViewport.has(token)) {
+					seenViewport.add(token);
+					viewportClasses.push(token);
+				}
+			} else {
+				rootClasses.push(token);
 			}
-		} else {
-			rootClasses.push(token);
 		}
-	}
-	return (
-		<ScrollAreaPrimitive.Root ref={ref} className={cn('relative w-full min-w-0 overflow-hidden', rootClasses.length ? rootClasses.join(' ') : undefined)} {...props}>
-			<ScrollAreaPrimitive.Viewport
-				className={cn(
-					'size-full min-w-0 overflow-x-hidden rounded-[inherit] [&>div]:!block [&>div]:w-full [&>div]:min-w-0',
-					viewportClasses.length ? viewportClasses.join(' ') : undefined,
-					viewportClassName,
-				)}
-			>
-				{children}
-			</ScrollAreaPrimitive.Viewport>
-			<ScrollBar />
-			<ScrollAreaPrimitive.Corner />
-		</ScrollAreaPrimitive.Root>
-	);
-}
-
-const ScrollArea = React.forwardRef<React.ElementRef<typeof ScrollAreaPrimitive.Root>, ScrollAreaProps>(renderScrollArea);
+		return (
+			<ScrollAreaPrimitive.Root ref={ref} className={cn('relative w-full min-w-0 overflow-hidden', rootClasses.length ? rootClasses.join(' ') : undefined)} {...props}>
+				<ScrollAreaPrimitive.Viewport
+					className={cn(
+						'size-full min-w-0 overflow-x-hidden rounded-[inherit] [&>div]:!block [&>div]:w-full [&>div]:min-w-0',
+						viewportClasses.length ? viewportClasses.join(' ') : undefined,
+						viewportClassName,
+					)}
+				>
+					{children}
+				</ScrollAreaPrimitive.Viewport>
+				<ScrollBar />
+				<ScrollAreaPrimitive.Corner />
+			</ScrollAreaPrimitive.Root>
+		);
+	},
+);
 
 // @terra-test-source styling.components.ui.scroll-area.scrollbar
 // @terra-test-source styling.components.ui.scroll-area.scrollbar
