@@ -476,7 +476,7 @@ Current owners are [`docs/styling/1-colouring/2-components/_components.tsx`](../
 
 ### `src/components/ui/sonner.tsx`
 
-- [x] `Toaster`: [`tests/ui/sonner.test.tsx`](ui/sonner.test.tsx) imports the public package export and asserts the notification region's accessible name, polite announcement mode, relevant update types, and non-atomic updates. This verifies the server-rendered accessibility surface; toast interactions and icon/color rendering remain unverified.
+- [x] `Toaster`: [`tests/ui/sonner.test.tsx`](ui/sonner.test.tsx) imports the public package export and asserts the notification region's accessible name, polite announcement mode, relevant update types, and non-atomic updates. The native dispatcher identity is tested directly; the authored Docs browser demo also verifies error feedback, icon and palette, duplicate detection, and dismissal in both themes.
 
 ### `src/components/ui/spinner.tsx`
 

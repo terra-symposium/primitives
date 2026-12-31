@@ -63,3 +63,5 @@ function Toaster(settings: ToasterProps): React.JSX.Element {
  * @docsDont Avoid fixed notification divs with role="status" or role="alert"; use toast() with Toaster for dismissal, queuing, and announcements.
  */
 export { Toaster };
+// Re-export the native dispatcher so every shared UI consumer targets the same Sonner store.
+export { toast } from 'sonner';

@@ -24,14 +24,17 @@ COMPONENTS
  */
 export default function Demo(): React.JSX.Element {
 	return (
-		<div className='flex gap-2'>
-			<UI.Toaster />
-			<UI.Button size='sm' onClick={() => import('sonner').then(({ toast }) => toast.success('Saved'))}>
+		<div className='flex flex-wrap gap-2'>
+			<UI.Toaster closeButton />
+			<UI.Button size='sm' onClick={() => UI.toast.success('Saved')}>
 				Show toast
+			</UI.Button>
+			<UI.Button size='sm' variant='secondary' onClick={() => UI.toast.error('Unable to save', { description: 'Check your details and try again.', id: 'styling-example-error', duration: 10000 })}>
+				Show error toast
 			</UI.Button>
 		</div>
 	);
 }
 
 export const exampleCode =
-	"import { Toaster, Button } from '@terra-symposium/styling/ui';\n\n<div className='flex gap-2'><Toaster /><Button size='sm' onClick={() => import('sonner').then(({ toast }) => toast.success('Saved'))}>Show toast</Button></div>";
+	"import { Toaster, Button, toast } from '@terra-symposium/styling/ui';\n\n<div className='flex flex-wrap gap-2'><Toaster closeButton /><Button size='sm' onClick={() => toast.success('Saved')}>Show toast</Button><Button size='sm' variant='secondary' onClick={() => toast.error('Unable to save', { description: 'Check your details and try again.', id: 'styling-example-error', duration: 10000 })}>Show error toast</Button></div>";

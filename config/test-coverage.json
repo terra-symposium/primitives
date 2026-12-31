@@ -3286,6 +3286,14 @@
 				{
 					"id": "styling.components.ui.sonner.accessible-region",
 					"file": "tests/ui/sonner.test.tsx"
+				},
+				{
+					"id": "styling.components.ui.sonner.native-dispatcher",
+					"file": "tests/ui/sonner.test.tsx"
+				},
+				{
+					"id": "styling.components.ui.sonner.error-toast",
+					"file": "tests/ui/sonner.spec.ts"
 				}
 			]
 		},
