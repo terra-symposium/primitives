@@ -94,7 +94,7 @@ test('docs configuration resolves the installed package when a sibling Docs chec
 		);
 		assert.equal(result.status, 0, result.stderr);
 		const { dir, aliases } = JSON.parse(result.stdout.trim().split('\n').at(-1) ?? '{}') as { dir: string; aliases: { find: string; replacement: string }[] };
-		assert.match(dir, /\/node_modules\/@terra-symposium\/docs\/site\/src$/);
+		assert.match(dir, /\/node_modules\/@terra-symposium\/docs\/(?:src\/)?site\/src$/);
 		for (const name of ['catalog', 'catchall', 'prose', 'utilities'])
 			assert.ok(existsSync(aliases.find(a => a.find === `@terra-symposium/docs-site-${name}`)?.replacement ?? ''), `installed Docs ${name} target exists`);
 	} finally {

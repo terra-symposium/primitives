@@ -9,6 +9,10 @@ IMPORTS
 
 // API
 import { expect, test } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+
+// TYPES
+import type { Page } from '@playwright/test';
 
 /*//////////////////////////////////////////////////
 TEST SETUP
@@ -21,6 +25,42 @@ test.beforeEach(async ({ page, baseURL }) => {
 		return url.startsWith(new URL(baseURL).origin + '/') || url.startsWith('data:') || url.startsWith('blob:') ? route.continue() : route.abort();
 	});
 });
+
+/*//////////////////////////////////////////////////
+RENDERER CONTRACT
+//////////////////////////////////////////////////*/
+
+const usesSiblingDocs = process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(new URL('../../../docs/src/site/config/astro.config.mjs', import.meta.url));
+const legacyPublishedDocs =
+	!usesSiblingDocs && (JSON.parse(readFileSync(new URL('../../node_modules/@terra-symposium/docs/package.json', import.meta.url), 'utf8')) as { version: string }).version === '0.6.10';
+
+/**
+ * Opens an authored view using the renderer version's actual native disclosure.
+ *
+ * @param page - Hydrated Docs reference page.
+ * @param label - Accessible authored view title.
+ *
+ * @return Nothing once the expected native view is active.
+ */
+async function openAuthoredView(page: Page, label: string): Promise<void> {
+	if (legacyPublishedDocs) {
+		// Docs 0.6.10 renders this authored syntax as native details/summary.
+		// Verify the documented older contract explicitly, not a permissive fallback.
+		const summary = page.locator('summary').filter({ hasText: label });
+		await expect(summary).toHaveCount(1);
+		const details = summary.locator('xpath=..');
+		if ((await details.getAttribute('open')) !== null) {
+			await summary.click();
+			await expect(details).not.toHaveAttribute('open', '');
+		}
+		await summary.click();
+		await expect(details).toHaveAttribute('open', '');
+		return;
+	}
+	const tab = page.getByRole('tab', { name: label, exact: true });
+	await tab.click();
+	await expect(tab).toHaveAttribute('aria-selected', 'true');
+}
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -38,7 +78,7 @@ for (const { width, height, name } of VIEWPORTS)
 	for (const colorScheme of ['light', 'dark'] as const) {
 		test.describe(name + ' ' + colorScheme, () => {
 			test.use({ viewport: { width, height }, colorScheme });
-			test('directory: filter, select, paginate, group, detail and retry', async ({ page }) => {
+			test('directory: filter, select, paginate, group, detail and retry', async ({ page }, testInfo) => {
 				const errs: string[] = [];
 				page.on('pageerror', e => errs.push(e.message));
 				await page.goto('/0-styling/1-colouring/2-components/data-table/');
@@ -76,9 +116,7 @@ for (const { width, height, name } of VIEWPORTS)
 				await page.getByRole('option', { name: 'Won', exact: true }).click();
 				await expect(page.getByText('2 matching · 1 selected', { exact: true })).toBeVisible();
 				for (const label of ['Search and sort', 'Pagination', 'Grouped view']) {
-					const tab = page.getByRole('tab', { name: label, exact: true });
-					await tab.click();
-					await expect(tab).toHaveAttribute('aria-selected', 'true');
+					await openAuthoredView(page, label);
 				}
 				await page.getByRole('button', { name: 'Show load error' }).click();
 				await expect(page.getByRole('alert').filter({ hasText: 'Could not load customers' })).toBeVisible();
@@ -89,8 +127,9 @@ for (const { width, height, name } of VIEWPORTS)
 
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 				expect(errs).toEqual([]);
+				await testInfo.attach('actual-table', { body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
 			});
-			test('editor: contained width, accessible reorder, retry, saving and pages', async ({ page }) => {
+			test('editor: contained width, accessible reorder, retry, saving and pages', async ({ page }, testInfo) => {
 				const errs: string[] = [];
 				page.on('pageerror', e => errs.push(e.message));
 				await page.goto('/0-styling/3-components/5-configured-data-table/');
@@ -132,12 +171,11 @@ for (const { width, height, name } of VIEWPORTS)
 				await expect(page.getByRole('textbox', { name: 'Stage', exact: true })).toHaveCount(2);
 				await page.getByRole('button', { name: 'Previous', exact: true }).click();
 				for (const label of ['Local data', 'Server pages']) {
-					const tab = page.getByRole('tab', { name: label, exact: true });
-					await tab.click();
-					await expect(tab).toHaveAttribute('aria-selected', 'true');
+					await openAuthoredView(page, label);
 				}
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 				expect(errs).toEqual([]);
+				await testInfo.attach('actual-table', { body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
 			});
 		});
 	}

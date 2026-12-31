@@ -31,7 +31,7 @@ const docsRoot =
 	process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(resolve(localDocsRoot, 'src/site/config/astro.config.mjs'))
 		? localDocsRoot
 		: resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..');
-const docsSiteRoot = resolve(docsRoot, docsRoot === localDocsRoot ? 'src/site' : 'site');
+const docsSiteRoot = resolve(docsRoot, existsSync(resolve(docsRoot, 'src/site/config/astro.config.mjs')) ? 'src/site' : 'site');
 const { default: docsCfg } = await import(/* @vite-ignore */ pathToFileURL(resolve(docsSiteRoot, 'config/astro.config.mjs')).href);
 const configuredAliases = docsCfg.vite?.resolve?.alias ?? [];
 const stylingAliases = [

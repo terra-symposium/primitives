@@ -27,6 +27,8 @@
 				"docs/0-styling/1-colouring/2-components/_block-reference.tsx",
 				"docs/0-styling/1-colouring/_variant-matrix.tsx",
 				"docs/0-styling/1-colouring/2-components/_demos/*.tsx",
+				"docs/0-styling/3-components/_configured-table-demo.tsx",
+				"docs/0-styling/3-components/_data-list-demo.tsx",
 				"tests/**/*.{ts,tsx}",
 				"config/**/*.{js,mjs,cjs,ts}",
 				"config/styling-docs-astro.d.mts",

@@ -131,7 +131,7 @@
 		"@changesets/cli": "^3.1.0",
 		"@eslint/js": "10.0.1",
 		"@playwright/test": "1.65.0",
-		"@terra-symposium/docs": "0.6.10",
+		"@terra-symposium/docs": "0.8.2",
 		"@terra-symposium/hygiene": "latest",
 		"@terra-symposium/skills": "latest",
 		"@types/node": "^26.6.11",
