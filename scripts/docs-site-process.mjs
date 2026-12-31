@@ -71,9 +71,11 @@ export function handleSpawnErr(mode, { consoleApi = console, processApi = proces
  * @param processApi - Parent process where the handler is registered.
  */
 export function registerSignalForwarder(signal, child, processApi = process) {
-	// @terra-test-source styling.scripts.docs-site-process.forward-signal
-	function forwardSignal() {
-		child.kill(signal);
-	}
-	processApi.on(signal, forwardSignal);
+	processApi.on(
+		signal,
+		// @terra-test-source styling.scripts.docs-site-process.forward-signal
+		function forwardSignal() {
+			child.kill(signal);
+		},
+	);
 }

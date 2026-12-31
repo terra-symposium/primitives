@@ -59,28 +59,6 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
 		const [visible, setVisible] = React.useState(false);
 		const label = visible ? 'Hide password' : 'Show password';
 
-		// @terra-test-source styling.components.ui.password-input.invert-visibility
-		// hygiene-ignore single-use -- Keep invertVisibility as a named declaration so its authored TSDoc stays attached. TSDoc: Returns the opposite visibility state for React's state updater.
-		/**
-		 * Returns the opposite visibility state for React's state updater.
-		 *
-		 * @param curr - Current visibility state of the password text.
-		 *
-		 * @return The visibility state to apply next.
-		 */
-		function invertVisibility(curr: boolean): boolean {
-			return !curr;
-		}
-
-		// @terra-test-source styling.components.ui.password-input.toggle-visibility
-		/**
-		 * Toggles whether password characters are visible.
-		 *
-		 * @return Nothing; the input visibility state is inverted.
-		 */
-		function toggleVisibility(): void {
-			setVisible(invertVisibility);
-		}
 		return (
 			<div className='relative flex items-center'>
 				<Input {...props} ref={ref} type={visible ? 'text' : 'password'} className={cn('pr-10', className)} />
@@ -88,7 +66,27 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
 					aria-label={label}
 					aria-pressed={visible}
 					className='absolute right-1 size-8 text-primary-11 hover:text-primary-12'
-					onClick={toggleVisibility}
+					onClick={
+						// @terra-test-source styling.components.ui.password-input.toggle-visibility
+						/**
+						 * Toggles whether password characters are visible.
+						 */
+						function toggleVisibility(): void {
+							setVisible(
+								// @terra-test-source styling.components.ui.password-input.invert-visibility
+								/**
+								 * Returns the opposite visibility state.
+								 *
+								 * @param curr - Current visibility state.
+								 *
+								 * @return The inverted state.
+								 */
+								function invertVisibility(curr: boolean): boolean {
+									return !curr;
+								},
+							);
+						}
+					}
 					title={label}
 
 					variant='ghost'
