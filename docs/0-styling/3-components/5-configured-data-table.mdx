@@ -1,54 +1,115 @@
-# Configured data tables
+---
+title: Edit and reorder records
+description: Map columns, stage edits, reorder safely and save through an adapter.
+---
 
-`ConfiguredDataTable` is a React component exported from `@terra-symposium/styling/ui`. Its columns use typed row keys and a cell kind (`text`, `number`, `date`, `select`, or `custom`). The component renders through Styling's `DataTableContent` and has no Astro dependency.
+import { ConfiguredTableDemo } from './_configured-table-demo.tsx';
+
+Use `ConfiguredDataTable` when users edit multiple records before saving them together. The component handles draft state and table controls; the application owns permissions, validation against persisted records and durable storage.
+
+## Try the editor
+
+Edit a stage name, value, select option or date. Drag its grip, tap it and pick Move up/down, or focus it and press Alt+Up/Down. Undo the move, redo it, then Save. Closed rows cannot be removed in this sample.
+
+<ConfiguredTableDemo client:load />
+
+Try an empty stage name to see field validation. Turn on Reject saves, make an edit and submit it. The error leaves the draft intact. Turn rejection off and retry. Switch to twelve rows to see search and paging; the grip is unavailable when only part of the complete list is visible.
+
+Scroll the table sideways to reach the remaining fields and actions on narrow screens. All changes are local to this page. No network request or customer record is involved.
+
+## Map the columns
+
+Define stable keys and one typed column mapping. Use read-only columns by omitting `editable`, or a function to decide which rows are editable.
+
+| Kind     | Value and presentation                 |
+| -------- | -------------------------------------- |
+| `text`   | String and optional parse/format       |
+| `number` | Numeric control, compact width         |
+| `date`   | Native date control                    |
+| `select` | Options with labels and visual content |
+| `custom` | Custom read-only renderer              |
+
+Select options can supply a `content` node, such as a badge, while preserving their string value. Set `validate` to return a short field error or `undefined`. Use `parse` to adapt raw control values and `format` for display.
 
 ```tsx
 import { ConfiguredDataTable } from '@terra-symposium/styling/ui';
 import type { TableColumn, TableSaveAdapter } from '@terra-symposium/styling/ui';
 
-type Category = { id: string; name: string; position: number };
-const columns: TableColumn<Category>[] = [
-	{ key: 'name', label: 'Category', kind: 'text', editable: true, validate: (_, row) => (row.name.trim() ? undefined : 'Enter a name.') },
-	{ key: 'position', label: 'Position', kind: 'number', editable: true },
+type Stage = { id: string; name: string; amount: number };
+const columns: TableColumn<Stage>[] = [
+	{ key: 'name', label: 'Stage', kind: 'text', editable: true, validate: (_, row) => (row.name.trim() ? undefined : 'Enter a name.') },
+	{ key: 'amount', label: 'Value', kind: 'number', editable: true },
 ];
-const save: TableSaveAdapter<Category> = async ({ rows, removedIds, baseline }) => {
-	// Validate the complete draft and submit it through one application action.
-	// Include baseline IDs or versions so the action can reject stale edits.
-	const result = await applicationAction({ rows, removedIds, expectedIds: baseline.map(row => row.id) });
+```
+
+## Choose the record controls
+
+The table supports the following optional composition points. Keep authorization in the host; hiding an action is not authorization.
+
+| Prop            | Result                              |
+| --------------- | ----------------------------------- |
+| `create`        | Stage a new inline record           |
+| `createDialog`  | Host-owned creation workflow        |
+| `canRemove`     | Decide whether removal is available |
+| `confirmRemove` | Confirm a staged removal            |
+| `rowDelete`     | Supply a custom deletion control    |
+| `rowActions`    | Add a row action overflow menu      |
+| `detail`        | Show related row content            |
+| `bare`          | Render controls without a card      |
+
+Use `tableWidth` (medium, wide or wider) when dense fields need room. The native table scrolls horizontally inside the editor; its Save and paging controls remain visible.
+
+## Save the complete draft
+
+The adapter receives `rows`, `removedIds` and the previous `baseline`. Return the authoritative rows on success; return a table error and/or per-key field errors on failure. Undo and Redo restore snapshots. Discard returns to the saved baseline.
+
+<Nodes
+	nodes={[
+		{ id: 'baseline', type: 'origin', data: { title: 'Saved baseline' } },
+		{ id: 'edit', type: 'process', data: { title: 'Stage keyed draft' } },
+		{ id: 'validate', type: 'process', data: { title: 'Validate and save' } },
+		{ id: 'result', type: 'terminator', data: { title: 'Authoritative rows' } },
+		{ id: 'retry', type: 'process', data: { title: 'Keep draft and show errors' } },
+	]}
+	edges={[
+		{ id: 'a', source: 'baseline', target: 'edit' },
+		{ id: 'b', source: 'edit', target: 'validate' },
+		{ id: 'c', source: 'validate', target: 'result' },
+		{ id: 'd', source: 'validate', target: 'retry' },
+		{ id: 'e', source: 'retry', target: 'edit' },
+	]}
+/>
+
+```tsx
+const save: TableSaveAdapter<Stage> = async ({ rows, removedIds, baseline }) => {
+	const result = await applicationAction({
+		rows,
+		removedIds,
+		expectedIds: baseline.map(row => row.id),
+	});
 	if (!result.ok) return { table: result.message, fields: result.fields };
 	return { rows: result.rows };
 };
-
-<ConfiguredDataTable
-	title='Categories'
-	rows={categories}
-	rowKey={row => row.id}
-	columns={columns}
-	create={() => ({ id: crypto.randomUUID(), name: '', position: categories.length + 1 })}
-	canRemove={() => true}
-	save={save}
-/>;
 ```
 
-Search and ten row client pagination are automatic. Edits, additions, removals, and reorder operations stay in keyed draft state across searches and pages. Undo restores the preceding draft; Discard restores the baseline. Save sends the complete draft and all removed IDs, including changes outside the visible page. The adapter must return the persisted rows after a successful save. A failure can return table and field errors; the draft stays intact. Use `confirmRemove` for high impact removal. Use `createDialog` for invitations, provider setup, or other multi-step creation; ordinary rows use `create` for an inline draft.
+:::caution[Validate at the persistence boundary]
 
-Columns without an explicit width share the available table space. Number columns use a compact width, select columns use a fixed width, and compact editor tables leave a 0.75rem gap between columns. Set `width` on a column when a particular content type needs a different fixed size.
+The host action must check authorization, expected record versions, field constraints and complete order. Treat the draft as untrusted input; do not persist only the visible page.
 
-Every table shows a shared empty state by default. Pass `emptyState` for domain-specific copy; an empty search shows a consistent "No matching results" message.
+:::
 
-Select options accept an optional `content` node as well as their text `label`. Use it for a visual prefix such as a colour swatch; the configured table renders that content in both the selected trigger and the option list while retaining the option value for editing and saving.
+## Search, pages and reorder
 
-Use `bare` when the table sits inside an existing card. Read only tables omit `save`, `create`, and `canRemove`; they still get search and pagination. `rowActions` attaches workflow controls such as a preview or a confirmation dialog without making the cells editable.
+|||[Local data]
 
-For large datasets, pass `serverPagination` with total, page, page rows, and page or search callbacks. Keep the full draft in the owning application when the server changes pages, and submit it to one batch action. The adapter must validate authorization, stale baselines, and the complete draft before persistence.
+Search and ten-row client pagination are automatic. Reordering requires the complete unfiltered list on one page. Set `canReorder` with `save` and use `reorderLabel` for human-readable grip names. Edits and selection of the current page do not replace the full draft.
 
-## Later adopters
+|||
 
-- **Docs:** use the configuration for plain document directories. Keep MDX and block editing in their existing editor.
-- **Sanity Studio:** keep its document transactions and custom inputs; use the table for read only listings or an adapter that commits through Sanity mutations.
-- **Social Bucket List:** map list row fields to typed columns and retain sharing or invitation dialogs.
-- **Playlist Atlas:** use read only list tables first. Keep playlist playback and provider connection flows in their existing components.
+|||[Server pages]
 
-Pass `canReorder` with a save adapter to show native grab handles. Supply `reorderLabel` for human-readable row names when stable keys are opaque identifiers. Drag a handle, click or tap it to select Move up/down, or use Alt+Up/Down to move the focused row. The same controls preserve stable identity and disable unavailable directions. Reordering stages changes in the same draft and Undo/Discard/Save controls as edits, and is disabled while saving, searching, or showing a partial page. A lower-level custom table can use `useDataTableReorder` with its controlled stable-key insertion callback and `DataTableReorderHandle` for the same native behavior.
+Provide `serverPagination` with `total`, `page`, `rows`, `onPageChange` and optional `search`. Keep the complete authoritative draft in the host, merging fetched pages by stable key. Reordering is disabled when a server page cannot establish the full order.
 
-Each repository should upgrade to a Styling release containing this export, define its own typed save adapter, and verify every editable field against its persistence boundary.
+|||
+
+For a custom lower-level table, use `DataTableReorderHandle` and `useDataTableReorder` to share native drag and keyboard behavior. Supply the row key and position to your controlled update; expose safe directional boundaries through `canMoveUp` and `canMoveDown`.

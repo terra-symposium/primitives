@@ -31,7 +31,7 @@ type CompSlug = keyof typeof componentTsDocs;
  */
 export type BlockSlug = keyof typeof blockApi;
 
-export const COMPONENTS_SLUG = 'styling/1-styling/2-components';
+export const COMPONENTS_SLUG = '0-styling/1-colouring/2-components';
 export const BLOCK_SLUG = `${COMPONENTS_SLUG}/block`;
 
 /*//////////////////////////////////////////////////
@@ -272,6 +272,7 @@ function appearanceOpts(
 		.filter(
 			prop =>
 				!excluded.includes(prop.name) &&
+				!(comp === 'combobox' && prop.name === 'menuTrigger') &&
 				(prop.choices.length > 0 || (APPEARANCE_PROPS.has(prop.name) && prop.type.includes('boolean')) || (APPEARANCE_PROPS.has(prop.name) && NUMBER_REGEX.test(prop.type))),
 		)
 		.map(prop => {
@@ -506,10 +507,11 @@ export function CopyableCode({ code, lang = 'tsx', className }: { code: string; 
  * Renders the source metadata, live example, and generated TypeScript API table.
  *
  * @param comp - Component slug whose source, example, and generated API are displayed.
+ * @param referenceOnly - Omits the generic preview when an authored example already teaches the component.
  *
  * @return The full component reference content for the selected component.
  */
-export function ComponentReference({ component: comp }: { component: CompSlug }): React.JSX.Element {
+export function ComponentReference({ component: comp, referenceOnly = false }: { component: CompSlug; referenceOnly?: boolean }): React.JSX.Element {
 	const docs = componentTsDocs[comp];
 	const primaryDocs = docs.members.find(m => m.name === docs.demoExport);
 	const useWhen = primaryDocs?.tags.filter(t => t.name === 'docsUseWhen').map(t => t.text);
@@ -543,129 +545,133 @@ export function ComponentReference({ component: comp }: { component: CompSlug })
 	};
 	return (
 		<div className='flow'>
-			<section className='flow' aria-labelledby='component-usage-heading'>
-				<h2 id='component-usage-heading'>Usage</h2>
-				<p>{docs.description}</p>
-				<p>
-					Source:{' '}
-					<a href={`https://github.com/Terra-Symposium/styling/blob/development/${docs.source}`}>
-						<code>{docs.source}</code>
-					</a>{' '}
-					{'shadcnUrl' in docs && docs.shadcnUrl && (
-						<a href={docs.shadcnUrl} target='_blank' rel='noreferrer'>
-							shadcn/ui reference
-						</a>
-					)}
-				</p>
-				<p>{componentNotes[comp]}</p>
-				{useWhen?.length || avoid?.length ? (
-					<div className='grid gap-3 sm:grid-cols-2'>
-						{useWhen?.map(g => (
-							<UI.Card key={g} size='sm'>
-								<UI.CardHeader>
-									<UI.CardTitle className='!my-0'>Use when</UI.CardTitle>
-								</UI.CardHeader>
-								<UI.CardContent>{g}</UI.CardContent>
-							</UI.Card>
-						))}
-						{avoid?.map(g => (
-							<UI.Card key={g} size='sm'>
-								<UI.CardHeader>
-									<UI.CardTitle className='!my-0'>Avoid</UI.CardTitle>
-								</UI.CardHeader>
-								<UI.CardContent>{g}</UI.CardContent>
-							</UI.Card>
-						))}
-					</div>
-				) : null}
-				<h3 id='component-example-heading'>Preview</h3>
-				<aside className='block my-0 flow-root' data-docs-aside='example'>
-					<p className='title'>Interactive example</p>
-					<div className='grid gap-4'>
-						<div className={CONTROL_GRID_CLASS}>
-							{!isCodeBlock && <DemoSelect label='Component part' value={tgtMember} choices={tgtChoices} onChange={onTgtMemberChange} />}
-							{variant && variantChoices.length > 0
-								? (appearanceControls({
-										choices: variantChoices,
-										value: vals.variant!,
-										onChange: val => setVals(curr => ({ ...curr, variant: val })),
-										label: 'Variant',
-									}) ?? <DemoSelect label='Variant' value={vals.variant!} choices={variantChoices} onChange={val => setVals(curr => ({ ...curr, variant: val }))} />)
-								: null}
-							{opts
-								.filter(opt => opt.name !== 'variant')
-								.map(opt => {
-									const label = opt.name.replace(/[A-Z]/g, letter => ` ${letter.toLowerCase()}`).replace(/^./, letter => letter.toUpperCase());
-									return opt.boolean ? (
-										<DemoCheckbox
-											key={opt.name}
-											label={label}
-											checked={vals[opt.name] === 'true'}
-											onChange={checked =>
-												setVals(curr => ({
-													...curr,
-													[opt.name]: String(checked),
-												}))
-											}
-										/>
-									) : (
-										<DemoSelect key={opt.name} label={label} value={vals[opt.name]!} choices={opt.choices} onChange={val => setVals(curr => ({ ...curr, [opt.name]: val }))} />
-									);
-								})}
-							{isCodeBlock && (
-								<>
-									<DemoSwitch label='Show headers' checked={showHeaders} onChange={setShowHeaders} />
-									<DemoSwitch label='Show copy buttons' checked={showCopyButtons} onChange={setShowCopyButtons} />
-									<DemoSwitch label='Show line numbers' checked={showLineNumbers} onChange={setShowLineNumbers} />
-									<DemoSwitch label='Show footers' checked={showFooters} onChange={setShowFooters} />
-								</>
+			<section className='flow' aria-labelledby={referenceOnly ? 'component-api-heading' : 'component-usage-heading'}>
+				{!referenceOnly && (
+					<>
+						<h2 id='component-usage-heading'>Usage</h2>
+						<p>{docs.description}</p>
+						<p>
+							Source:{' '}
+							<a href={`https://github.com/terra-symposium/primitives/blob/main/${docs.source}`}>
+								<code>{docs.source}</code>
+							</a>{' '}
+							{'shadcnUrl' in docs && docs.shadcnUrl && (
+								<a href={docs.shadcnUrl} target='_blank' rel='noreferrer'>
+									shadcn/ui reference
+								</a>
 							)}
-						</div>
-						<UI.Tabs defaultValue='rendered' className='min-w-0 max-w-full'>
-							<UI.TabsList aria-label='Example view'>
-								<UI.TabsTrigger value='rendered'>Rendered</UI.TabsTrigger>
-								<UI.TabsTrigger value='code'>Code</UI.TabsTrigger>
-							</UI.TabsList>
-							<UI.TabsContent value='rendered'>
-								{applyAppearanceProps(
-									(
-										DEMO_REGISTRY[comp].Preview as (props: {
-											variant?: string;
-											triggerVariant?: string;
-											selection?: 'none' | 'surface' | 'line';
-											showCopyButtons?: boolean;
-											showHeaders?: boolean;
-											showFooters?: boolean;
-											showLineNumbers?: boolean;
-										}) => React.ReactNode
-									)({
-										variant: undefined,
-										triggerVariant: undefined,
-										selection: undefined,
-										showCopyButtons,
-										showHeaders,
-										showFooters,
-										showLineNumbers,
-									}),
-									tgtMember,
-									appearanceProps,
-								)}
-							</UI.TabsContent>
-							<UI.TabsContent value='code' className='min-w-0 max-w-full overflow-x-auto'>
-								<CopyableCode
-									code={DEMO_REGISTRY[comp].code.replace(new RegExp(`<${tgtMember}(?=[\\s/>])([^>]*?)(\\s*/?)>`, 'g'), (_match, attrs: string, close: string) => {
-										let nextAttrs = attrs;
-										for (const [name, val] of Object.entries(appearanceProps)) {
-											nextAttrs = nextAttrs.replace(new RegExp(`\\s+${name}=(?:'[^']*'|"[^"]*"|\\{[^}]*\\})`, 'g'), '');
-											nextAttrs += ` ${name}=${typeof val === 'boolean' || typeof val === 'number' ? `{${val}}` : `'${String(val).replaceAll("'", "\\'")}'`}`;
-										}
-										return `<${tgtMember}${nextAttrs}${close}>`;
-									})}
-								/>
-							</UI.TabsContent>
-						</UI.Tabs>
-					</div>
-				</aside>
+						</p>
+						<p>{componentNotes[comp]}</p>
+						{useWhen?.length || avoid?.length ? (
+							<div className='grid gap-3 sm:grid-cols-2'>
+								{useWhen?.map(g => (
+									<UI.Card key={g} size='sm'>
+										<UI.CardHeader>
+											<UI.CardTitle className='!my-0'>Use when</UI.CardTitle>
+										</UI.CardHeader>
+										<UI.CardContent>{g}</UI.CardContent>
+									</UI.Card>
+								))}
+								{avoid?.map(g => (
+									<UI.Card key={g} size='sm'>
+										<UI.CardHeader>
+											<UI.CardTitle className='!my-0'>Avoid</UI.CardTitle>
+										</UI.CardHeader>
+										<UI.CardContent>{g}</UI.CardContent>
+									</UI.Card>
+								))}
+							</div>
+						) : null}
+						<h3 id='component-example-heading'>Preview</h3>
+						<aside className='block my-0 flow-root' data-docs-aside='example'>
+							<p className='title'>Interactive example</p>
+							<div className='grid gap-4'>
+								<div className={CONTROL_GRID_CLASS}>
+									{!isCodeBlock && <DemoSelect label='Component part' value={tgtMember} choices={tgtChoices} onChange={onTgtMemberChange} />}
+									{variant && variantChoices.length > 0
+										? (appearanceControls({
+												choices: variantChoices,
+												value: vals.variant!,
+												onChange: val => setVals(curr => ({ ...curr, variant: val })),
+												label: 'Variant',
+											}) ?? <DemoSelect label='Variant' value={vals.variant!} choices={variantChoices} onChange={val => setVals(curr => ({ ...curr, variant: val }))} />)
+										: null}
+									{opts
+										.filter(opt => opt.name !== 'variant')
+										.map(opt => {
+											const label = opt.name.replace(/[A-Z]/g, letter => ` ${letter.toLowerCase()}`).replace(/^./, letter => letter.toUpperCase());
+											return opt.boolean ? (
+												<DemoCheckbox
+													key={opt.name}
+													label={label}
+													checked={vals[opt.name] === 'true'}
+													onChange={checked =>
+														setVals(curr => ({
+															...curr,
+															[opt.name]: String(checked),
+														}))
+													}
+												/>
+											) : (
+												<DemoSelect key={opt.name} label={label} value={vals[opt.name]!} choices={opt.choices} onChange={val => setVals(curr => ({ ...curr, [opt.name]: val }))} />
+											);
+										})}
+									{isCodeBlock && (
+										<>
+											<DemoSwitch label='Show headers' checked={showHeaders} onChange={setShowHeaders} />
+											<DemoSwitch label='Show copy buttons' checked={showCopyButtons} onChange={setShowCopyButtons} />
+											<DemoSwitch label='Show line numbers' checked={showLineNumbers} onChange={setShowLineNumbers} />
+											<DemoSwitch label='Show footers' checked={showFooters} onChange={setShowFooters} />
+										</>
+									)}
+								</div>
+								<UI.Tabs defaultValue='rendered' className='min-w-0 max-w-full'>
+									<UI.TabsList aria-label='Example view'>
+										<UI.TabsTrigger value='rendered'>Rendered</UI.TabsTrigger>
+										<UI.TabsTrigger value='code'>Code</UI.TabsTrigger>
+									</UI.TabsList>
+									<UI.TabsContent value='rendered'>
+										{applyAppearanceProps(
+											(
+												DEMO_REGISTRY[comp].Preview as (props: {
+													variant?: string;
+													triggerVariant?: string;
+													selection?: 'none' | 'surface' | 'line';
+													showCopyButtons?: boolean;
+													showHeaders?: boolean;
+													showFooters?: boolean;
+													showLineNumbers?: boolean;
+												}) => React.ReactNode
+											)({
+												variant: undefined,
+												triggerVariant: undefined,
+												selection: undefined,
+												showCopyButtons,
+												showHeaders,
+												showFooters,
+												showLineNumbers,
+											}),
+											tgtMember,
+											appearanceProps,
+										)}
+									</UI.TabsContent>
+									<UI.TabsContent value='code' className='min-w-0 max-w-full overflow-x-auto'>
+										<CopyableCode
+											code={DEMO_REGISTRY[comp].code.replace(new RegExp(`<${tgtMember}(?=[\\s/>])([^>]*?)(\\s*/?)>`, 'g'), (_match, attrs: string, close: string) => {
+												let nextAttrs = attrs;
+												for (const [name, val] of Object.entries(appearanceProps)) {
+													nextAttrs = nextAttrs.replace(new RegExp(`\\s+${name}=(?:'[^']*'|"[^"]*"|\\{[^}]*\\})`, 'g'), '');
+													nextAttrs += ` ${name}=${typeof val === 'boolean' || typeof val === 'number' ? `{${val}}` : `'${String(val).replaceAll("'", "\\'")}'`}`;
+												}
+												return `<${tgtMember}${nextAttrs}${close}>`;
+											})}
+										/>
+									</UI.TabsContent>
+								</UI.Tabs>
+							</div>
+						</aside>
+					</>
+				)}
 				<h3 id='component-api-heading'>TypeScript API</h3>
 				<UI.DataTable
 					rows={docs.members}
@@ -691,7 +697,7 @@ export function ComponentReference({ component: comp }: { component: CompSlug })
 													.join(' · ')}
 											</span>
 										) : null}
-										{tgtChoices.includes(member.name) ? (
+										{!referenceOnly && tgtChoices.includes(member.name) ? (
 											<UI.Button
 												variant='underline'
 												size='sm'

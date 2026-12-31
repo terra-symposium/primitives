@@ -1,3 +1,86 @@
-import { ComponentReference } from './_components.tsx';
+---
+title: DataTable
+description: Compose a searchable, selectable directory with controlled table views.
+---
 
-<ComponentReference client:load component='data-table' />
+import { ComponentReference } from './_components.tsx';
+import DataTableDemo from './_demos/data-table.tsx';
+
+A table compares records along shared fields. Choose stable identities and meaningful column labels before adding search, sorting or actions. The renderer does not decide which records belong in the current view.
+
+## Explore a controlled directory
+
+Try filtering by stage, changing value order, selecting customers across pages and opening row details. Mark a row pending to see its styling, or search for a name that is absent. Show loading and Show load error demonstrate distinct states; Retry loading and Complete loading return to the same records.
+
+The example uses real shared tables and six fictional records. [Read the complete executable demo](https://github.com/terra-symposium/primitives/blob/main/docs/0-styling/1-colouring/2-components/_demos/data-table.tsx). Scroll horizontally inside a directory to reach later columns. Grouping is implemented by the host selecting the records for each group, not by a built-in grouping or Kanban API.
+
+<DataTableDemo client:load />
+
+## Choose the table layer
+
+Choose the smallest abstraction that owns the state you need. On narrow screens, scroll a comparison table sideways to read additional columns.
+
+| Layer                 | Owns                             | Use for                |
+| --------------------- | -------------------------------- | ---------------------- |
+| `Table`               | Native table elements            | Custom semantic markup |
+| `DataTable`           | Rows, columns and details        | Controlled datasets    |
+| `DataTableCard`       | Header, toolbar and footer       | A directory surface    |
+| `ConfiguredDataTable` | Search, pages and editable draft | Batch-editable records |
+
+For the last layer, follow [Edit and reorder records](/0-styling/3-components/5-configured-data-table/). It includes validation and a complete save lifecycle.
+
+## Design the data contract
+
+Use a stable `rowKey`, not the visible index. An index changes when a user sorts or filters; a key still identifies the same record. A column can use the property matching its key, provide a custom `render`, or supply a mapped field via `field`.
+
+| Decision                | Column option                        |
+| ----------------------- | ------------------------------------ |
+| Row label               | `rowHeader`                          |
+| Numeric alignment       | `align: 'right'`, `width: 'numeric'` |
+| Custom cell             | `render(row, index)`                 |
+| Editable mapped control | `field(row, index)`                  |
+| Long readable label     | `width: 'wide-wrapped'`              |
+| Actions                 | `width: 'actions'`                   |
+
+Mapped fields receive the chosen control variant and compact size. Use `detail` for another row of related information. Use `renderRow` only when the normal cell contract cannot represent the row.
+
+## Own view state deliberately
+
+|||[Search and sort]
+
+Filter and sort in the host before passing `rows`. Reset the page after query changes. Keep selection as stable keys, not indexes.
+
+```tsx
+const visible = rows.filter(row => row.name.includes(query)).sort((a, b) => a.amount - b.amount);
+<DataTable rows={visible} columns={columns} rowKey='id' />;
+```
+
+|||
+
+|||[Pagination]
+
+Pass the visible slice into the renderer. Render the controls through the card's `pagination` slot. For a server-owned dataset, request the next page rather than sorting only the current page and implying a complete result.
+
+```tsx
+<DataTableCard title='Customers' description='Current page' rows={rows.slice(page * size, (page + 1) * size)} columns={columns} rowKey='id' pagination={controls} />
+```
+
+|||
+
+|||[Grouped view]
+
+A host can project one filtered record set into several tables or an alternative board. Keep keys and authorization identical. Primitives exports no native Kanban board or grouped-table adapter at this revision.
+
+|||
+
+:::note[Loading and errors]
+
+`pendingRowKey` identifies a pending row; it does not fetch or persist data. Render a shared Skeleton or Spinner while the dataset loads, and an Alert with a retry action if loading fails. Use `emptyState` only after a successful empty result.
+
+:::
+
+## Find the exact API
+
+Use the generated source reference to inspect parameter types and defaults. The live directory above keeps view state in the host.
+
+<ComponentReference client:load component='data-table' referenceOnly />
