@@ -47,91 +47,98 @@ function CarouselRender(carouselProps: React.HTMLAttributes<HTMLDivElement> & Ca
 	const [canScrollNext, setCanScrollNext] = React.useState(false);
 
 	// @terra-test-source styling.components.ui.carousel.update-selection
-	/**
-	 * Updates previous and next availability after Embla selection changes.
-	 *
-	 * @param api - Active Embla API.
-	 *
-	 * @return Nothing; both control availability states are refreshed.
-	 */
-	function updateCarouselSelection(api: CarouselApi): void {
-		if (!api) return;
-		setCanScrollPrev(api.canScrollPrev());
-		setCanScrollNext(api.canScrollNext());
-	}
-	const onSelect = React.useCallback(updateCarouselSelection, []);
+	const onSelect = React.useCallback(
+		/**
+		 * Updates previous and next availability after Embla selection changes.
+		 *
+		 * @param api - Active Embla API.
+		 *
+		 * @return Nothing; both control availability states are refreshed.
+		 */
+		function updateCarouselSelection(api: CarouselApi): void {
+			if (!api) return;
+			setCanScrollPrev(api.canScrollPrev());
+			setCanScrollNext(api.canScrollNext());
+		},
+		[],
+	);
 
 	// @terra-test-source styling.components.ui.carousel.move-previous
-	/**
-	 * Moves to the previous slide when Embla is available.
-	 */
-	function moveToPrevSlide(): void {
-		api?.scrollPrev();
-	}
-	const scrollPrev = React.useCallback(moveToPrevSlide, [api]);
+	const scrollPrev = React.useCallback(
+		/**
+		 * Moves to the previous slide when Embla is available.
+		 */
+		function moveToPrevSlide(): void {
+			api?.scrollPrev();
+		},
+		[api],
+	);
 
 	// @terra-test-source styling.components.ui.carousel.move-next
-	/**
-	 * Moves to the next slide when Embla is available.
-	 */
-	function moveToNextSlide(): void {
-		api?.scrollNext();
-	}
-	const scrollNext = React.useCallback(moveToNextSlide, [api]);
+	const scrollNext = React.useCallback(
+		/**
+		 * Moves to the next slide when Embla is available.
+		 */
+		function moveToNextSlide(): void {
+			api?.scrollNext();
+		},
+		[api],
+	);
 
 	// @terra-test-source styling.components.ui.carousel.publish-api
-	/**
-	 * Publishes the mounted API to the optional caller callback.
-	 */
-	function publishCarouselApi(): void {
-		if (!api || !setApi) return;
-		setApi(api);
-	}
-	React.useEffect(publishCarouselApi, [api, setApi]);
+	React.useEffect(
+		/**
+		 * Publishes the mounted API to the optional caller callback.
+		 */
+		function publishCarouselApi(): void {
+			if (!api || !setApi) return;
+			setApi(api);
+		},
+		[api, setApi],
+	);
 
 	// @terra-test-source styling.components.ui.carousel.subscribe-selection
-	/**
-	 * Subscribes to Embla selection updates and returns listener cleanup.
-	 *
-	 * @return A cleanup callback when Embla is available.
-	 */
-	function subscribeToCarouselSelection(): (() => void) | undefined {
-		if (!api) return;
-		onSelect(api);
-		api.on('reInit', onSelect);
-		api.on('select', onSelect);
-		return removeCarouselSelectionListener;
-	}
-
-	// @terra-test-source styling.components.ui.carousel.remove-selection-listener
-	/**
-	 * Removes both Embla selection and reinitialization listeners on effect cleanup.
-	 */
-	function removeCarouselSelectionListener(): void {
-		api?.off('select', onSelect);
-		api?.off('reInit', onSelect);
-	}
-	React.useEffect(subscribeToCarouselSelection, [api, onSelect]);
+	React.useEffect(
+		/**
+		 * Subscribes to Embla selection updates and returns listener cleanup.
+		 *
+		 * @return A cleanup callback when Embla is available.
+		 */
+		function subscribeToCarouselSelection(): (() => void) | undefined {
+			if (!api) return;
+			onSelect(api);
+			api.on('reInit', onSelect);
+			api.on('select', onSelect);
+			// @terra-test-source styling.components.ui.carousel.remove-selection-listener
+			return function removeCarouselSelectionListener(): void {
+				api.off('select', onSelect);
+				api.off('reInit', onSelect);
+			};
+		},
+		[api, onSelect],
+	);
 
 	// @terra-test-source styling.components.ui.carousel.keyboard-navigation
-	/**
-	 * Handles arrow-key navigation within the carousel region.
-	 *
-	 * @param event - Captured keyboard event.
-	 *
-	 * @return Nothing; horizontal arrows move the carousel and prevent default.
-	 */
-	function handleCarouselKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
-		if (event.key === 'ArrowLeft') {
-			event.preventDefault();
-			scrollPrev();
-		} else if (event.key === 'ArrowRight') {
-			event.preventDefault();
-			scrollNext();
-		}
-	}
 	// hygiene-ignore single-use -- Keep the keyboard callback memo at this hook position so Carousel preserves handler identity across renders.
-	const onCarouselKeyDown = React.useCallback(handleCarouselKeyDown, [scrollPrev, scrollNext]);
+	const onCarouselKeyDown = React.useCallback(
+		/**
+		 * Handles arrow-key navigation within the carousel region.
+		 *
+		 * @param e - Captured keyboard event.
+		 *
+		 * @return Nothing; horizontal arrows move the carousel and prevent default.
+		 */
+		function handleCarouselKeyDown(e: React.KeyboardEvent<HTMLDivElement>): void {
+			if (e.key === 'ArrowLeft') {
+				e.preventDefault();
+				scrollPrev();
+			} else if (e.key === 'ArrowRight') {
+				e.preventDefault();
+				scrollNext();
+			}
+		},
+		[scrollPrev, scrollNext],
+	);
 	return (
 		<CarouselCtx.Provider
 			value={{
