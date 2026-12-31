@@ -9,7 +9,24 @@ IMPORTS
 
 // API
 import { spawnSync as nodeSpawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+
+/**
+ * Resolves the exact Docs renderer used by builds and browser tests.
+ *
+ * @param projectRoot - Consumer repository root.
+ * @param source - Renderer source override, defaulting to the command environment.
+ *
+ * @returns The selected package directory and whether it is installed rather than local.
+ */
+export function resolveDocsRenderer(projectRoot, source = process.env.STYLING_DOCS_SOURCE) {
+	const localRoot = resolve(projectRoot, '../docs');
+	if (source !== 'published' && existsSync(resolve(localRoot, 'src/site/config/astro.config.mjs'))) return { root: localRoot, published: false };
+	return { root: resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..'), published: true };
+}
 
 // @terra-test-source styling.scripts.docs-site-process.run
 /**

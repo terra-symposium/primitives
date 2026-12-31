@@ -10,7 +10,10 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handleChildExit, handleSpawnErr, registerSignalForwarder, run } from '../../scripts/docs-site-process.mjs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { handleChildExit, handleSpawnErr, registerSignalForwarder, resolveDocsRenderer, run } from '../../scripts/docs-site-process.mjs';
 
 // COMPONENTS
 import { EventEmitter } from 'node:events';
@@ -18,6 +21,24 @@ import { EventEmitter } from 'node:events';
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
+
+test('renderer resolution uses the sibling only when its actual Astro config exists and the source is not explicitly published', () => {
+	const parent = mkdtempSync(join(tmpdir(), 'styling-docs-renderer-'));
+	try {
+		const consumer = join(parent, 'consumer');
+		mkdirSync(consumer);
+		const installed = resolveDocsRenderer(consumer, 'published');
+		assert.equal(installed.published, true);
+		assert.equal(existsSync(join(installed.root, 'package.json')), true);
+		assert.deepEqual(resolveDocsRenderer(consumer, 'local'), installed);
+		mkdirSync(join(parent, 'docs/src/site/config'), { recursive: true });
+		writeFileSync(join(parent, 'docs/src/site/config/astro.config.mjs'), 'export default {};');
+		assert.deepEqual(resolveDocsRenderer(consumer, 'local'), { root: join(parent, 'docs'), published: false });
+		assert.deepEqual(resolveDocsRenderer(consumer, 'published'), installed);
+	} finally {
+		rmSync(parent, { recursive: true, force: true });
+	}
+});
 
 // @terra-test-id styling.scripts.docs-site-process.run
 test('run applies defaults, allows overrides, and returns successful spawn results', () => {

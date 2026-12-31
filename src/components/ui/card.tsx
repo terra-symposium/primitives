@@ -277,14 +277,13 @@ function CardHeaderRender(
 	ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
 	const { className, topRight, variant = 'default', children, ...props } = headerProps;
-	const hasCardAction = React.Children.toArray(children).some(c => React.isValidElement(c) && c.type === CardAction);
 	return (
 		<div
 			data-slot='card-header'
 			ref={ref}
 			className={cn(
 				'group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing)',
-				(topRight || hasCardAction) && 'grid-cols-[minmax(0,1fr)_auto]',
+				(React.Children.toArray(children).some(c => React.isValidElement(c) && c.type === CardAction) || topRight) && 'grid-cols-[minmax(0,1fr)_auto]',
 				topRight && 'gap-2',
 				variant === 'section' && 'border-primary-4 border-b py-(--card-spacing)',
 				cardPadding[React.useContext(CARD_SIZE_CTX)],

@@ -11,10 +11,9 @@ IMPORTS
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
 import { mkdir, readFile, copyFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
-import { handleChildExit, handleSpawnErr, registerSignalForwarder, run as runDocsCommand } from './docs-site-process.mjs';
+import { handleChildExit, handleSpawnErr, registerSignalForwarder, resolveDocsRenderer, run as runDocsCommand } from './docs-site-process.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -24,11 +23,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 await mkdir(resolve(root, 'dist/cache/astro-types'), { recursive: true });
 await mkdir(resolve(root, 'dist/cache/docs/astro-types'), { recursive: true });
 const docs = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).docs ?? {};
-const localDocsRoot = resolve(root, '../docs');
-const docsRoot =
-	process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(resolve(localDocsRoot, 'src/site/config/astro.config.mjs'))
-		? localDocsRoot
-		: resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..');
+const { root: docsRoot, published } = resolveDocsRenderer(root);
 const mode = process.argv[2] ?? 'dev';
 const port = process.argv[3] ?? '2030';
 const env = {
@@ -55,12 +50,12 @@ HELPERS
 //////////////////////////////////////////////////*/
 
 // Build the local Docs source when the sibling repository is available.
-if (docsRoot === localDocsRoot) runDocsCommand('pnpm', ['--dir', docsRoot, 'run', 'build'], { cwd: root, env });
+if (!published) runDocsCommand('pnpm', ['--dir', docsRoot, 'run', 'build'], { cwd: root, env });
 
 // The local Docs compiler preserves .mjs files beside their TS source, while
 // its package build emits TS output under dist/lib/lib. Copy the shared regex
 // module to the relative path expected by that emitted JavaScript.
-if (docsRoot === localDocsRoot) await copyFile(resolve(docsRoot, 'src/lib/regex.mjs'), resolve(docsRoot, 'dist/lib/lib/regex.mjs'));
+if (!published) await copyFile(resolve(docsRoot, 'src/lib/regex.mjs'), resolve(docsRoot, 'dist/lib/lib/regex.mjs'));
 
 // Let Docs refresh the search index and copy content assets before Astro starts.
 // The CLI also renders its standard site with package-specific redirects.

@@ -9,7 +9,10 @@ IMPORTS
 
 // API
 import { expect, test } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { resolveDocsRenderer } from '../../scripts/docs-site-process.mjs';
 
 // TYPES
 import type { Page } from '@playwright/test';
@@ -30,9 +33,8 @@ test.beforeEach(async ({ page, baseURL }) => {
 RENDERER CONTRACT
 //////////////////////////////////////////////////*/
 
-const usesSiblingDocs = process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(new URL('../../../docs/src/site/config/astro.config.mjs', import.meta.url));
-const legacyPublishedDocs =
-	!usesSiblingDocs && (JSON.parse(readFileSync(new URL('../../node_modules/@terra-symposium/docs/package.json', import.meta.url), 'utf8')) as { version: string }).version === '0.6.10';
+const renderer = resolveDocsRenderer(fileURLToPath(new URL('../..', import.meta.url)));
+const legacyPublishedDocs = renderer.published && (JSON.parse(readFileSync(join(renderer.root, 'package.json'), 'utf8')) as { version: string }).version === '0.6.10';
 
 /**
  * Opens an authored view using the renderer version's actual native disclosure.

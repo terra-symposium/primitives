@@ -9,8 +9,9 @@ IMPORTS
 
 // API
 import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { resolveDocsRenderer } from '../scripts/docs-site-process.mjs';
 
 const projectRoot = process.cwd();
 
@@ -26,11 +27,7 @@ export function toStylingAliasEntry(s) {
 	return [s.find, s.replacement];
 }
 
-const localDocsRoot = resolve(projectRoot, '../docs');
-const docsRoot =
-	process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(resolve(localDocsRoot, 'src/site/config/astro.config.mjs'))
-		? localDocsRoot
-		: resolve(dirname(fileURLToPath(import.meta.resolve('@terra-symposium/docs'))), '../../..');
+const { root: docsRoot } = resolveDocsRenderer(projectRoot);
 const docsSiteRoot = resolve(docsRoot, existsSync(resolve(docsRoot, 'src/site/config/astro.config.mjs')) ? 'src/site' : 'site');
 const { default: docsCfg } = await import(/* @vite-ignore */ pathToFileURL(resolve(docsSiteRoot, 'config/astro.config.mjs')).href);
 const configuredAliases = docsCfg.vite?.resolve?.alias ?? [];

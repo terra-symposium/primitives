@@ -33,6 +33,7 @@
 				"config/**/*.{js,mjs,cjs,ts}",
 				"config/styling-docs-astro.d.mts",
 				"config/tailwind.global.config.d.mts",
+				"scripts/docs-site-process.d.mts",
 				"scripts/powerpoint-template.d.mts",
 				"scripts/test-report.d.mts"
 			],

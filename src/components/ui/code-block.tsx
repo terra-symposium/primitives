@@ -229,8 +229,7 @@ const CodeBlockCopyButton = React.forwardRef(
 	 * @return Copy button.
 	 */
 	function CodeBlockCopyButtonRender({ value: val, className, ...props }: CodeBlockCopyButtonProps, ref: React.ForwardedRef<HTMLButtonElement>): React.JSX.Element {
-		const blockVariant = React.useContext(CodeBlockVariantCtx);
-		const color = /^(primary|secondary|gray|destructive|success|caution)/.exec(blockVariant)?.[1] ?? 'gray';
+		const color = /^(primary|secondary|gray|destructive|success|caution)/.exec(React.useContext(CodeBlockVariantCtx))?.[1] ?? 'gray';
 		const [copied, setCopied] = React.useState(false);
 		const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
