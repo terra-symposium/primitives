@@ -194,18 +194,43 @@ async function interact(page: Page, p: Locator, route: (typeof ROUTES)[number], 
 				mobile = width < 768;
 			if (mobile) {
 				const dialog = page.getByRole('dialog', { name: 'Sidebar', exact: true });
+				const overlay = page.locator('div[data-state=open][class*="bg-black/80"][class*="inset-0"]');
 				await expect(state).toHaveText('Sidebar closed');
 				await trigger.click();
 				await expect(dialog).toBeVisible();
 				await expect(dialog.getByText('Navigation', { exact: true })).toBeVisible();
+				await expect(dialog).toHaveCSS('animation-duration', '0.15s');
+				await expect(dialog).toHaveCSS('transition-duration', '0.15s');
+				/**
+				 * Checks focus remains inside the actual modal navigation while it is open.
+				 *
+				 * @param panel - The rendered sidebar dialog.
+				 *
+				 * @return Whether the panel contains browser focus.
+				 */
+				function hasSidebarFocus(panel: Element): boolean {
+					return panel.contains(document.activeElement);
+				}
+				expect(await dialog.evaluate(hasSidebarFocus)).toBe(true);
 				await testInfo.attach('sidebar open', { body: await page.screenshot(), contentType: 'image/png' });
 				await page.keyboard.press('Escape');
 				await expect(dialog).not.toBeVisible();
 				await expect(state).toHaveText('Sidebar closed');
-				await trigger.click();
+				await expect(trigger).toBeFocused();
+				await page.emulateMedia({ reducedMotion: 'reduce' });
+				await page.keyboard.press('Enter');
 				await expect(dialog).toBeVisible();
+				await expect(dialog).toHaveCSS('animation-name', 'none');
+				await expect(dialog).toHaveCSS('transition-property', 'none');
+				await expect(overlay).toHaveCount(1);
+				await expect(overlay).toHaveCSS('animation-name', 'none');
+				await expect(overlay).toHaveCSS('transition-property', 'none');
+				expect(await dialog.evaluate(hasSidebarFocus)).toBe(true);
 				await page.keyboard.press('Escape');
 				await expect(dialog).not.toBeVisible();
+				await expect(state).toHaveText('Sidebar closed');
+				await expect(trigger).toBeFocused();
+				await page.emulateMedia({ reducedMotion: 'no-preference' });
 			} else {
 				const nav = p.getByText('Navigation', { exact: true }),
 					panel = nav.locator('xpath=ancestor::*[@data-sidebar="sidebar"]');

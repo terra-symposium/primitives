@@ -69,7 +69,7 @@ const SheetOverlay = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Ove
 /**
  * Renders the positioned panel and its built-in close affordance.
  *
- * @param attrs - Dialog attributes, edge placement, variant, and children.
+ * @param attrs - Dialog attributes, edge placement, variant, overlay class, and children.
  * @param ref - Forwarded reference to the dialog panel.
  *
  * @return A portal dialog panel with overlay and close control.
@@ -78,13 +78,14 @@ function SheetContentRender(
 	attrs: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
 		side?: 'top' | 'bottom' | 'left' | 'right';
 		variant?: SurfaceVariant;
+		overlayClassName?: string;
 	},
 	ref: React.ForwardedRef<React.ElementRef<typeof SheetPrimitive.Content>>,
 ): React.JSX.Element {
-	const { side = 'right', variant = 'primary-outline', className, children, ...otherAttrs } = attrs;
+	const { side = 'right', variant = 'primary-outline', className, overlayClassName, children, ...otherAttrs } = attrs;
 	return (
 		<SheetPortal>
-			<SheetOverlay />
+			<SheetOverlay className={overlayClassName} />
 			<SheetPrimitive.Content
 				ref={ref}
 				className={cn(
@@ -118,6 +119,7 @@ const SheetContent = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
 		side?: 'top' | 'bottom' | 'left' | 'right';
 		variant?: SurfaceVariant;
+		overlayClassName?: string;
 	}
 >(SheetContentRender);
 

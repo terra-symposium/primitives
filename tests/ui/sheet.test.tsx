@@ -10,6 +10,7 @@ IMPORTS
 // API
 import { propsOf, renderForwarded } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'node:test';
 
@@ -67,6 +68,33 @@ it('composes the portal, overlay, edge placement, surface variant, and close aff
 	const [panelCopy, close] = React.Children.toArray(propsOf(content).children) as React.ReactElement<ElementProps>[];
 	assert.equal(panelCopy, 'Settings');
 	assert.equal(close.props['aria-label'], 'Close sheet');
+});
+
+it('merges native fast mobile-sidebar motion without changing other Sheet durations', () => {
+	const sidebar = readFileSync(new URL('../../src/components/ui/sidebar.tsx', import.meta.url), 'utf8');
+	const mobileSidebar = sidebar.match(/if \(isMobile\) \{[\s\S]*?<SheetContent[\s\S]*?className='([^']+)'/u)?.[1];
+	assert.ok(mobileSidebar);
+	const mobileOverlayClass = sidebar.match(/if \(isMobile\) \{[\s\S]*?<SheetContent[\s\S]*?overlayClassName='([^']+)'/u)?.[1];
+	assert.ok(mobileOverlayClass);
+	const [mobileOverlay, mobileContent] = propsOf(renderForwarded(SheetContent, { side: 'left', className: mobileSidebar, overlayClassName: mobileOverlayClass }))
+		.children as React.ReactElement<ElementProps>[];
+	const mobileClass = String(propsOf(mobileContent).className);
+	assert.match(mobileClass, /data-\[state=open\]:duration-150/u);
+	assert.match(mobileClass, /data-\[state=closed\]:duration-150/u);
+	assert.match(mobileClass, /motion-reduce:!animate-none/u);
+	assert.match(mobileClass, /motion-reduce:!transition-none/u);
+	assert.doesNotMatch(mobileClass, /data-\[state=open\]:duration-500|data-\[state=closed\]:duration-300/u);
+	const mobileOverlayMergedClass = String(renderForwarded(mobileOverlay.type, propsOf(mobileOverlay)).props.className);
+	assert.match(mobileOverlayMergedClass, /motion-reduce:!animate-none/u);
+	assert.match(mobileOverlayMergedClass, /motion-reduce:!transition-none/u);
+	assert.equal(propsOf(mobileContent).overlayClassName, undefined);
+
+	const [defaultOverlay, defaultContent] = propsOf(renderForwarded(SheetContent, {})).children as React.ReactElement<ElementProps>[];
+	const defaultOverlayClass = String(renderForwarded(defaultOverlay.type, propsOf(defaultOverlay)).props.className);
+	assert.doesNotMatch(defaultOverlayClass, /motion-reduce:!animate-none/u);
+	const defaultClass = String(propsOf(defaultContent).className);
+	assert.match(defaultClass, /data-\[state=open\]:duration-500/u);
+	assert.match(defaultClass, /data-\[state=closed\]:duration-300/u);
 });
 
 // @terra-test-id styling.components.ui.sheet.header

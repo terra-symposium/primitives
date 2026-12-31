@@ -71,6 +71,15 @@ type SidebarMenuActionProps = React.ComponentProps<'button'> & {
 	showOnHover?: boolean;
 };
 
+/**
+ * Internal controls for the native mobile Sheet. The public sidebar hook retains
+ * its existing state and control contract.
+ */
+type SidebarInternalCtxProps = SidebarCtxProps & {
+	toggleSidebarFromTrigger: (opener: HTMLButtonElement) => void;
+	restoreMobileTriggerFocus: (event: Event) => void;
+};
+
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
@@ -82,7 +91,7 @@ const SIDEBAR_PADDING = 'p-4';
 CONTEXT
 //////////////////////////////////////////////////*/
 
-const SidebarCtx = React.createContext<SidebarCtxProps | null>(null);
+const SidebarCtx = React.createContext<SidebarInternalCtxProps | null>(null);
 
 /**
  * Shared hook for accessing the current sidebar context.
@@ -91,10 +100,19 @@ const SidebarCtx = React.createContext<SidebarCtxProps | null>(null);
  *
  * @throws If used outside of a mounted `SidebarProvider`.
  */
-function useSidebar(): SidebarCtxProps {
+function useSidebarCtx(): SidebarInternalCtxProps {
 	const ctx = React.useContext(SidebarCtx);
 	if (!ctx) throw new Error('useSidebar must be used within a SidebarProvider.');
 	return ctx;
+}
+
+/**
+ * Exposes the public responsive sidebar state and controls.
+ *
+ * @return Current sidebar context values and helpers.
+ */
+function useSidebar(): SidebarCtxProps {
+	return useSidebarCtx();
 }
 
 /*//////////////////////////////////////////////////
@@ -151,7 +169,21 @@ function SidebarProviderRender(
 		return removeMobileBreakpointListener;
 	}
 	React.useEffect(subscribeToMobileBreakpoint, []);
-	const [openMobile, setOpenMobile] = React.useState(false);
+	const [openMobile, setMobileOpen] = React.useState(false);
+	const mobileOpener = React.useRef<HTMLButtonElement | null>(null);
+	const mobileOpenRequested = React.useRef(false);
+	// hygiene-ignore single-use -- Preserve the stable public mobile setter while clearing an opener only for a new programmatic opening.
+	/**
+	 * Updates mobile state without treating a programmatic opening as a trigger click.
+	 *
+	 * @param next - The requested mobile drawer state.
+	 */
+	function applyMobileOpenState(next: boolean): void {
+		if (next && !mobileOpenRequested.current) mobileOpener.current = null;
+		mobileOpenRequested.current = next;
+		setMobileOpen(next);
+	}
+	const setOpenMobile = React.useCallback(applyMobileOpenState, []);
 	const [_open, _setOpen] = React.useState(defaultOpen);
 	const open = openProp ?? _open;
 
@@ -189,10 +221,47 @@ function SidebarProviderRender(
 	 * Toggles the mobile drawer or desktop sidebar according to the viewport.
 	 */
 	function toggleSidebarState(): void {
-		if (isMobile) setOpenMobile(invertSidebarOpenState);
+		if (isMobile) setOpenMobile(!mobileOpenRequested.current);
 		else setOpen(invertSidebarOpenState);
 	}
 	const toggleSidebar = React.useCallback(toggleSidebarState, [isMobile, setOpen, setOpenMobile]);
+
+	// hygiene-ignore single-use -- Capture the exact trigger in the event handler before native modal focus moves inside the Sheet.
+	/**
+	 * Toggles from the real SidebarTrigger, recording an opener only on a mobile opening.
+	 *
+	 * @param opener - The actual button that activated the sidebar.
+	 */
+	function toggleFromTrigger(opener: HTMLButtonElement): void {
+		if (isMobile && !mobileOpenRequested.current) {
+			mobileOpener.current = opener.isConnected ? opener : null;
+			mobileOpenRequested.current = true;
+			setMobileOpen(true);
+		} else toggleSidebar();
+	}
+	const toggleSidebarFromTrigger = React.useCallback(toggleFromTrigger, [isMobile, toggleSidebar]);
+
+	// hygiene-ignore single-use -- Native Sheet close-auto-focus invokes this stable provider-owned callback when its modal focus scope unmounts.
+	/**
+	 * Restores focus to the actual mobile opener after a native Sheet closes.
+	 * A detached opener, desktop breakpoint or intervening focus keeps the native fallback.
+	 *
+	 * @param event - The cancelable native close-auto-focus event.
+	 */
+	function restoreMobileFocus(event: Event): void {
+		const opener = mobileOpener.current;
+		const doc = opener?.ownerDocument;
+		// A delayed close event from an older opening must not consume a newly opened drawer's trigger.
+		if (mobileOpenRequested.current && doc?.defaultView && doc.defaultView.innerWidth < MOBILE_BREAKPOINT) return;
+		mobileOpener.current = null;
+		if (event.defaultPrevented || !opener?.isConnected || opener.disabled || opener.getAttribute('aria-disabled') === 'true' || !doc?.defaultView || doc.defaultView.innerWidth >= MOBILE_BREAKPOINT)
+			return;
+		const active = doc.activeElement;
+		if (active && active !== doc.body && active !== doc.documentElement && active !== opener) return;
+		if (active !== opener) opener.focus({ preventScroll: true });
+		if (doc.activeElement === opener) event.preventDefault();
+	}
+	const restoreMobileTriggerFocus = React.useCallback(restoreMobileFocus, []);
 
 	// SCROLL EFFECTS
 	// adds keyboard shortcut
@@ -234,7 +303,7 @@ function SidebarProviderRender(
 	 *
 	 * @return Current state, mobile status, and control methods.
 	 */
-	function createSidebarCtxVal(): SidebarCtxProps {
+	function createSidebarCtxVal(): SidebarInternalCtxProps {
 		return {
 			state,
 			open,
@@ -243,10 +312,12 @@ function SidebarProviderRender(
 			openMobile,
 			setOpenMobile,
 			toggleSidebar,
+			toggleSidebarFromTrigger,
+			restoreMobileTriggerFocus,
 		};
 	}
 	// hygiene-ignore single-use -- Keep the sidebar context memo at this hook position and preserve its value identity between renders.
-	const ctxVal = React.useMemo(createSidebarCtxVal, [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]);
+	const ctxVal = React.useMemo(createSidebarCtxVal, [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, toggleSidebarFromTrigger, restoreMobileTriggerFocus]);
 	return (
 		<SidebarCtx.Provider value={ctxVal}>
 			<TooltipProvider delayDuration={0}>
@@ -296,7 +367,7 @@ function SidebarRender(sidebarProps: SidebarProps, ref: React.ForwardedRef<HTMLD
 	const { side = 'left', sticky: _sticky = false, variant = 'sidebar', collapsible = 'offcanvas', className, children, ...props } = sidebarProps;
 
 	// PREP
-	const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+	const { isMobile, state, openMobile, setOpenMobile, restoreMobileTriggerFocus } = useSidebarCtx();
 
 	// RENDER
 	// collapsed
@@ -314,9 +385,11 @@ function SidebarRender(sidebarProps: SidebarProps, ref: React.ForwardedRef<HTMLD
 				<SheetContent
 					data-sidebar='sidebar'
 					data-mobile='true'
-					className='w-[--sidebar-width] border-primary-6 bg-primary-2 p-0 text-primary-12 print:hidden [&>button]:hidden'
+					className='w-[--sidebar-width] border-primary-6 bg-primary-2 p-0 text-primary-12 data-[state=closed]:duration-150 data-[state=open]:duration-150 motion-reduce:!animate-none motion-reduce:!transition-none print:hidden [&>button]:hidden'
 					style={{ '--sidebar-width': '20rem' } as React.CSSProperties}
 					side={side}
+					overlayClassName='motion-reduce:!animate-none motion-reduce:!transition-none'
+					onCloseAutoFocus={restoreMobileTriggerFocus}
 				>
 					<SheetHeader className='sr-only'>
 						<SheetTitle>Sidebar</SheetTitle>
@@ -388,13 +461,13 @@ Sidebar.displayName = 'Sidebar';
  *
  * @param event - Click event from the trigger button.
  * @param onClick - Optional click handler supplied by the consumer.
- * @param toggleSidebar - Context action that switches the sidebar state.
+ * @param toggleSidebarFromTrigger - Context action receiving the exact trigger that opened the mobile Sheet.
  *
  * @return Nothing; both actions are performed synchronously.
  */
-function SidebarTriggerClick(event: React.MouseEvent<HTMLButtonElement>, onClick: React.ComponentProps<typeof Button>['onClick'], toggleSidebar: () => void): void {
+function SidebarTriggerClick(event: React.MouseEvent<HTMLButtonElement>, onClick: React.ComponentProps<typeof Button>['onClick'], toggleSidebarFromTrigger: (opener: HTMLButtonElement) => void): void {
 	onClick?.(event);
-	toggleSidebar();
+	toggleSidebarFromTrigger(event.currentTarget);
 }
 
 // hygiene-ignore single-use -- Keep SidebarTriggerRender as a named React component to preserve its identity. TSDoc: Renders the icon trigger with tooltip and sidebar toggle behavior.
@@ -408,7 +481,7 @@ function SidebarTriggerClick(event: React.MouseEvent<HTMLButtonElement>, onClick
  */
 function SidebarTriggerRender(triggerProps: React.ComponentProps<typeof Button>, ref: React.ForwardedRef<React.ElementRef<typeof Button>>): React.JSX.Element {
 	const { className, onClick, ...props } = triggerProps;
-	const { toggleSidebar } = useSidebar();
+	const { toggleSidebarFromTrigger } = useSidebarCtx();
 	// hygiene-ignore single-use -- Keep handleClick as a named declaration so its authored TSDoc stays attached. TSDoc: Forwards the trigger click and then toggles the sidebar.
 	/**
 	 * Forwards the trigger click and then toggles the sidebar.
@@ -416,7 +489,7 @@ function SidebarTriggerRender(triggerProps: React.ComponentProps<typeof Button>,
 	 * @param e - Click event from the trigger button.
 	 */
 	function handleClick(e: React.MouseEvent<HTMLButtonElement>): void {
-		SidebarTriggerClick(e, onClick, toggleSidebar);
+		SidebarTriggerClick(e, onClick, toggleSidebarFromTrigger);
 	}
 	return (
 		<TextTooltip content='Toggle Sidebar (⌘B)'>
