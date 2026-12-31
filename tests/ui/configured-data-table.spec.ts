@@ -187,3 +187,50 @@ test('reordering is disabled for paginated or server supplied subsets', async ({
 	await page.goto('/browser-test/server-data-table/');
 	await expect(page.getByRole('button', { name: 'Move s1', exact: true })).toBeDisabled();
 });
+
+// @terra-test-id styling.components.configured-data-table.reorder.touch-and-click
+test.describe('single-pointer ordering without dragging', () => {
+	test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+	test('native grip tap opens accessible directional controls and saves stable keys', async ({ page }) => {
+		await page.goto('/browser-test/reorder-table-bare/');
+		const grip = page.getByRole('button', { name: 'Move Record 1', exact: true });
+		const moves = page.getByRole('button', { name: /^Move Record [1-5]$/u });
+		await grip.tap();
+		const choices = page.getByRole('dialog', { name: 'Reorder Record 1' });
+		await expect(choices).toBeVisible();
+		await expect(grip).toHaveAttribute('aria-expanded', 'true');
+		await expect(choices.getByRole('button', { name: 'Move up' })).toBeDisabled();
+		await choices.getByRole('button', { name: 'Move down' }).tap();
+		await expect(choices).toBeHidden();
+		await expect(moves.first()).toHaveAttribute('aria-label', 'Move Record 2');
+		await grip.tap();
+		await expect(choices.getByRole('button', { name: 'Move up' })).toBeEnabled();
+		await choices.getByRole('button', { name: 'Move up' }).tap();
+		await expect(moves.first()).toHaveAttribute('aria-label', 'Move Record 1');
+		await page.getByRole('button', { name: 'Move Record 5', exact: true }).tap();
+		const lastChoices = page.getByRole('dialog', { name: 'Reorder Record 5' });
+		await expect(lastChoices.getByRole('button', { name: 'Move down' })).toBeDisabled();
+		await lastChoices.getByRole('button', { name: 'Move up' }).tap();
+		await page.getByRole('button', { name: 'Save' }).tap();
+		await expect(page.getByTestId('saved-order')).toHaveText('r1,r2,r3,r5,r4');
+	});
+});
+
+// @terra-test-id styling.components.configured-data-table.reorder.keyboard-menu
+test('keyboard opens, dismisses and selects non-drag ordering controls', async ({ page }) => {
+	await page.goto('/browser-test/reorder-table/');
+	const grip = page.getByRole('button', { name: 'Move r1', exact: true });
+	const choices = page.getByRole('dialog', { name: 'Reorder r1' });
+	await grip.focus();
+	await page.keyboard.press('Enter');
+	await expect(choices).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(choices).toBeHidden();
+	await expect(grip).toBeFocused();
+	await page.keyboard.press('Space');
+	await expect(choices.getByRole('button', { name: 'Move down' })).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(choices).toBeHidden();
+	await expect(page.getByRole('button', { name: /^Move r[1-5]$/u }).first()).toHaveAttribute('aria-label', 'Move r2');
+});

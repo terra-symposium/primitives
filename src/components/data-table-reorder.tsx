@@ -12,8 +12,9 @@ import { useState } from 'react';
 import { cn } from '../lib/cn.js';
 
 // COMPONENTS
-import { Draggable } from '@carbon/icons-react';
+import { ArrowDown, ArrowUp, Draggable } from '@carbon/icons-react';
 import { Button } from './ui/button.js';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover.js';
 
 // TYPES
 import type { HTMLAttributes, JSX, Key } from 'react';
@@ -106,38 +107,86 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
- * Renders the shared native drag handle with an equivalent keyboard operation.
+ * Renders the shared native drag handle with equivalent click, touch and keyboard operations.
  *
  * @param rowKey - Stable row identity.
  * @param label - Optional human-readable row name for assistive technology.
  * @param disabled - Whether the current row list permits ordering.
+ * @param canMoveUp - Whether a preceding row is available.
+ * @param canMoveDown - Whether a following row is available.
  * @param onMove - Moves the row by one position in the controlled list.
  *
- * @return Accessible draggable button.
+ * @return Accessible draggable button with click-triggered ordering controls.
  */
-export function DataTableReorderHandle({ rowKey, label, disabled = false, onMove }: { rowKey: Key; label?: string; disabled?: boolean; onMove: (direction: -1 | 1) => void }): JSX.Element {
+export function DataTableReorderHandle({
+	rowKey,
+	label,
+	disabled = false,
+	canMoveUp = true,
+	canMoveDown = true,
+	onMove,
+}: {
+	rowKey: Key;
+	label?: string;
+	disabled?: boolean;
+	canMoveUp?: boolean;
+	canMoveDown?: boolean;
+	onMove: (direction: -1 | 1) => void;
+}): JSX.Element {
+	const [open, setOpen] = useState(false);
+	const rowLabel = label ?? String(rowKey);
+	const canMove = !disabled && (canMoveUp || canMoveDown);
+
+	/**
+	 * Performs a permitted one-position move and closes the alternative controls.
+	 *
+	 * @param direction - Previous or next position.
+	 */
+	function move(direction: -1 | 1): void {
+		if (!canMove || (direction === -1 ? !canMoveUp : !canMoveDown)) return;
+		setOpen(false);
+		onMove(direction);
+	}
+
 	return (
-		<Button
-			type='button'
-			variant='gray-ghost'
-			size='icon-sm'
-			disabled={disabled}
-			draggable={!disabled}
-			aria-label={`Move ${label ?? String(rowKey)}`}
-			aria-keyshortcuts='Alt+ArrowUp Alt+ArrowDown'
-			title={disabled ? 'Show the complete list to reorder rows' : 'Drag to reorder, or press Alt+Up/Down'}
-			className='cursor-grab active:cursor-grabbing'
-			onDragStart={e => {
-				e.dataTransfer.effectAllowed = 'move';
-				e.dataTransfer.setData('text/plain', String(rowKey));
-			}}
-			onKeyDown={e => {
-				if (disabled || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-				e.preventDefault();
-				onMove(e.key === 'ArrowUp' ? -1 : 1);
-			}}
-		>
-			<Draggable aria-hidden='true' />
-		</Button>
+		<Popover open={open && canMove} onOpenChange={setOpen}>
+			<PopoverTrigger asChild>
+				<Button
+					type='button'
+					variant='gray-ghost'
+					size='icon-sm'
+					disabled={!canMove}
+					draggable={canMove}
+					aria-label={`Move ${rowLabel}`}
+					aria-keyshortcuts='Alt+ArrowUp Alt+ArrowDown'
+					title={canMove ? 'Drag, click or press Alt+Up/Down to reorder' : 'Reordering unavailable for this row'}
+					className='cursor-grab active:cursor-grabbing'
+					onDragStart={e => {
+						setOpen(false);
+						e.dataTransfer.effectAllowed = 'move';
+						e.dataTransfer.setData('text/plain', String(rowKey));
+					}}
+					onKeyDown={e => {
+						if (!canMove || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+						e.preventDefault();
+						move(e.key === 'ArrowUp' ? -1 : 1);
+					}}
+				>
+					<Draggable aria-hidden='true' />
+				</Button>
+			</PopoverTrigger>
+			<PopoverContent align='start' aria-label={`Reorder ${rowLabel}`}>
+				<div className='flex flex-col items-stretch'>
+					<Button type='button' variant='gray-ghost' size='sm' disabled={!canMoveUp} onClick={() => move(-1)}>
+						<ArrowUp aria-hidden='true' />
+						Move up
+					</Button>
+					<Button type='button' variant='gray-ghost' size='sm' disabled={!canMoveDown} onClick={() => move(1)}>
+						<ArrowDown aria-hidden='true' />
+						Move down
+					</Button>
+				</div>
+			</PopoverContent>
+		</Popover>
 	);
 }

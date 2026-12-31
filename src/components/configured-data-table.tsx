@@ -343,6 +343,8 @@ export function ConfiguredDataTable<Row extends object>({
 					rowKey={rowKey(row)}
 					label={reorderLabel?.(row)}
 					disabled={!reorderEnabled}
+					canMoveUp={reorderEnabled && rowKey(row) !== rowKey(draft[0]!)}
+					canMoveDown={reorderEnabled && rowKey(row) !== rowKey(draft[draft.length - 1]!)}
 					onMove={direction => {
 						const tgt = draft[draft.findIndex(item => rowKey(item) === rowKey(row)) + direction];
 						if (tgt) reorderRows(rowKey(row), rowKey(tgt), direction === -1 ? 'before' : 'after');
