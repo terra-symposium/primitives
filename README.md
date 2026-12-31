@@ -68,7 +68,7 @@ export function Example() {
 }
 ```
 
-`hueStyle` supplies an initial palette for server-rendered content, and `applyHue` updates it at runtime. The `./ui` entry point exports shared primitives, compositions, variants, and types. The full live catalog and component references are in the [Components guide](docs/styling/1-styling/2-components.mdx); see the [Hue guide](docs/styling/1-styling/1-hue.mdx) for scoped palettes.
+`hueStyle` supplies an initial palette for server-rendered content, and `applyHue` updates it at runtime. The `./ui` entry point exports shared primitives, compositions, variants, and types. The full live catalog and component references are in the [Components guide](docs/0-styling/1-colouring/2-components.mdx); see the [Hue guide](docs/0-styling/1-colouring/1-hue.mdx) for scoped palettes.
 
 Most applications can use the prebuilt stylesheet. If the host compiles additional Styling classes with Tailwind, it can extend its configuration with the optional preset:
 

@@ -4,5 +4,5 @@
 		"noEmit": true,
 		"rootDir": ".."
 	},
-	"include": ["../docs/styling/1-styling/**/*.tsx", "../docs/styling/1-styling/**/*.ts", "./docs-env.d.ts"]
+	"include": ["../docs/0-styling/**/*.tsx", "../docs/0-styling/**/*.ts", "./docs-env.d.ts"]
 }

@@ -71,7 +71,7 @@ Run `terra-docs-auth migrate --yes` from the consumer project before accepting r
 
 Shared Better Auth setup for independent Terra applications. Each host supplies its own database, trusted origins, session secret, email delivery and OAuth client credentials. Google and Microsoft are discovered from the host's environment by default. Register the host's exact callback URLs with its identity providers. The shared library owns password hashing, sessions, account linking and MFA.
 
-Existing Docs handoff functions remain available for deployments that explicitly choose the Website broker. Independent applications use local social mode and their own provider credentials. See the [independent social sign-in skill](../../docs/styling/1-styling/6-authentication/_SKILL.md).
+Existing Docs handoff functions remain available for deployments that explicitly choose the Website broker. Independent applications use local social mode and their own provider credentials. See the [independent social sign-in skill](../../docs/0-styling/3-components/6-authentication/_SKILL.md).
 
 The `@terra-symposium/auth/ui` entry point exports the shared Terra form layout, feedback, stage links, fields, six-slot code input, social provider row, and submit button with the Styling package's loading indicator. Pass the active request state to `AuthSocialButtons` and `AuthSubmitButton` so provider redirects and form submissions show the same busy state in each app.
 

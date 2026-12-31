@@ -95,7 +95,7 @@
 			"tests/tooling/hygiene-runner.test.mjs",
 			"tests/tooling/preview-server.test.ts"
 		],
-		"clientRoots": ["site/src", "docs/styling/1-styling"]
+		"clientRoots": ["site/src", "docs/0-styling"]
 	},
 	"github": {
 		"repositories": ["Terra-Symposium/styling"]

@@ -29,7 +29,7 @@ test('moves browser focus to DayPicker’s automatically focused day after hydra
 // @terra-test-id styling.components.ui.calendar.embedded-narrow
 test('calendar preview fits the narrow Docs surface without clipping a weekday', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 900 });
-	await page.goto('/styling/1-styling/2-components/calendar/');
+	await page.goto('/0-styling/1-colouring/2-components/calendar/');
 	const preview = page.locator('aside[data-docs-aside="example"]');
 	await expect(preview).toBeVisible();
 	const weekdays = preview.getByRole('columnheader', { includeHidden: true });

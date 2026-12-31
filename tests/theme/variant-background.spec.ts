@@ -23,7 +23,7 @@ TESTS
 // @terra-test-id styling.docs.variants.render
 
 test('published variant guide renders both complete color and treatment matrices', async ({ page }, testInfo) => {
-	await page.goto('/styling/1-styling/1-hue/');
+	await page.goto('/0-styling/1-colouring/1-hue/');
 
 	await expect(
 		page.getByText('The colour matrix is a visual index of supported combinations. Each row is a color; each column is a treatment. The examples show the real button and card components.'),

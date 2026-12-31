@@ -18,7 +18,7 @@ TESTS
 test('shared error dispatch announces readable feedback and can be dismissed in both themes', async ({ page }) => {
 	for (const colorScheme of ['light', 'dark'] as const) {
 		await page.emulateMedia({ colorScheme });
-		await page.goto('/styling/1-styling/2-components/toaster/');
+		await page.goto('/0-styling/1-colouring/2-components/toaster/');
 		const trigger = page.getByRole('button', { name: 'Show error toast' });
 		await expect(trigger).toBeVisible();
 		await expect.poll(() => trigger.evaluate(el => el.closest('astro-island')?.hasAttribute('ssr') ?? false)).toBe(false);
