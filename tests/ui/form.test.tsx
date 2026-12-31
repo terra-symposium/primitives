@@ -99,6 +99,6 @@ test('form field wrappers connect labels, controls, descriptions, and fallback f
 	assert.equal((markup.match(/<form(?:\s|>)/gu) ?? []).length, 1);
 	assert.match(markup, new RegExp(`<label[^>]* for="${inputId}"[^>]*>Email<\\/label>`, 'u'));
 	assert.match(markup, new RegExp(`<input[^>]*id="${inputId}"[^>]*aria-describedby="${inputId.replace(/-form-item$/u, '')}-form-item-description"[^>]*aria-invalid="false"`, 'u'));
-	assert.match(markup, /<p id="[^"]+-form-item-description"[^>]*>Used for account updates\.<\/p>/u);
+	assert.match(markup, /<p id="[^"]+-form-item-description"[^>]*class="[^"]*text-primary-11[^"]*"[^>]*>Used for account updates\.<\/p>/u);
 	assert.match(markup, /<p id="[^"]+-form-item-message" role="alert" aria-live="polite"[^>]*>Fallback error<\/p>/u);
 });

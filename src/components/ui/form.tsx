@@ -171,7 +171,7 @@ const FormControl = React.forwardRef<React.ElementRef<typeof Slot>, React.Compon
 function FormDescRender(attrs: React.HTMLAttributes<HTMLParagraphElement>, ref: React.ForwardedRef<HTMLParagraphElement>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
 	const { formDescriptionId: formDescId } = useFormField();
-	return <p ref={ref} id={formDescId} className={cn('text-sm text-primary-9', className)} {...otherAttrs} />;
+	return <p ref={ref} id={formDescId} className={cn('text-sm text-primary-11', className)} {...otherAttrs} />;
 }
 const FormDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(FormDescRender);
 

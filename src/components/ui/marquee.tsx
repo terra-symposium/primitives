@@ -264,7 +264,11 @@ export function Marquee({
 					)}
 					data-marquee-track='true'
 					style={{
-						animation: `styling-marquee-slide ${speed}ms ${delay - (randomizeDelay ? (randomOffsets[i] ?? 0) : (((i * 37) % 100) * speed) / 100)}ms ${ease === true ? 'cubic-bezier(0.46,0.03,0.52,0.96)' : ease} infinite`,
+						animationName: 'styling-marquee-slide',
+						animationDuration: `${speed}ms`,
+						animationDelay: `${delay - (randomizeDelay ? (randomOffsets[i] ?? 0) : (((i * 37) % 100) * speed) / 100)}ms`,
+						animationTimingFunction: ease === true ? 'cubic-bezier(0.46,0.03,0.52,0.96)' : ease,
+						animationIterationCount: 'infinite',
 						animationPlayState: heldRow === i ? 'paused' : undefined,
 					}}
 				>
