@@ -1,3 +1,23 @@
+---
+title: Confirm a consequential action
+description: Show a clear confirmation, cancel safely, and close only after success.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A confirmation interrupts work because proceeding has consequences. Give the decision a specific title and explain what the action changes. Use a neutral Cancel and a clearly labelled action, rather than a generic yes/no prompt.
+
+**Delete sample** opens a local-only confirmation. Cancel keeps the sample. Delete shows a short busy state, keeps the overlay open and updates the status on completion. Reset sample restores the preview.
+
 <ComponentReference client:load component='alert-dialog' />
+
+## Confirmation decisions
+
+| State     | Behaviour                         |
+| --------- | --------------------------------- |
+| Waiting   | Focus stays inside the dialog     |
+| Cancel    | Close without applying the change |
+| Pending   | Prevent repeat confirmation       |
+| Completed | Close and report the outcome      |
+
+The root accepts controlled open state. Prevent the action’s default close when awaiting a request and close after success. Preserve cancellation when idle. AlertDialogAction supports a button variant, loading and loadingText; the trigger comes from Radix because Styling does not export an AlertDialogTrigger.

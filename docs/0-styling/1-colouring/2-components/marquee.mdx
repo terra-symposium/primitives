@@ -1,3 +1,14 @@
+---
+title: Pause moving terms
+description: Preview a compact repeated row and pause its motion.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Hover over the repeated row to pause it, or focus and hold the row control. Avoid essential information that can only be read while it moves.
+
 <ComponentReference client:load component='marquee' />
+
+## Integration decision
+
+Use a bounded container and provide a small terms list, separator and duration. The native component offers pauseOnHover and pauseOnClick; give users an enduring static alternative for meaningful content.

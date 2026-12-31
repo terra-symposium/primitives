@@ -1,3 +1,14 @@
+---
+title: Use a visible resize handle
+description: Place the grip in a host-controlled panel layout.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+ResizableGrip is the themed visual separator, not a complete pane-resizing engine. The two illustrative panes show where the shared grip belongs.
+
 <ComponentReference client:load component='resizable' />
+
+## Integration decision
+
+Use with a host-owned resizing library or accessible custom split-pane implementation. The host must own dimensions, keyboard adjustment, pointer movement, bounds and announcements. Dragging this isolated visual grip intentionally does not resize the example.

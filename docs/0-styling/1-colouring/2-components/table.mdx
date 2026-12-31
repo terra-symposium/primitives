@@ -1,3 +1,14 @@
+---
+title: Show semantic tabular records
+description: Render related records with column headers and a caption.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use this primitive when readers compare a small collection of records; the table is semantic HTML. Inspect the caption and column headers. Scroll the containing table locally if available width is insufficient.
+
 <ComponentReference client:load component='table' />
+
+## Integration decision
+
+Use a TableHeader and TableHead for headers, TableBody for rows, TableCell for values, and TableCaption to describe the collection. Use [DataTable](/0-styling/1-colouring/2-components/data-table/) when column definitions and row callbacks are needed; the basic Table does not supply controls or sorting.

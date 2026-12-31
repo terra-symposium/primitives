@@ -1,3 +1,14 @@
+---
+title: Navigate a collection
+description: Choose pages with current-page semantics and safe navigation boundaries.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Select a page number or use Next and Previous. On the first and last pages, the unavailable direction is disabled. The selected page is announced as current.
+
 <ComponentReference client:load component='pagination' />
+
+## Integration decision
+
+Pagination renders navigation; it does not fetch or slice data. Route links can navigate to persisted URLs. This in-memory example intercepts navigation and updates its local page state.

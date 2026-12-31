@@ -1,3 +1,14 @@
+---
+title: Map and submit a form
+description: Validate mapped fields, retain server errors and retry a local action.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Clear Name and submit to see schema validation. Enter a valid name and submit: the local example rejects the first valid submission. Review the field message and retry. The second attempt succeeds; no server is contacted.
+
 <ComponentReference client:load component='mapped-form' />
+
+## Integration decision
+
+The schema validates submitted values. The action can return a general message and keyed field errors; the form preserves values for correction. Keep authorization and durable writes in the real host action.

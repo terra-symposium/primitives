@@ -20,27 +20,52 @@ COMPONENTS
 /**
  * Renders the pagination component example.
  *
- * @param variant - Appearance variant selected in the workbench.
  *
  * @return Renders the example and returns its React element.
  */
-export default function Demo({ variant }: { variant?: string }): React.JSX.Element {
+export default function Demo(): React.JSX.Element {
+	const [page, setPage] = React.useState(1);
 	return (
-		<UI.Pagination>
-			<UI.PaginationContent>
-				<UI.PaginationPrev href='#previous' />
-				<UI.PaginationLink href='#page-1'>1</UI.PaginationLink>
-				<UI.PaginationLink href='#page-2' isActive>
-					2
-				</UI.PaginationLink>
-				<UI.PaginationItem variant={variant as React.ComponentProps<typeof UI.PaginationItem>['variant']} size='sm'>
-					More
-				</UI.PaginationItem>
-				<UI.PaginationNext href='#next' />
-			</UI.PaginationContent>
-		</UI.Pagination>
+		<div className='space-y-2'>
+			<UI.Pagination aria-label='Example pages'>
+				<UI.PaginationContent>
+					<UI.PaginationPrev
+						href='#example-pages'
+						disabled={page === 1}
+						onClick={e => {
+							e.preventDefault();
+							setPage(v => v - 1);
+						}}
+					/>
+					{[1, 2, 3].map(n => (
+						<UI.PaginationLink
+							key={n}
+							href='#example-pages'
+							isActive={page === n}
+							onClick={e => {
+								e.preventDefault();
+								setPage(n);
+							}}
+						>
+							{n}
+						</UI.PaginationLink>
+					))}
+					<UI.PaginationNext
+						href='#example-pages'
+						disabled={page === 3}
+						onClick={e => {
+							e.preventDefault();
+							setPage(v => v + 1);
+						}}
+					/>
+				</UI.PaginationContent>
+			</UI.Pagination>
+			<p role='status' id='example-pages'>
+				Page {page} of 3: {['Acacia', 'Banksia', 'Cedar'][page - 1]}
+			</p>
+		</div>
 	);
 }
 
 export const exampleCode =
-	"import { Pagination, PaginationContent, PaginationPrev, PaginationLink, PaginationItem, PaginationNext } from '@terra-symposium/styling/ui';\n\n<Pagination><PaginationContent><PaginationPrev href='#previous' /><PaginationLink href='#page-1'>1</PaginationLink><PaginationLink href='#page-2' isActive>2</PaginationLink><PaginationItem size='sm'>More</PaginationItem><PaginationNext href='#next' /></PaginationContent></Pagination>";
+	"import * as React from 'react';\n\nimport { Pagination, PaginationContent, PaginationLink, PaginationNext, PaginationPrev } from '@terra-symposium/styling/ui';\n\n\n/**\n * Renders the pagination component example.\n *\n *\n * @return Renders the example and returns its React element.\n */\nexport default function Demo(): React.JSX.Element {\n\tconst [page,setPage] = React.useState(1);\n\treturn <div className='space-y-2'>\n\t\t<Pagination aria-label='Example pages'><PaginationContent>\n\t\t\t<PaginationPrev href='#example-pages' disabled={page===1} onClick={e=>{e.preventDefault();setPage(v=>v-1);}} />\n\t\t\t{[1,2,3].map(n=><PaginationLink key={n} href='#example-pages' isActive={page===n} onClick={e=>{e.preventDefault();setPage(n);}}>{n}</PaginationLink>)}\n\t\t\t<PaginationNext href='#example-pages' disabled={page===3} onClick={e=>{e.preventDefault();setPage(v=>v+1);}} />\n\t\t</PaginationContent></Pagination>\n\t\t<p role='status' id='example-pages'>Page {page} of 3: {['Acacia','Banksia','Cedar'][page-1]}</p>\n\t</div>;\n}";

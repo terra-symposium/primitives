@@ -162,10 +162,11 @@ function titleFromSlug(slug) {
 function describeExport(exported, checker, src) {
 	const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
 	const dec = symbol.valueDeclaration ?? symbol.declarations?.[0] ?? src;
-	const type = checker.getTypeOfSymbolAtLocation(exported, dec);
+	const typeDec = ts.isTypeAliasDeclaration(dec) || ts.isInterfaceDeclaration(dec);
+	const type = typeDec ? checker.getDeclaredTypeOfSymbol(symbol) : checker.getTypeOfSymbolAtLocation(exported, dec);
 	const signatures = type.getCallSignatures();
 	const firstParam = signatures[0]?.getParameters()[0];
-	const propsType = firstParam ? checker.getTypeOfSymbolAtLocation(firstParam, dec) : undefined;
+	const propsType = typeDec ? type : firstParam ? checker.getTypeOfSymbolAtLocation(firstParam, dec) : undefined;
 	const props = [];
 	let defaultOwner = dec;
 	if (ts.isVariableDeclaration(dec) && dec.initializer && ts.isCallExpression(dec.initializer)) {
@@ -180,7 +181,26 @@ function describeExport(exported, checker, src) {
 	}
 	const ownerDefaults = literalDefaults(defaultOwner);
 	if (propsType) {
-		const usefulInherited = new Set(['disabled', 'type', 'name', 'placeholder', 'required', 'readOnly', 'value', 'defaultValue', 'min', 'max', 'step', 'aria-label']);
+		const usefulInherited = new Set([
+			'disabled',
+			'type',
+			'name',
+			'placeholder',
+			'required',
+			'readOnly',
+			'value',
+			'defaultValue',
+			'min',
+			'max',
+			'step',
+			'aria-label',
+			'onChange',
+			'onValueChange',
+			'onOpenChange',
+			'onCheckedChange',
+			'onPressedChange',
+			'onSelect',
+		]);
 		for (const prop of checker.getPropertiesOfType(propsType)) {
 			const propDec = prop.valueDeclaration ?? prop.declarations?.[0] ?? dec;
 			if (!propDec.getSourceFile().fileName.startsWith(join(root, 'src') + sep) && !usefulInherited.has(prop.getName())) continue;
@@ -242,7 +262,7 @@ function describeExport(exported, checker, src) {
 	}
 	return {
 		name: exported.getName(),
-		signature: signatures.length ? signatures.map(fmtSignature).join('\n') : checker.typeToString(type, dec, ts.TypeFormatFlags.NoTruncation),
+		signature: typeDec ? dec.getText() : signatures.length ? signatures.map(fmtSignature).join('\n') : checker.typeToString(type, dec, ts.TypeFormatFlags.NoTruncation),
 		summary: displayParts(exported.getDocumentationComment(checker)) || displayParts(symbol.getDocumentationComment(checker)),
 		tags: exported.getJsDocTags(checker).map(serializeTag),
 		props,

@@ -18,12 +18,17 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
- * Renders the marquee component example.
+ * Renders a moving row of repeated terms.
  *
- * @return Renders the example and returns its React element.
+ * @return A native marquee with hover, pointer, and keyboard pause.
  */
 export default function Demo(): React.JSX.Element {
-	return <UI.Marquee terms={['Featured projects', 'New releases', 'Team updates']} />;
+	return (
+		<div className='w-full overflow-hidden'>
+			<UI.Marquee terms={['Discover', 'Build', 'Review']} duration={2500} pauseOnHover pauseOnClick rows={1} />
+		</div>
+	);
 }
 
-export const exampleCode = "import { Marquee } from '@terra-symposium/styling/ui';\n\n<Marquee terms={['Featured projects', 'New releases', 'Team updates']} />";
+export const exampleCode =
+	"import * as React from 'react';\nimport { Marquee } from '@terra-symposium/styling/ui';\n\nexport default function Demo(): React.JSX.Element {\n return <div className='w-full overflow-hidden'><Marquee terms={['Discover','Build','Review']} duration={2500} pauseOnHover pauseOnClick rows={1} /></div>;\n}";

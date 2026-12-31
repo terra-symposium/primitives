@@ -107,8 +107,6 @@ const APPEARANCE_PROPS = new Set([
 	'align',
 	'placement',
 	'density',
-	'disabled',
-	'loading',
 	'scrollable',
 	'showClose',
 	'showCloseButton',
@@ -116,7 +114,6 @@ const APPEARANCE_PROPS = new Set([
 	'compact',
 	'inset',
 	'fullWidth',
-	'selected',
 	'width',
 	'height',
 	'rows',
@@ -272,7 +269,7 @@ function appearanceOpts(
 		.filter(
 			prop =>
 				!excluded.includes(prop.name) &&
-				!(comp === 'combobox' && prop.name === 'menuTrigger') &&
+				(APPEARANCE_PROPS.has(prop.name) || prop.name === 'selection') &&
 				(prop.choices.length > 0 || (APPEARANCE_PROPS.has(prop.name) && prop.type.includes('boolean')) || (APPEARANCE_PROPS.has(prop.name) && NUMBER_REGEX.test(prop.type))),
 		)
 		.map(prop => {
@@ -531,8 +528,11 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 			numeric: false,
 		});
 	}
-	const [vals, setVals] = React.useState<Record<string, string>>(() => Object.fromEntries(opts.map(opt => [opt.name, opt.initial])));
-	const appearanceProps = Object.fromEntries(opts.map(opt => [opt.name, opt.boolean ? vals[opt.name] === 'true' : opt.numeric ? Number(vals[opt.name]) : vals[opt.name]]));
+	const [overrides, setOverrides] = React.useState<Record<string, string>>({});
+	const vals = Object.fromEntries(opts.map(opt => [opt.name, overrides[opt.name] ?? opt.initial]));
+	const appearanceProps = Object.fromEntries(
+		opts.filter(opt => opt.name in overrides).map(opt => [opt.name, opt.boolean ? vals[opt.name] === 'true' : opt.numeric ? Number(vals[opt.name]) : vals[opt.name]]),
+	);
 	const variant = opts.find(opt => opt.name === 'variant');
 	const variantChoices = variant?.choices ?? [];
 	const [showCopyButtons, setShowCopyButtons] = React.useState(true);
@@ -541,50 +541,22 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 	const [showLineNumbers, setShowLineNumbers] = React.useState(true);
 	const onTgtMemberChange = (member: string): void => {
 		setTgtMember(member);
-		setVals(Object.fromEntries(appearanceOpts(comp, member).map(opt => [opt.name, opt.initial])));
+		setOverrides({});
 	};
 	return (
 		<div className='flow'>
 			<section className='flow' aria-labelledby={referenceOnly ? 'component-api-heading' : 'component-usage-heading'}>
 				{!referenceOnly && (
 					<>
-						<h2 id='component-usage-heading'>Usage</h2>
-						<p>{docs.description}</p>
-						<p>
-							Source:{' '}
-							<a href={`https://github.com/terra-symposium/primitives/blob/main/${docs.source}`}>
-								<code>{docs.source}</code>
-							</a>{' '}
-							{'shadcnUrl' in docs && docs.shadcnUrl && (
-								<a href={docs.shadcnUrl} target='_blank' rel='noreferrer'>
-									shadcn/ui reference
-								</a>
-							)}
-						</p>
-						<p>{componentNotes[comp]}</p>
-						{useWhen?.length || avoid?.length ? (
-							<div className='grid gap-3 sm:grid-cols-2'>
-								{useWhen?.map(g => (
-									<UI.Card key={g} size='sm'>
-										<UI.CardHeader>
-											<UI.CardTitle className='!my-0'>Use when</UI.CardTitle>
-										</UI.CardHeader>
-										<UI.CardContent>{g}</UI.CardContent>
-									</UI.Card>
-								))}
-								{avoid?.map(g => (
-									<UI.Card key={g} size='sm'>
-										<UI.CardHeader>
-											<UI.CardTitle className='!my-0'>Avoid</UI.CardTitle>
-										</UI.CardHeader>
-										<UI.CardContent>{g}</UI.CardContent>
-									</UI.Card>
-								))}
-							</div>
-						) : null}
-						<h3 id='component-example-heading'>Preview</h3>
+						<h2 id='component-example-heading'>Try it</h2>
 						<aside className='block my-0 flow-root' data-docs-aside='example'>
 							<p className='title'>Interactive example</p>
+							<p>Try the authored example first. Appearance controls override only the chosen visual property; the Code tab retains the original executable snippet.</p>
+							{Object.keys(overrides).length > 0 && (
+								<UI.Button variant='gray-ghost' size='sm' onClick={() => setOverrides({})}>
+									Reset appearance
+								</UI.Button>
+							)}
 							<div className='grid gap-4'>
 								<div className={CONTROL_GRID_CLASS}>
 									{!isCodeBlock && <DemoSelect label='Component part' value={tgtMember} choices={tgtChoices} onChange={onTgtMemberChange} />}
@@ -592,9 +564,9 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 										? (appearanceControls({
 												choices: variantChoices,
 												value: vals.variant!,
-												onChange: val => setVals(curr => ({ ...curr, variant: val })),
+												onChange: val => setOverrides(curr => ({ ...curr, variant: val })),
 												label: 'Variant',
-											}) ?? <DemoSelect label='Variant' value={vals.variant!} choices={variantChoices} onChange={val => setVals(curr => ({ ...curr, variant: val }))} />)
+											}) ?? <DemoSelect label='Variant' value={vals.variant!} choices={variantChoices} onChange={val => setOverrides(curr => ({ ...curr, variant: val }))} />)
 										: null}
 									{opts
 										.filter(opt => opt.name !== 'variant')
@@ -606,14 +578,14 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 													label={label}
 													checked={vals[opt.name] === 'true'}
 													onChange={checked =>
-														setVals(curr => ({
+														setOverrides(curr => ({
 															...curr,
 															[opt.name]: String(checked),
 														}))
 													}
 												/>
 											) : (
-												<DemoSelect key={opt.name} label={label} value={vals[opt.name]!} choices={opt.choices} onChange={val => setVals(curr => ({ ...curr, [opt.name]: val }))} />
+												<DemoSelect key={opt.name} label={label} value={vals[opt.name]!} choices={opt.choices} onChange={val => setOverrides(curr => ({ ...curr, [opt.name]: val }))} />
 											);
 										})}
 									{isCodeBlock && (
@@ -656,23 +628,48 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 										)}
 									</UI.TabsContent>
 									<UI.TabsContent value='code' className='min-w-0 max-w-full overflow-x-auto'>
-										<CopyableCode
-											code={DEMO_REGISTRY[comp].code.replace(new RegExp(`<${tgtMember}(?=[\\s/>])([^>]*?)(\\s*/?)>`, 'g'), (_match, attrs: string, close: string) => {
-												let nextAttrs = attrs;
-												for (const [name, val] of Object.entries(appearanceProps)) {
-													nextAttrs = nextAttrs.replace(new RegExp(`\\s+${name}=(?:'[^']*'|"[^"]*"|\\{[^}]*\\})`, 'g'), '');
-													nextAttrs += ` ${name}=${typeof val === 'boolean' || typeof val === 'number' ? `{${val}}` : `'${String(val).replaceAll("'", "\\'")}'`}`;
-												}
-												return `<${tgtMember}${nextAttrs}${close}>`;
-											})}
-										/>
+										<CopyableCode code={DEMO_REGISTRY[comp].code} />
 									</UI.TabsContent>
 								</UI.Tabs>
 							</div>
 						</aside>
+						<h2 id='component-usage-heading'>Usage</h2>
+						<p>{docs.description}</p>
+						<p>
+							Source:{' '}
+							<a href={`https://github.com/terra-symposium/primitives/blob/main/${docs.source}`}>
+								<code>{docs.source}</code>
+							</a>{' '}
+							{'shadcnUrl' in docs && docs.shadcnUrl && (
+								<a href={docs.shadcnUrl} target='_blank' rel='noreferrer'>
+									shadcn/ui reference
+								</a>
+							)}
+						</p>
+						<p>{componentNotes[comp]}</p>
+						{useWhen?.length || avoid?.length ? (
+							<div className='grid gap-3 sm:grid-cols-2'>
+								{useWhen?.map(g => (
+									<UI.Card key={g} size='sm'>
+										<UI.CardHeader>
+											<UI.CardTitle className='!my-0'>Use when</UI.CardTitle>
+										</UI.CardHeader>
+										<UI.CardContent>{g}</UI.CardContent>
+									</UI.Card>
+								))}
+								{avoid?.map(g => (
+									<UI.Card key={g} size='sm'>
+										<UI.CardHeader>
+											<UI.CardTitle className='!my-0'>Avoid</UI.CardTitle>
+										</UI.CardHeader>
+										<UI.CardContent>{g}</UI.CardContent>
+									</UI.Card>
+								))}
+							</div>
+						) : null}
 					</>
 				)}
-				<h3 id='component-api-heading'>TypeScript API</h3>
+				<h2 id='component-api-heading'>TypeScript API</h2>
 				<UI.DataTable
 					rows={docs.members}
 					rowKey='name'
@@ -682,7 +679,7 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 						{ key: 'signature', label: 'TypeScript signature' },
 					]}
 					renderRow={member => {
-						const props = member.props.filter(prop => !prop.name.startsWith('on') && !NON_DISPLAY_PROPS.has(prop.name));
+						const props = member.props.filter(prop => !NON_DISPLAY_PROPS.has(prop.name));
 						return (
 							<UI.TableRow>
 								<UI.TableCell className='!p-2 align-top'>

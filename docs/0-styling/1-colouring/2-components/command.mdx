@@ -1,3 +1,23 @@
+---
+title: Search and run commands
+description: Filter commands, test empty and disabled states, and run a keyboard selection.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A command palette helps the user find an action when there are many choices. It is a filtered list of commands, not a form select whose value must be submitted later. The query narrows the list and the selected item performs the action.
+
+Type **task** or **new**, use the arrow keys and Enter to choose Create task, then clear the query. Search for an unmatched term to see the empty state. Export report is unavailable and cannot be selected.
+
 <ComponentReference client:load component='command' />
+
+## Build the palette
+
+| Component                 | Responsibility                              |
+| ------------------------- | ------------------------------------------- |
+| CmdInput                  | Search and optional clear action            |
+| CmdList and CmdEmpty      | Results and empty feedback                  |
+| CmdGroup and CmdSeparator | Organise groups of commands                 |
+| CmdItem                   | Unique value, keywords and selection action |
+
+Use Cmd inline as shown, or CmdDialog for an application command palette hosted in a dialog. The open state and any global keyboard shortcut belong to the application; keep a visible way to open it too.

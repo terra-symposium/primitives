@@ -1,3 +1,16 @@
+---
+title: Search and choose an option
+description: Filter options, handle no results and clear a controlled combobox.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Choose a combobox when finding an item matters more than scanning the whole list. Open the field, type New, choose New Zealand, then try a query with no match. Clear restores the unselected state.
+
+The field has a stable Country label; its selected text changes while the label remains the same.
+
 <ComponentReference client:load component='combobox' />
+
+## Integration decision
+
+Keep search and selected value independent. Provide a meaningful empty message and an accessible label. The host can request remote results through the search callback; the component does not fetch them automatically.

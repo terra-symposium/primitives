@@ -1,6 +1,6 @@
 /**
  * docs/0-styling/1-colouring/2-components/_demos/form.tsx
- * Shows the form component in the shared Styling gallery.
+ * Demonstrates the native component in an interactive local example.
  */
 
 /*//////////////////////////////////////////////////
@@ -12,45 +12,68 @@ import { useForm } from 'react-hook-form';
 
 // COMPONENTS
 import * as React from 'react';
-
-// DATA
-import * as UI from '../../../../../src/components/ui/index.js';
+import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage, Input, Button } from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
-// hygiene-ignore single-use -- Keep this named React component boundary in the eager demo registry; stable component identity preserves hook ownership and reconciliation state.
 /**
- * Renders the form component example.
+ * Demonstrates controlled form validation, submission and reset.
  *
- * @return Renders the example and returns its React element.
+ * @return The interactive example as a React element.
  */
-function FormDemo(): React.JSX.Element {
-	const form = useForm<{ name: string }>({ defaultValues: { name: 'Kai' } });
+export default function FormDemo(): React.JSX.Element {
+	const form = useForm<{ name: string }>({ defaultValues: { name: '' } });
+	const [savedName, setSavedName] = React.useState('');
+
 	return (
-		<UI.Form {...form}>
-			<form className={'grid w-full max-w-sm gap-2'} onSubmit={form.handleSubmit(() => {})}>
-				<UI.MappedFormFields
-					fields={[
-						{
-							type: 'input',
-							name: 'name',
-							id: 'component-preview-name',
-							label: 'Name',
-							defaultValue: 'Kai',
-						},
-					]}
-					layout='compact'
+		<Form {...form}>
+			<form
+				noValidate
+				className='grid w-full max-w-sm gap-3'
+				onSubmit={form.handleSubmit(function save(vals: { name: string }): void {
+					setSavedName(vals.name);
+				})}
+			>
+				<FormField
+					control={form.control}
+					name='name'
+					rules={{ required: 'Enter a project name.', minLength: { value: 3, message: 'Use at least three characters.' } }}
+					render={function renderName({ field }) {
+						return (
+							<FormItem>
+								<FormLabel>Project name</FormLabel>
+								<FormControl>
+									<Input {...field} />
+								</FormControl>
+								<FormDescription>Use at least three characters.</FormDescription>
+								<FormMessage />
+							</FormItem>
+						);
+					}}
 				/>
-				<UI.Button size='sm' type='submit'>
-					Save
-				</UI.Button>
+				<div className='flex flex-wrap gap-2'>
+					<Button type='submit' size='sm'>
+						Save
+					</Button>
+					<Button
+						type='button'
+						size='sm'
+						variant='gray-outline'
+						onClick={function reset(): void {
+							form.reset();
+							setSavedName('');
+						}}
+					>
+						Reset
+					</Button>
+				</div>
+				{savedName && <p role='status'>Saved locally: {savedName}</p>}
 			</form>
-		</UI.Form>
+		</Form>
 	);
 }
-export default FormDemo;
 
 export const exampleCode =
-	"import { useForm } from 'react-hook-form';\nimport { Form, MappedFormFields, Button } from '@terra-symposium/styling/ui';\n\nfunction NameForm() {\n  const form = useForm({ defaultValues: { name: 'Kai' } });\n  return <Form {...form}><form onSubmit={form.handleSubmit(() => {})}><MappedFormFields fields={[{ type: 'input', name: 'name', label: 'Name' }]} /><Button type='submit'>Save</Button></form></Form>;\n}";
+	"import { useForm } from 'react-hook-form';\n\nimport * as React from 'react';\nimport { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage, Input, Button } from '@terra-symposium/styling/ui';\n\n\n/**\n * Demonstrates controlled form validation, submission and reset.\n *\n * @return The interactive example as a React element.\n */\nexport default function FormDemo(): React.JSX.Element {\n\tconst form = useForm<{ name: string }>({ defaultValues: { name: '' } });\n\tconst [savedName, setSavedName] = React.useState('');\n\n\treturn (\n\t\t<Form {...form}>\n\t\t\t<form\n\t\t\t\tnoValidate\n\t\t\t\tclassName='grid w-full max-w-sm gap-3'\n\t\t\t\tonSubmit={form.handleSubmit(function save(vals: { name: string }): void {\n\t\t\t\t\tsetSavedName(vals.name);\n\t\t\t\t})}\n\t\t\t>\n\t\t\t\t<FormField\n\t\t\t\t\tcontrol={form.control}\n\t\t\t\t\tname='name'\n\t\t\t\t\trules={{ required: 'Enter a project name.', minLength: { value: 3, message: 'Use at least three characters.' } }}\n\t\t\t\t\trender={function renderName({ field }) {\n\t\t\t\t\t\treturn (\n\t\t\t\t\t\t\t<FormItem>\n\t\t\t\t\t\t\t\t<FormLabel>Project name</FormLabel>\n\t\t\t\t\t\t\t\t<FormControl>\n\t\t\t\t\t\t\t\t\t<Input {...field} />\n\t\t\t\t\t\t\t\t</FormControl>\n\t\t\t\t\t\t\t\t<FormDescription>Use at least three characters.</FormDescription>\n\t\t\t\t\t\t\t\t<FormMessage />\n\t\t\t\t\t\t\t</FormItem>\n\t\t\t\t\t\t);\n\t\t\t\t\t}}\n\t\t\t\t/>\n\t\t\t\t<div className='flex flex-wrap gap-2'>\n\t\t\t\t\t<Button type='submit' size='sm'>\n\t\t\t\t\t\tSave\n\t\t\t\t\t</Button>\n\t\t\t\t\t<Button\n\t\t\t\t\t\ttype='button'\n\t\t\t\t\t\tsize='sm'\n\t\t\t\t\t\tvariant='gray-outline'\n\t\t\t\t\t\tonClick={function reset(): void {\n\t\t\t\t\t\t\tform.reset();\n\t\t\t\t\t\t\tsetSavedName('');\n\t\t\t\t\t\t}}\n\t\t\t\t\t>\n\t\t\t\t\t\tReset\n\t\t\t\t\t</Button>\n\t\t\t\t</div>\n\t\t\t\t{savedName && <p role='status'>Saved locally: {savedName}</p>}\n\t\t\t</form>\n\t\t</Form>\n\t);\n}\n";

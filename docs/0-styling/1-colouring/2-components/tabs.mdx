@@ -1,3 +1,14 @@
+---
+title: Switch between views
+description: Use tab list treatments and selection indicators without losing content.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Select Activity to switch content; use Left and Right while focused on a tab. The workbench changes the list variant, trigger variant and selected treatment.
+
 <ComponentReference client:load component='tabs' />
+
+## Integration decision
+
+Tabs require a matching value on TabsTrigger and TabsContent. Use a controlled value when the selected view belongs to your host. A list can be default, line or dashboard-nav; choose trigger selection none, surface or line independently. A tab is not an ordinary link. Avoid tabs for a linear multi-step form.

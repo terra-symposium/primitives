@@ -101,3 +101,13 @@ test('docs configuration resolves the installed package when a sibling Docs chec
 		rmSync(root, { recursive: true, force: true });
 	}
 });
+
+test('consumer route policy retains moved Primitives leaves without inheriting Docs package redirects', () => {
+	const redirects = config.redirects;
+	assert.equal(Object.keys(redirects).length, 93);
+	assert.equal(redirects['/styling/1-styling/2-components/data-table'], '/0-styling/1-colouring/2-components/data-table');
+	assert.equal(redirects['/styling/1-styling/5-configured-data-table'], '/0-styling/3-components/5-configured-data-table');
+	assert.equal(redirects['/styling/1-styling/0-workflow'], '/0-styling/0-advice/0-agents');
+	assert.ok(Object.keys(redirects).every(route => route.startsWith('/styling/') || route === '/0-consumer/0-installation/0-getting-started'));
+	assert.match(redirects['/0-consumer/0-installation/0-getting-started'], /^https:\/\/github\.com\/terra-symposium\/docs\//u);
+});

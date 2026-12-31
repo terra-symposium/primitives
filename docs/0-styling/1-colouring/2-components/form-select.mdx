@@ -1,3 +1,21 @@
+---
+title: Choose and submit a select option
+description: Compare available, empty and disabled choices and inspect the form value.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+FormSelect supports controlled values, local values or a React Hook Form field. Choose a team, the empty option or a different enabled option, then submit the native form to inspect its value. The unavailable option cannot be selected.
+
 <ComponentReference client:load component='form-select' />
+
+## Integration decision
+
+| State source                 | Configuration             |
+| ---------------------------- | ------------------------- |
+| Local                        | defaultValue              |
+| Controlled                   | value and onValueChange   |
+| React Hook Form              | name inside Form provider |
+| Native form outside provider | name, hidden input        |
+
+Use options for data-driven items or compose FormSelectOpt children. The empty selection remains an empty string in callbacks and native submission. Validate required values at the form and server boundaries.

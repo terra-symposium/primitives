@@ -1,3 +1,16 @@
+---
+title: Change an immediate setting
+description: Use a switch to expose a binary setting and its current state.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Toggle Enable notifications. The switch exposes its checked state immediately. The label should name the setting, not say On or Off itself.
+
+The lower switch intentionally shows an unknown (mixed) state. Provide a boolean checked value for an ordinary setting; do not treat undefined as false.
+
 <ComponentReference client:load component='switch' />
+
+## Integration decision
+
+Use a switch when the change behaves like an immediate setting. The application still owns persistence and must handle a failed update.

@@ -18,28 +18,37 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
- * Renders the table component example.
+ * Renders fictional service requests as native table cells.
  *
- * @return Renders the example and returns its React element.
+ * @return A semantic table with caption, headers and three records.
  */
 export default function Demo(): React.JSX.Element {
 	return (
 		<UI.Table>
+			<UI.TableCaption>Three fictional service requests</UI.TableCaption>
 			<UI.TableHeader>
 				<UI.TableRow>
-					<UI.TableHead>Name</UI.TableHead>
-					<UI.TableHead>Role</UI.TableHead>
+					<UI.TableHead scope='col'>Request</UI.TableHead>
+					<UI.TableHead scope='col'>Owner</UI.TableHead>
+					<UI.TableHead scope='col'>Status</UI.TableHead>
 				</UI.TableRow>
 			</UI.TableHeader>
 			<UI.TableBody>
-				<UI.TableRow>
-					<UI.TableCell>Kai</UI.TableCell>
-					<UI.TableCell>Designer</UI.TableCell>
-				</UI.TableRow>
+				{[
+					['A-01', 'Avery', 'Open'],
+					['A-02', 'Morgan', 'Waiting'],
+					['A-03', 'Sam', 'Closed'],
+				].map(([id, owner, status]) => (
+					<UI.TableRow key={id}>
+						<UI.TableCell>{id}</UI.TableCell>
+						<UI.TableCell>{owner}</UI.TableCell>
+						<UI.TableCell>{status}</UI.TableCell>
+					</UI.TableRow>
+				))}
 			</UI.TableBody>
 		</UI.Table>
 	);
 }
 
 export const exampleCode =
-	"import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@terra-symposium/styling/ui';\n\n<Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Role</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>Kai</TableCell><TableCell>Designer</TableCell></TableRow></TableBody></Table>";
+	"import * as React from 'react';\nimport { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@terra-symposium/styling/ui';\n\nexport default function Demo(): React.JSX.Element {\n return <Table>\n  <TableCaption>Three fictional service requests</TableCaption>\n  <TableHeader><TableRow><TableHead scope='col'>Request</TableHead><TableHead scope='col'>Owner</TableHead><TableHead scope='col'>Status</TableHead></TableRow></TableHeader>\n  <TableBody>\n   {[['A-01','Avery','Open'],['A-02','Morgan','Waiting'],['A-03','Sam','Closed']].map(([id,owner,status])=><TableRow key={id}><TableCell>{id}</TableCell><TableCell>{owner}</TableCell><TableCell>{status}</TableCell></TableRow>)}\n  </TableBody>\n </Table>;\n}";

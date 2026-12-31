@@ -1,3 +1,14 @@
+---
+title: Toggle contextual navigation
+description: Connect a sidebar provider, trigger and responsive menu state.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Activate Toggle sidebar to open or close local navigation. The displayed state follows useSidebar, including mobile state; choose the sidebar variant to view the available presentation.
+
 <ComponentReference client:load component='sidebar' />
+
+## Integration decision
+
+Keep provider, Sidebar, SidebarTrigger and consumers within the same context. Provider controls desktop open state and separately manages mobile state; use useSidebar for custom readouts. Choose the collapsible behavior based on the available space. The isolated gallery constrains the host so it does not replace the Docs navigation.

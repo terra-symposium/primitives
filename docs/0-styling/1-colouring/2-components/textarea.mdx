@@ -1,3 +1,23 @@
+---
+title: Collect and save a multiline note
+description: Use a labelled textarea, character limit and local validated form submission.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Textarea provides a native multiline control with shared sizing and appearance. It supports ordinary textarea attributes, including rows, required and maxLength, and can register a named value in the shared form context.
+
+Write a note on several lines and observe its character count. Save note preserves the text, including line breaks. Empty or whitespace-only notes cannot be saved. Reset clears both the draft and saved result.
+
 <ComponentReference client:load component='textarea' />
+
+## Control the text area
+
+| Prop               | Purpose                            |
+| ------------------ | ---------------------------------- |
+| rows               | Initial visible lines              |
+| maxLength          | Native character limit             |
+| value and onChange | Controlled editing state           |
+| variant and size   | Shared appearance and control size |
+
+Associate the label and description using the control id. A character count explains the limit; validation still belongs to the form. Use Input instead when the value is intended to stay on a single line.

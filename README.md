@@ -40,7 +40,7 @@ pnpm run build
 pnpm run docs:build
 ```
 
-The guide content lives in [`docs/`](docs/). `@terra-symposium/docs` supplies its Astro site, navigation, search, styling, and 404 page. Run `pnpm run docs` to serve it locally or `pnpm run docs:build` to write the static site to `dist/site/`. The Components catalog shows live previews for exported component families. Agent workflows live in [`.agents/skills/`](.agents/skills/). The site is served from the domain root; reference screenshots use `/_docs/assets/...` URLs for assets copied from the content tree.
+The guide content lives in [`docs/`](https://github.com/terra-symposium/primitives/tree/main/docs/). `@terra-symposium/docs` supplies its Astro site, navigation, search, styling, and 404 page. Run `pnpm run docs` to serve it locally or `pnpm run docs:build` to write the static site to `dist/site/`. The Components catalog shows live previews for exported component families. Agent workflows live in [`.agents/skills/`](https://github.com/terra-symposium/primitives/tree/main/.agents/skills/). The site is served from the domain root; reference screenshots use `/_docs/assets/...` URLs for assets copied from the content tree.
 
 ### Usage
 
@@ -80,7 +80,7 @@ export default { presets: [terraStyling] };
 
 ### Agent skills
 
-UI design, styling, responsive review, form audits, and shared variant workflows live in [`.agents/skills/ui/`](.agents/skills/ui/SKILL.md). See the docs leaf authoring notes below for generating and maintaining the component reference.
+UI design, styling, responsive review, form audits, and shared variant workflows live in [`.agents/skills/ui/`](https://github.com/terra-symposium/primitives/blob/main/.agents/skills/ui/SKILL.md). See the docs leaf authoring notes below for generating and maintaining the component reference.
 
 ## Development
 
@@ -137,7 +137,7 @@ The package root exports hue utilities and `./ui` exports shared components, var
 
 ### Contributing
 
-Open a pull request against `development` and review the results of [`check.yml`](.github/workflows/check.yml) before merging. Keep unrelated changes out of the pull request. Add or update the relevant guide when a public export, supported variant, default, or setup step changes; visually inspect the Docs route when presentation changes.
+Open a pull request against `development` and review the results of [`check.yml`](https://github.com/terra-symposium/primitives/blob/main/.github/workflows/check.yml) before merging. Keep unrelated changes out of the pull request. Add or update the relevant guide when a public export, supported variant, default, or setup step changes; visually inspect the Docs route when presentation changes.
 
 ### Versioning
 
@@ -167,4 +167,4 @@ Keep package guidance aligned with exported components and their behavior. Recor
 
 ## License
 
-The repository is licensed under [Apache-2.0](LICENSE).
+The repository is licensed under [Apache-2.0](https://github.com/terra-symposium/primitives/blob/main/LICENSE).

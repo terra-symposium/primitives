@@ -1,6 +1,6 @@
 /**
  * docs/0-styling/1-colouring/2-components/_demos/separator.tsx
- * Shows the separator component in the shared Styling gallery.
+ * Demonstrates the separator component through a real interactive flow.
  */
 
 /*//////////////////////////////////////////////////
@@ -17,22 +17,38 @@ import * as UI from '../../../../../src/components/ui/index.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
-// hygiene-ignore single-use -- Keep this named React component boundary in the eager demo registry; stable component identity preserves hook ownership and reconciliation state.
 /**
  * Renders the separator component example.
  *
- * @return Renders the example and returns its React element.
+ * @return The live interactive example.
  */
-function SeparatorDemo(): React.JSX.Element {
+export default function SeparatorDemo(): React.JSX.Element {
+	const [vertical, setVertical] = React.useState(false);
+	const [semantic, setSemantic] = React.useState(false);
+	const [status, setStatus] = React.useState('No action selected.');
 	return (
-		<div className='grid w-full max-w-sm gap-2'>
-			<span>Account</span>
-			<UI.Separator />
-			<span>Preferences</span>
+		<div className='space-y-3'>
+			<div className='flex flex-wrap gap-2'>
+				<UI.Toggle size='sm' pressed={vertical} onPressedChange={setVertical}>
+					Vertical divider
+				</UI.Toggle>
+				<UI.Toggle size='sm' pressed={semantic} onPressedChange={setSemantic}>
+					Expose separation
+				</UI.Toggle>
+			</div>
+			<div className={vertical ? 'flex w-fit items-stretch gap-3' : 'grid w-full max-w-xs gap-3'}>
+				<UI.Button size='sm' variant='gray-outline' onClick={() => setStatus('Account selected.')}>
+					Account
+				</UI.Button>
+				<UI.Separator orientation={vertical ? 'vertical' : 'horizontal'} decorative={!semantic} className={vertical ? 'h-auto self-stretch' : undefined} />
+				<UI.Button size='sm' variant='gray-outline' onClick={() => setStatus('Preferences selected.')}>
+					Preferences
+				</UI.Button>
+			</div>
+			<p role='status'>{status}</p>
 		</div>
 	);
 }
-export default SeparatorDemo;
 
 export const exampleCode =
-	"import { Separator } from '@terra-symposium/styling/ui';\n\n<div className='grid w-full max-w-sm gap-2'>\n\t\t\t<span>Account</span>\n\t\t\t<Separator />\n\t\t\t<span>Preferences</span>\n\t\t</div>";
+	"import * as React from 'react';\nimport { Button, Separator, Toggle } from '@terra-symposium/styling/ui';\n\n/**\n * Renders the separator component example.\n *\n * @return The live interactive example.\n */\nexport default function SeparatorDemo(): React.JSX.Element {\n\tconst [vertical, setVertical] = React.useState(false);\n\tconst [semantic, setSemantic] = React.useState(false);\n\tconst [status, setStatus] = React.useState('No action selected.');\n\treturn (\n\t\t<div className='space-y-3'>\n\t\t\t<div className='flex flex-wrap gap-2'>\n\t\t\t\t<Toggle size='sm' pressed={vertical} onPressedChange={setVertical}>\n\t\t\t\t\tVertical divider\n\t\t\t\t</Toggle>\n\t\t\t\t<Toggle size='sm' pressed={semantic} onPressedChange={setSemantic}>\n\t\t\t\t\tExpose separation\n\t\t\t\t</Toggle>\n\t\t\t</div>\n\t\t\t<div className={vertical ? 'flex w-fit items-stretch gap-3' : 'grid w-full max-w-xs gap-3'}>\n\t\t\t\t<Button size='sm' variant='gray-outline' onClick={() => setStatus('Account selected.')}>\n\t\t\t\t\tAccount\n\t\t\t\t</Button>\n\t\t\t\t<Separator orientation={vertical ? 'vertical' : 'horizontal'} decorative={!semantic} className={vertical ? 'h-auto self-stretch' : undefined} />\n\t\t\t\t<Button size='sm' variant='gray-outline' onClick={() => setStatus('Preferences selected.')}>\n\t\t\t\t\tPreferences\n\t\t\t\t</Button>\n\t\t\t</div>\n\t\t\t<p role='status'>{status}</p>\n\t\t</div>\n\t);\n}";

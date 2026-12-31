@@ -12,7 +12,7 @@ skill: true
 
 ## Review
 
-Read the [design language reference](/styling/1-styling/0-workflow/references/terra-design-language/) and inspect the owning route, components, and established patterns. Preserve the product's visual language unless a redesign is requested.
+Read the [design language reference](/0-styling/0-advice/0-agents/references/terra-design-language/) and inspect the owning route, components, and established patterns. Preserve the product's visual language unless a redesign is requested.
 
 1. Establish the task, content order, and interaction states.
 2. Use layout, spacing, size, weight, and contrast to clarify hierarchy.
@@ -99,7 +99,7 @@ For a variant change, verify every supported combination, all five sizes, button
 
 ## Verify
 
-For browser evidence, follow [accessibility](/styling/1-styling/0-workflow/references/browser-accessibility/) and [responsive layout](/styling/1-styling/0-workflow/references/responsive-layout/). Record the actual route, owning components, viewports, and evidence before claiming visual completion; source checks cannot establish rendered geometry.
+For browser evidence, follow [accessibility](/0-styling/0-advice/0-agents/references/browser-accessibility/) and [responsive layout](/0-styling/0-advice/0-agents/references/responsive-layout/). Record the actual route, owning components, viewports, and evidence before claiming visual completion; source checks cannot establish rendered geometry.
 
 Run the narrowest relevant checks first. For variant contract changes, run the focused variant test and strict types when available. Do not install missing dependencies just to run checks or report partial diagnostics as a pass.
 

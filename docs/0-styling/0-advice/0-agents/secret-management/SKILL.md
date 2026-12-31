@@ -3,8 +3,8 @@ name: terra-secret-management
 description: Choose, scope, authenticate and operate secret managers safely across Terra projects.
 metadata:
   related-files:
-    - docs/styling/1-styling/6-authentication.mdx
-    - docs/styling/1-styling/6-authentication/_SKILL.md
+    - docs/0-styling/3-components/6-authentication.mdx
+    - docs/0-styling/3-components/6-authentication/_SKILL.md
     - packages/auth/README.md
 skill: true
 ---

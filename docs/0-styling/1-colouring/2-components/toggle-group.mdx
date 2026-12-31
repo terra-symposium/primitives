@@ -1,3 +1,14 @@
+---
+title: Select a group of options
+description: Compare single-choice and multiple pressed controls.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Pick an alignment, then apply Bold and Italic independently. The selected values update the preview. The native buttons announce their pressed state.
+
 <ComponentReference client:load component='toggle-group' />
+
+## Integration decision
+
+Use type single for one active option and multiple for a set of independent options. For required single choice, guard against an empty value in onValueChange. Use a radio group or select for an actual form field.

@@ -4,11 +4,11 @@ description: Create and revise editable PowerPoint templates and a narrative dem
 metadata:
   related-files:
     - src/documents/presentation.ts
-    - docs/styling/2-artifacts/presentation.mdx
+    - docs/1-artifacts/presentation.mdx
 skill: true
 ---
 
-Keep the reusable design system in the template and the illustrative story in the demo. Use `createPresentationTemplate` and the document brand generator as the source of truth. Read the [design language reference](/styling/1-styling/0-workflow/references/terra-design-language/) before changing geometry, type, or colour.
+Keep the reusable design system in the template and the illustrative story in the demo. Use `createPresentationTemplate` and the document brand generator as the source of truth. Read the [design language reference](/0-styling/0-advice/0-agents/references/terra-design-language/) before changing geometry, type, or colour.
 
 ## Template design
 

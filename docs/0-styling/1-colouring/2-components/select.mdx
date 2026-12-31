@@ -1,3 +1,14 @@
+---
+title: Choose one option
+description: Group choices in a select, expose disabled options and read the value.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use a select when the complete option list is small enough to scan. Open Team, select Engineering or Support, then try Archived team. Group labels are not selectable. The result below reflects the controlled value.
+
 <ComponentReference client:load component='select' />
+
+## Integration decision
+
+Use `defaultValue` for local state, or pass both `value` and `onValueChange` when the host owns it. Supplying a fixed value without an update callback makes the control read-only in practice.

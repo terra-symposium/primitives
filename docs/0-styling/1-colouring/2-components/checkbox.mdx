@@ -1,3 +1,16 @@
+---
+title: Select independent options
+description: Use an interactive checkbox for an independent form choice.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Toggle Enable notifications. A checkbox describes an independent on/off selection and can represent a mixed state for a collection.
+
+The Select all example starts mixed. Change Alpha or Beta and watch the parent selection update. Supply explicit checked and onCheckedChange for host-controlled state.
+
 <ComponentReference client:load component='checkbox' />
+
+## Integration decision
+
+Use a checkbox for an option staged with a broader form. For a setting that takes effect immediately, see [Switch](/0-styling/1-colouring/2-components/switch/).

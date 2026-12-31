@@ -1,3 +1,20 @@
+---
+title: Associate a field with validation
+description: Connect a label, help text and visible error to a single native control.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Field arranges one labelled control and its supporting text. Submit an empty project name to reveal the error, then enter at least three characters to clear the error as you type.
+
 <ComponentReference client:load component='field' />
+
+## Integration decision
+
+The Field container supplies layout. The author still owns control IDs, validation and accessibility relationships. Associate FieldLabel with the input's id; link help and errors via aria-describedby and set aria-invalid when the input fails validation.
+
+:::note[Use a form provider when needed]
+
+For React Hook Form validation the [Form](/0-styling/1-colouring/2-components/form/) components can derive these relationships from form state.
+
+:::

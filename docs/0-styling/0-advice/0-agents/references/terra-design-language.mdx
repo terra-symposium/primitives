@@ -24,7 +24,7 @@ Use the horizontal italic Terra wordmark on the public Website and in print. Pow
 | Body and labels    | Authentic Sans 90; Office `AUTHENTIC Sans 90`                                  | Reading, instructions, metadata, and slide body.                    |
 | Code               | Monospace; Docs chrome may use Inter                                           | Code only; Inter is not the public brand body face.                 |
 
-CSS registers the web family `Authentic Sans` from the 90, 130, and 150 files. In Office, use the distinct installed family names listed above; `AUTHENTIC Sans` or `Authentic Sans` can silently fall back. Avara Bold Italic identifies as Avara Bold with italic style. Check PowerPoint text marks on a machine without the font installed. Avoid Avara for paragraphs, tables, small instructions, or every heading; do not fake bold or italic when the proper face is available. See [Typography](/styling/1-styling/4-typography/) for the role map.
+CSS registers the web family `Authentic Sans` from the 90, 130, and 150 files. In Office, use the distinct installed family names listed above; `AUTHENTIC Sans` or `Authentic Sans` can silently fall back. Avara Bold Italic identifies as Avara Bold with italic style. Check PowerPoint text marks on a machine without the font installed. Avoid Avara for paragraphs, tables, small instructions, or every heading; do not fake bold or italic when the proper face is available. See [Typography](/0-styling/0-advice/4-typography/) for the role map.
 
 Dashboard layouts already render the page heading. Use a semantic `h2` with the Website `.h2` style for the primary content heading. Do not repeat the display title or substitute Georgia for Avara.
 
@@ -32,7 +32,7 @@ Dashboard layouts already render the page heading. Use a semantic `h2` with the 
 
 Colour comes from one generated hue, not fixed brand hex values. Website defaults to a fresh value from `0..300`; a number fixes it and `null` selects grayscale. `colors(hue)` supplies primary and neutral scales. `colors(invert(hue))` supplies the complementary secondary accent and gray.
 
-The generator creates twelve-step light and dark scales; `null` uses Radix grayscale. Website `Base.astro` maps them to `--primary-*`, `--secondary-*`, and `--gray-*`. Native files use the same generator. See [Hue](/styling/1-styling/1-hue/) for the scale and API.
+The generator creates twelve-step light and dark scales; `null` uses Radix grayscale. Website `Base.astro` maps them to `--primary-*`, `--secondary-*`, and `--gray-*`. Native files use the same generator. See [Hue](/0-styling/1-colouring/1-hue/) for the scale and API.
 
 Use light surfaces with dark text for business reading, technical reviews, and developer standups. Use a saturated primary-9 field for public emphasis and dark-scale surface and foreground for demos. Choose saturated-field text by contrast for its generated hue. Do not expose saturation presets or change `accentChroma` in document options.
 
@@ -52,7 +52,7 @@ Leave useful open space without shrinking text to create a slide-sized void. Kee
 
 ### Controls
 
-Use Styling components and canonical `variant` props for actions, surfaces, form controls, and feedback. The variant matrix owns colour and treatment; each component owns dimensions. Use `className` for layout or one-off geometry. See [Components](/styling/1-styling/2-components/) for the public API.
+Use Styling components and canonical `variant` props for actions, surfaces, form controls, and feedback. The variant matrix owns colour and treatment; each component owns dimensions. Use `className` for layout or one-off geometry. See [Components](/0-styling/1-colouring/2-components/) for the public API.
 
 Keep hover, focus-visible, selected, disabled, dark, and print states readable. Preserve semantic controls, keyboard order, and visible focus in dialogs, menus, accordions, and tabs. Use a Card only when content needs a surface boundary; do not add one merely to frame a table.
 

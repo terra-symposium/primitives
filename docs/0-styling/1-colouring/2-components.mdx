@@ -7,9 +7,11 @@ import { ComponentCatalog } from './2-components/_components.tsx';
 
 ## Catalog
 
-Search components or Docs blocks, then open a reference for its demo and API. Choose documented `variant` and `size` values. For shared contract design and migration, see the [UI skill](/styling/1-styling/0-workflow/_SKILL/).
+Search components or Docs blocks, then open a reference for its demo and API. Choose documented `variant` and `size` values. For shared contract design and migration, see the [UI skill](/0-styling/0-advice/0-agents/_SKILL/).
 
 <ComponentCatalog client:load />
+
+For typed data compositions, explore [configured table editing](/0-styling/3-components/5-configured-data-table/) and [lists and metrics](/0-styling/3-components/4-data-list/).
 
 ## Compose controls
 
@@ -36,7 +38,7 @@ import { Button } from '@terra-symposium/styling/ui';
 
 ## Interaction states
 
-Keep focus, loading, disabled, selected, and feedback states understandable without relying on colour alone. Check keyboard order and visible focus alongside the default appearance. For form mapping and state boundaries, use one `MappedFormFields` instance per complete form task; the [UI skill](/styling/1-styling/0-workflow/_SKILL/) covers its full audit procedure.
+Keep focus, loading, disabled, selected, and feedback states understandable without relying on colour alone. Check keyboard order and visible focus alongside the default appearance. For form mapping and state boundaries, use one `MappedFormFields` instance per complete form task; the [UI skill](/0-styling/0-advice/0-agents/_SKILL/) covers its full audit procedure.
 
 :::example[Label a field]
 
@@ -44,7 +46,7 @@ Connect each control to a visible label and provide supporting text when the inp
 
 :::
 
-![Styling Components guide showing paired button treatments and a copyable JSX example](/_docs/assets/styling/1-styling/2-components/assets/component-catalog.png)
+![Styling Components guide showing paired button treatments and a copyable JSX example](/_docs/assets/0-styling/1-colouring/2-components/assets/component-catalog.png)
 
 ## Reference pipeline
 
@@ -70,7 +72,7 @@ Run the reference pipeline in order:
 | Build package  | `pnpm run build`                        | Emits JavaScript, declarations, fonts, and `global.css`.                                    |
 | Build site     | `pnpm run docs:build`                   | Checks Docs TypeScript and demos, then generates reference routes.                          |
 
-`ComponentReference` uses generated metadata to render the source link, usage note, interactive demo, and TypeScript API. Appearance controls update the preview and copyable example. Reference images use `/_docs/assets/...` URLs copied from `docs/styling/`.
+`ComponentReference` uses generated metadata to render the source link, usage note, interactive demo, and TypeScript API. Appearance controls update the preview and copyable example. Reference images use `/_docs/assets/...` URLs copied from the authored Docs tree.
 
 ### Add or change a component
 
@@ -81,4 +83,4 @@ Run the reference pipeline in order:
 
 Named compositions outside `src/components/ui/` may need a source alias, catalog group, or preferred demo export in `scripts/generate-component-tsdocs.mjs`. In the browser, review keyboard use, responsive layout, colour variants, dark mode, and the copied example.
 
-For package installation, application usage, contributor setup, and release checks, see the repository [README](https://github.com/Terra-Symposium/styling#styling).
+For package installation, application usage, contributor setup, and release checks, see the repository [README](https://github.com/terra-symposium/primitives).

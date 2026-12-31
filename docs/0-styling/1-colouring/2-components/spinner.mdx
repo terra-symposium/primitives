@@ -1,3 +1,22 @@
+---
+title: Show loading without false progress
+description: Display an announced busy state and restore controls when work completes.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A spinner indicates indeterminate work: completion time has not been calculated. It does not communicate a percentage. Use a short accessible label or status text so the user knows what is happening.
+
+Choose Load sample. The control is disabled during a local delay and the spinner appears with a loading label. When work completes, the status changes and the button becomes available again.
+
 <ComponentReference client:load component='spinner' />
+
+## Choose progress feedback
+
+| Indicator   | Use when                                    |
+| ----------- | ------------------------------------------- |
+| Spinner     | The completion amount is unknown            |
+| Progress    | A meaningful completion amount is available |
+| Status text | Explain what has happened or what is next   |
+
+Spinner supplies an SVG with status semantics and a default Loading label. Keep the busy state tied to actual work, not a decorative permanent animation. Guard repeat submissions at the operation or control.

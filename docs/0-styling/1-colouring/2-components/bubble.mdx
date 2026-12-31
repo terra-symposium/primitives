@@ -1,3 +1,20 @@
+---
+title: Style an incoming or outgoing bubble
+description: Compare message surfaces and preserve the message's readable content.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Bubble supplies a compact surface for message text. Send the sample reply to reveal a second bubble on the outgoing row. Text remains selectable and long content wraps.
+
 <ComponentReference client:load component='bubble' />
+
+## Integration decision
+
+| Responsibility             | Component             |
+| -------------------------- | --------------------- |
+| Sequence and row alignment | MessageGroup, Message |
+| Content layout             | MessageContent        |
+| Surface and text wrap      | Bubble, BubbleContent |
+
+Bubble's align property exposes alignment metadata. The enclosing Message row controls the actual start or end layout. Prefer the native message composition to manual positioning.

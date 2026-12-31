@@ -1,3 +1,22 @@
+---
+title: Expose a pressed button state
+description: Toggle two independent formatting choices and reflect their pressed states.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A toggle is a button that stays pressed until the user activates it again. It exposes that state through native Radix toggle semantics, rather than relying only on a color change. Use separate toggles for independent settings.
+
+Activate Bold and Italic with the mouse or keyboard; the sample text and status update. Activate either again to clear it. Underline is disabled and cannot change the preview.
+
 <ComponentReference client:load component='toggle' />
+
+## Distinguish selection models
+
+| Component  | Selection                                    |
+| ---------- | -------------------------------------------- |
+| Toggle     | One persistent pressed state                 |
+| Button     | An immediate action without persistent state |
+| RadioGroup | One value from a related set                 |
+
+Use pressed and onPressedChange for controlled state. Keep the accessible name stable as the state changes. Icon-only toggles need an accessible label, and disabled controls must not perform their action.

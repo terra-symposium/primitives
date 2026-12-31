@@ -1,3 +1,21 @@
+---
+title: Edit a small anchored preference
+description: Open a trigger-relative panel and apply or cancel a small change.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A popover is a short panel anchored to a trigger. Use it for a nearby decision or supplementary controls, not an extended workflow requiring the user’s full attention. Placement follows the trigger and collision padding keeps the content in view.
+
+Open **Reminder frequency**, choose a value and Apply. Cancel, outside click or Escape leaves the saved frequency unchanged. Reopen to see the retained value.
+
 <ComponentReference client:load component='popover' />
+
+## Choose a local overlay
+
+| Popover                        | Dialog                                   |
+| ------------------------------ | ---------------------------------------- |
+| Small, trigger-relative action | Focused modal task                       |
+| Concise controls               | Longer forms and deliberate confirmation |
+
+PopoverContent accepts alignment, side, sideOffset and collisionPadding. The current default alignment is centre. Control open state when applying a choice must dismiss the panel; use an accessible label if the content needs a name.

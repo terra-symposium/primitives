@@ -17,32 +17,27 @@ import * as UI from '../../../../../src/components/ui/index.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
-// hygiene-ignore single-use -- Keep this named React component boundary in the eager demo registry; stable component identity preserves hook ownership and reconciliation state.
 /**
- * Renders the switch component example.
+ * Renders an immediate controlled setting and an unknown state.
  *
- * @param kind Control variant shown in the example.
- *
- * @return Renders the example and returns its React element.
+ * @return A labelled binary control and a disabled mixed-state example.
  */
-function CheckControlDemo({ kind }: { kind: 'checkbox' | 'switch' }): React.JSX.Element {
+export default function Demo(): React.JSX.Element {
+	const [enabled, setEnabled] = React.useState(true);
 	return (
-		<UI.Label htmlFor='switch-demo' className='flex items-center gap-2'>
-			{kind === 'checkbox' ? <UI.Checkbox id='switch-demo' checked aria-label='Enable notifications' /> : <UI.Switch id='switch-demo' checked aria-label='Enable notifications' />}
-			<span>Enable notifications</span>
-		</UI.Label>
+		<div className='space-y-2'>
+			<div className='flex items-center gap-2'>
+				<UI.Switch id='switch-demo' checked={enabled} onCheckedChange={setEnabled} />
+				<UI.Label htmlFor='switch-demo'>Enable notifications</UI.Label>
+			</div>
+			<p role='status'>Notifications {enabled ? 'enabled' : 'disabled'} locally.</p>
+			<div className='flex items-center gap-2'>
+				<UI.Switch id='switch-mixed' checked={null} disabled />
+				<UI.Label htmlFor='switch-mixed'>Setting not yet known</UI.Label>
+			</div>
+		</div>
 	);
 }
 
-// hygiene-ignore single-use -- Keep this named React component boundary in the eager demo registry; stable component identity preserves hook ownership and reconciliation state.
-/**
- * Renders the switch component example.
- *
- * @return Renders the example and returns its React element.
- */
-function SwitchDemo(): React.JSX.Element {
-	return <CheckControlDemo kind='switch' />;
-}
-export default SwitchDemo;
-
-export const exampleCode = "import { Switch } from '@terra-symposium/styling/ui';\n\n<Switch defaultChecked aria-label='Enable notifications' />";
+export const exampleCode =
+	"import * as React from 'react';\nimport { Label, Switch } from '@terra-symposium/styling/ui';\n\n/**\n * Renders an immediate controlled setting and an unknown state.\n *\n * @return A labelled binary control and a disabled mixed-state example.\n */\nexport default function Demo(): React.JSX.Element {\n const [enabled,setEnabled]=React.useState(true);\n return <div className='space-y-2'>\n  <div className='flex items-center gap-2'><Switch id='switch-demo' checked={enabled} onCheckedChange={setEnabled}/><Label htmlFor='switch-demo'>Enable notifications</Label></div>\n  <p role='status'>Notifications {enabled?'enabled':'disabled'} locally.</p>\n  <div className='flex items-center gap-2'><Switch id='switch-mixed' checked={null} disabled/><Label htmlFor='switch-mixed'>Setting not yet known</Label></div>\n </div>;\n}";

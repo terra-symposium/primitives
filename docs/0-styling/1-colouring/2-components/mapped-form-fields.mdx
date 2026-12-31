@@ -1,3 +1,20 @@
+---
+title: Generate related fields from data
+description: Map titled field groups to native named controls and inspect submitted values.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+MappedFormFields renders labels, descriptions and controls from field definitions. Change the project name or priority and submit the sample to inspect those named values. Group titles organise the fields without changing their names.
+
 <ComponentReference client:load component='mapped-form-fields' />
+
+## Integration decision
+
+Use fields for one group, or data.groups for several titled sections. Each field has a label, type, stable name and type-specific options. Use layouts for responsive placement before adding custom classes.
+
+:::note[Submission and validation]
+
+MappedFormFields renders the controls; it is not itself a form or a validation engine. Place it inside a native form or the [MappedForm](/0-styling/1-colouring/2-components/mapped-form/) wrapper when submission and schema validation are required.
+
+:::

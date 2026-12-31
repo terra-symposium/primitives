@@ -1,3 +1,14 @@
+---
+title: Preview a loading shape
+description: Replace a skeleton with the actual loaded content at the right time.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Complete loading to replace the placeholder with a real sample project card. Switch back to see the reserved loading shape.
+
 <ComponentReference client:load component='skeleton' />
+
+## Integration decision
+
+Use a skeleton for expected content shape, not durable empty data or errors. The host decides when the data resolves and should announce a useful loading status.

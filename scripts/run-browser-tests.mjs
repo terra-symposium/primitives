@@ -34,6 +34,11 @@ const replaceFiles =
 				'tests/ui/mapped-form-labels.spec.ts',
 				'tests/ui/sonner.spec.ts',
 				'tests/ui/component-catalog.spec.ts',
+				'tests/ui/docs-data-table.spec.ts',
+				'tests/ui/docs-core-controls.spec.ts',
+				'tests/ui/docs-overlays.spec.ts',
+				'tests/ui/docs-layout-controls.spec.ts',
+				'tests/ui/docs-card-forms.spec.ts',
 			]
 		: ['tests/theme/variant-background.spec.ts'];
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'styling-browser-junit-'));

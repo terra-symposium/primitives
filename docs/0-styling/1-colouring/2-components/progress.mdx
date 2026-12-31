@@ -1,3 +1,14 @@
+---
+title: Communicate completion
+description: Show progress as a real value and expose its completion state.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Advance progress to 100%, then reset. The progress value and readable percentage describe the same state.
+
 <ComponentReference client:load component='progress' />
+
+## Integration decision
+
+Use Progress when the total work is known. Avoid inventing an exact percentage for an indeterminate request; use a Spinner with a textual status instead.

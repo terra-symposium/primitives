@@ -1,3 +1,14 @@
+---
+title: Group related form controls
+description: Give a radio-choice group a native legend and a usable disabled state.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Fieldset groups related form controls under a native Legend. Choose a contact preference or disable the group and observe that its controls stop accepting input.
+
 <ComponentReference client:load component='fieldset' />
+
+## Integration decision
+
+Use a Legend to describe the question shared by the radio options. Label each option individually. The fieldset's native disabled state affects its form descendants; also pass disabled to a composite control whose state must be managed explicitly.

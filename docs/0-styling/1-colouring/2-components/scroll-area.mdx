@@ -1,3 +1,14 @@
+---
+title: Contain the scrollable content
+description: Keep actions outside one contained scrollable region.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Scroll the list to request 12 without moving the fixed heading. Keyboard users can focus a row control and navigate the list. The browser scrolls the inner viewport, not the document.
+
 <ComponentReference client:load component='scroll-area' />
+
+## Integration decision
+
+Set an explicit height or flex-constrained parent. ScrollArea places layout classes on its internal viewport and exposes viewportClassName for viewport styling. It adds a vertical ScrollBar; avoid nested scroll regions for the same content.

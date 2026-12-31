@@ -1,3 +1,24 @@
+---
+title: Collect and validate a single-line value
+description: Edit, clear and validate a labelled email input using native form behavior.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Input renders a native input with shared control styling. Choose a suitable type and pair the input with a Label. Native attributes such as required, disabled, autocomplete and placeholder still apply.
+
+Enter an address and choose Save locally. An invalid email triggers native validation instead of saving. Clear empties the controlled value, while Reset also clears the saved status. Nothing is sent outside the preview.
+
 <ComponentReference client:load component='input' />
+
+## Input states and adornments
+
+| Prop               | Role                                  |
+| ------------------ | ------------------------------------- |
+| type               | Native input semantics and validation |
+| variant and size   | Shared visual treatment               |
+| value and onChange | Controlled value                      |
+| onClear            | Clear control and caller callback     |
+| prefix and suffix  | Optional supporting content           |
+
+Use a labelled control, not placeholder text as the only name. When a named input is inside the shared form context without a caller change handler, Input can register its value with React Hook Form.

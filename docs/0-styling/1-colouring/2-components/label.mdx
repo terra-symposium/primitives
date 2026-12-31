@@ -1,3 +1,22 @@
+---
+title: Name a control with a label
+description: Associate visible text with native controls and verify focus and activation.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A label identifies the purpose of a form field. Its htmlFor must match the control’s id, or the label must wrap a compatible input. The association gives assistive technology a name and expands the clickable area.
+
+Click Project name to focus the input, then edit its value. Click Enable reminders to change the checkbox. The status confirms the real focus and checked state. Try the same controls using Tab.
+
 <ComponentReference client:load component='label' />
+
+## Choose a label strategy
+
+| Pattern                | Use when                                   |
+| ---------------------- | ------------------------------------------ |
+| Label with htmlFor     | A separately rendered control has an id    |
+| Wrapped native control | The label and input belong together        |
+| aria-label             | A visible label cannot reasonably be shown |
+
+Labels communicate names, not validation rules. Set required and disabled on the control, and keep helper or error text associated separately. Use unique ids for independently mounted fields.

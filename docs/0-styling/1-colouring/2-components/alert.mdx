@@ -1,3 +1,14 @@
+---
+title: Show persistent feedback
+description: Choose information, success, caution or error feedback for a page.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Compare four native alert surfaces. Each uses text and semantic roles so meaning is not conveyed by colour alone. Use the status-specific helper or compose Alert with AlertTitle and AlertDescription.
+
 <ComponentReference client:load component='alert' />
+
+## Integration decision
+
+A persistent failure belongs next to the affected task. For brief completed-action messages use [Toaster](/0-styling/1-colouring/2-components/toaster/). Keep a concrete recovery instruction in an error.

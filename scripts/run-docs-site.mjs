@@ -63,8 +63,10 @@ if (docsRoot === localDocsRoot) runDocsCommand('pnpm', ['--dir', docsRoot, 'run'
 if (docsRoot === localDocsRoot) await copyFile(resolve(docsRoot, 'src/lib/regex.mjs'), resolve(docsRoot, 'dist/lib/lib/regex.mjs'));
 
 // Let Docs refresh the search index and copy content assets before Astro starts.
-runDocsCommand(process.execPath, [resolve(docsRoot, 'bin/docs.mjs'), 'build'], { cwd: root, env });
-// Preview must rebuild Astro after Docs prepares its content in the same output folder.
+// The CLI also renders its standard site with package-specific redirects.
+// Keep that preparatory artifact away from the host's actual public output.
+runDocsCommand(process.execPath, [resolve(docsRoot, 'bin/docs.mjs'), 'build', '--out', 'dist/cache/docs-cli-site'], { cwd: root, env });
+// Preview uses the host config, not the package's own generic route policy.
 if (mode === 'preview') runDocsCommand(process.execPath, [astroArgs[0], 'build', ...astroArgs.slice(2)], { cwd: root, env });
 if (mode === 'dev' || mode === 'preview') astroArgs.push('--port', port);
 if (mode === 'dev') astroArgs.push('--host', '127.0.0.1', '--open');

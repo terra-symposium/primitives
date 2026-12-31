@@ -65,11 +65,13 @@ COMPONENTS
 export function BlockReference({ block: slug }: { block: BlockSlug }): JSX.Element {
 	const entry: BlockReferenceEntry = blockApi[slug];
 	const demo = 'demo' in entry ? entry.demo : undefined;
-	const renderedExample = entry.renderedExample.replace(
-		'/_docs/assets/0-consumer/1-authoring/2-blocks/_docs-authoring-ui.png',
-		'/_docs/assets/styling/1-styling/2-components/block/images/assets/docs-authoring-ui.png',
-	);
-	const srcCode = entry.code.replace(/^```mdx\n/, '').replace(/\n```$/, '');
+	const renderedExample = entry.renderedExample
+		.replaceAll('/0-consumer/0-installation/0-getting-started/', 'https://github.com/terra-symposium/docs/blob/main/docs/0-consumer/0-installation/0-getting-started.mdx')
+		.replace('/_docs/assets/0-consumer/1-authoring/2-blocks/_docs-authoring-ui.png', '/_docs/assets/0-styling/1-colouring/2-components/block/images/assets/docs-authoring-ui.png');
+	const srcCode = entry.code
+		.replaceAll('/0-consumer/0-installation/0-getting-started/', 'https://github.com/terra-symposium/docs/blob/main/docs/0-consumer/0-installation/0-getting-started.mdx')
+		.replace(/^```mdx\n/, '')
+		.replace(/\n```$/, '');
 
 	return (
 		<div className='flow'>
@@ -146,7 +148,13 @@ export function BlockReference({ block: slug }: { block: BlockSlug }): JSX.Eleme
 					</UI.TabsContent>
 					{entry.codeUsage && (
 						<UI.TabsContent value='react' className={MIN_W_0_MAX_W_FULL_OVERFLOW_X_AUTO_CLASS}>
-							<CopyableCode code={entry.codeUsage} lang='tsx' />
+							<CopyableCode
+								code={entry.codeUsage.replaceAll(
+									'/0-consumer/0-installation/0-getting-started/',
+									'https://github.com/terra-symposium/docs/blob/main/docs/0-consumer/0-installation/0-getting-started.mdx',
+								)}
+								lang='tsx'
+							/>
 						</UI.TabsContent>
 					)}
 				</UI.Tabs>
@@ -158,7 +166,7 @@ export function BlockReference({ block: slug }: { block: BlockSlug }): JSX.Eleme
 						<>
 							{' '}
 							is implemented in{' '}
-							<a href={`https://github.com/Terra-Symposium/docs/blob/development/${entry.source}`}>
+							<a href={`https://github.com/terra-symposium/docs/blob/main/${entry.source}`}>
 								<code>{entry.source}</code>
 							</a>
 							.
@@ -168,7 +176,8 @@ export function BlockReference({ block: slug }: { block: BlockSlug }): JSX.Eleme
 					)}
 				</p>
 				<p>
-					See the <a href='/1-developer/1-components/3-blocks/'>Blocks API</a> and the <a href='/0-consumer/1-authoring/2-blocks/'>authoring reference</a>.
+					See the <a href='https://github.com/terra-symposium/docs/blob/main/docs/1-developer/1-components/3-blocks.mdx'>Blocks API</a> and the{' '}
+					<a href='https://github.com/terra-symposium/docs/blob/main/docs/0-consumer/1-authoring/2-blocks/index.md'>authoring reference</a>.
 				</p>
 			</section>
 		</div>

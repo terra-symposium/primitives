@@ -64,8 +64,8 @@ await ensureDocsAccessSchema(projectDatabase, config.database.provider);
 
 Use `guardDocsAuthRequest` before forwarding auth API requests to Better Auth. Resolve the session through `auth.api.getSession`, then use `getDocsAuthAccess` and `getDocsPathAccess` for the requested Docs path. `guardDocsAuthRequest` enforces registration and email/password settings and rejects verified signup when the host has no mailer.
 
-Run the Better Auth migration against the same project database before starting the host. The package includes `@terra-symposium/auth/docs/cli-config` for the Better Auth CLI. The [package README](https://github.com/Terra-Symposium/styling/tree/main/packages/auth) lists all CI overrides and development commands.
+Run the Better Auth migration against the same project database before starting the host. The package includes `@terra-symposium/auth/docs/cli-config` for the Better Auth CLI. The [package README](https://github.com/terra-symposium/primitives/tree/main/packages/auth) lists all CI overrides and development commands.
 
-The [Docs auth mailer skill](https://github.com/Terra-Symposium/styling/tree/main/.agents/skills/docs-auth-mailer) covers SMTP configuration, migration, and a real verification-code delivery check.
+The [Docs auth mailer skill](https://github.com/terra-symposium/primitives/tree/main/.agents/skills/docs-auth-mailer) covers SMTP configuration, migration, and a real verification-code delivery check.
 
 Google and Microsoft are enabled by default when their credential pairs are present. Set `providers.google.enabled` or `providers.microsoft.enabled` to `false` to disable a provider. Register each application’s exact OAuth callback URLs.

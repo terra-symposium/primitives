@@ -1,3 +1,14 @@
+---
+title: Keep a conversation readable
+description: Append messages and inspect scrolling and anchor behavior.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Scroll the conversation history and append a sample message. The provider, root, viewport, content and item wrappers share the scrolling context. The newest message participates in scroll anchoring.
+
 <ComponentReference client:load component='message-scroller' />
+
+## Integration decision
+
+A message item defaults to no scrollAnchor. Opt in only for an intentional anchor, and inspect behavior when content is appended or the reader is reviewing older messages.

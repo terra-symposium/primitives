@@ -1,3 +1,14 @@
+---
+title: Choose a bounded numeric value
+description: Adjust a value by pointer or keyboard and read the live result.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Change the volume by dragging or by focusing the slider and pressing an arrow. The readout follows the actual controlled value.
+
 <ComponentReference client:load component='slider' />
+
+## Integration decision
+
+Provide a label, minimum, maximum and sensible step. Use an accompanying numeric input when users need exact entry. Slider accepts value arrays and can represent ranges; this demo intentionally uses one thumb.

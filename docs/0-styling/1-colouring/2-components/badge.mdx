@@ -1,3 +1,21 @@
+---
+title: Label a changing status
+description: Use readable text and colour variants to distinguish workflow status.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A Badge is a compact inline label, not a substitute for a button. Mark the sample task complete to see its text and surface change together.
+
 <ComponentReference client:load component='badge' />
+
+## Integration decision
+
+| Meaning               | Example surface |
+| --------------------- | --------------- |
+| Neutral information   | gray-outline    |
+| Work in progress      | primary-tonal   |
+| Successful completion | success-tonal   |
+| Needs attention       | caution-tonal   |
+
+Keep the status word even when the colour is obvious. Use a real Button for interactions rather than making a status label clickable.

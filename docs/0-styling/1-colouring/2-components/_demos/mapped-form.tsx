@@ -44,10 +44,17 @@ COMPONENTS
  * @return A schema-validated form with a shared field and submit button.
  */
 export default function Demo(): React.JSX.Element {
+	const attempts = React.useRef(0);
 	return (
 		<MappedForm
 			schema={schema}
-			action={async ({ name }) => ({ ok: true, message: `Saved ${name}.` })}
+			action={async ({ name }) => {
+				await new Promise(res => setTimeout(res, 300));
+				attempts.current += 1;
+				return attempts.current === 1
+					? { ok: false, message: 'The example rejected the first save. Retry.', fieldErrors: { name: 'Review this name before retrying.' } }
+					: { ok: true, message: `Saved ${name}.` };
+			}}
 			data={[
 				{
 					type: 'input',
@@ -63,4 +70,4 @@ export default function Demo(): React.JSX.Element {
 }
 
 export const exampleCode =
-	"import { MappedForm } from '@terra-symposium/styling/ui';\n\n<MappedForm schema={schema} action={saveRecord} data={[{ type: 'input', name: 'name', label: 'Name' }]} submit={{ label: 'Save' }} />";
+	"import * as React from 'react';\nimport { MappedForm } from '@terra-symposium/styling/ui';\n\nimport type { MappedFormSchema } from '@terra-symposium/styling/ui';\n\n\nconst schema: MappedFormSchema<{\n\tname: string;\n}> = {\n\tsafeParseAsync: async val => {\n\t\tconst name = val && typeof val === 'object' && 'name' in val ? val.name : undefined;\n\t\treturn typeof name === 'string' && name.trim()\n\t\t\t? { success: true, data: { name } }\n\t\t\t: {\n\t\t\t\t\tsuccess: false,\n\t\t\t\t\terror: {\n\t\t\t\t\t\tissues: [{ path: ['name'], message: 'Enter a name.', code: 'custom' }],\n\t\t\t\t\t},\n\t\t\t\t};\n\t},\n};\n\n\n/**\n * Renders a small mapped action form example.\n *\n * @return A schema-validated form with a shared field and submit button.\n */\nexport default function Demo(): React.JSX.Element {\n\tconst attempts = React.useRef(0);\n\treturn (\n\t\t<MappedForm\n\t\t\tschema={schema}\n\t\t\taction={async ({ name }) => {\n\t\t\t\tawait new Promise(res => setTimeout(res, 300));\n\t\t\t\tattempts.current += 1;\n\t\t\t\treturn attempts.current === 1\n\t\t\t\t\t? { ok: false, message: 'The example rejected the first save. Retry.', fieldErrors: { name: 'Review this name before retrying.' } }\n\t\t\t\t\t: { ok: true, message: `Saved ${name}.` };\n\t\t\t}}\n\t\t\tdata={[\n\t\t\t\t{\n\t\t\t\t\ttype: 'input',\n\t\t\t\t\tname: 'name',\n\t\t\t\t\tlabel: 'Name',\n\t\t\t\t\tdefaultValue: 'Styling',\n\t\t\t\t\trequired: true,\n\t\t\t\t},\n\t\t\t]}\n\t\t\tsubmit={{ label: 'Save' }}\n\t\t/>\n\t);\n}";

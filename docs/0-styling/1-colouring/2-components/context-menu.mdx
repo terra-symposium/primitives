@@ -1,3 +1,22 @@
+---
+title: Offer contextual item actions
+description: Open a contextual menu and provide visible alternatives for every action.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A context menu opens beside the item it acts on. Do not make important commands discoverable only by right-click: touch users and some keyboard users need a visible route to the same operations.
+
+Right-click the sample report to duplicate, archive or pin it. The visible buttons do exactly the same work and change the status. Try the context-menu key or Shift+F10 where supported; arrows and Enter operate menu items once open.
+
 <ComponentReference client:load component='context-menu' />
+
+## Preserve access
+
+| Interaction              | Alternative                       |
+| ------------------------ | --------------------------------- |
+| Right-click the report   | Visible duplicate/archive buttons |
+| Toggle a menu checkbox   | Visible pressed-state control     |
+| Dismiss without choosing | Escape                            |
+
+Use CtxMenuTrigger for a defined target, CtxMenuContent for the portalled panel, and the native item primitives for action and checked state. Do not write a positioning or keyboard engine for a custom list of clickable divs.

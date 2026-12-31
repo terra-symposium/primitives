@@ -1,3 +1,14 @@
+---
+title: Choose a date or range
+description: Select a single date, choose a range and respect disabled days.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Select a day in January 2027, then switch to the date range example. Choose the start and end dates. Dates before January 1 are disabled. Try the keyboard arrows to move focus.
+
 <ComponentReference client:load component='calendar' />
+
+## Integration decision
+
+Set the Calendar mode explicitly. A controlled single selection has a date; a range has start and end values. Date validation and storage belong to the host.

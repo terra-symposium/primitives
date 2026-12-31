@@ -1,3 +1,14 @@
+---
+title: Choose action or navigation
+description: Compare button variants, loading, disabled and semantic link navigation.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use a button for an operation and ButtonLink for navigation. Save performs a local delayed action and shows a busy indicator. Cancel updates the result immediately. The unavailable control is disabled. Browse components is a real anchor.
+
 <ComponentReference client:load component='button' />
+
+## Integration decision
+
+Use loading to guard repeat activation during a request. Keep labels task-specific. A link retains native navigation semantics and supports target, href and download; it is not a disabled button.

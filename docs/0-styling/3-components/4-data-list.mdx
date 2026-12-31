@@ -1,0 +1,34 @@
+---
+title: Summarise lists and metrics
+description: Turn one stable local data set into a semantic list and metric grid.
+---
+
+import { DataListDemo } from './_data-list-demo.tsx';
+
+For short collections, use a semantic list. For a label and value, use a metric grid. Try completing or reopening a task: the summary reflects the same underlying records. Clear all to see the host-provided empty state, then reset.
+
+<DataListDemo client:load />
+
+## Choose a composition
+
+| Need                       | Primitive                                                    |
+| -------------------------- | ------------------------------------------------------------ |
+| Ordered or unordered tasks | MappedList                                                   |
+| Label and value summary    | MetricGrid                                                   |
+| Column-based comparisons   | [DataTable](/0-styling/1-colouring/2-components/data-table/) |
+
+## Make meaning explicit
+
+`MappedList` accepts data, a stable getKey, renderItem, ordered and list/item classes. The caller owns empty state and mutable data.
+
+`MetricGrid` creates a description list. Each item has a unique label and React-renderable value, with optional styling overrides. A badge can express status, but its text must still identify the status.
+
+```tsx
+import { MappedList, MetricGrid } from '@terra-symposium/styling/ui';
+
+<MetricGrid data={[{ label: 'Open', value: 2 }, { label: 'Done', value: 1 }]} />
+<MappedList data={tasks} getKey={task => task.id}
+  renderItem={task => task.label} ordered />
+```
+
+These are render-only compositions. The application owns filtering, editing and persistence; no database is changed by this example.

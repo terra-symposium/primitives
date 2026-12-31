@@ -1,3 +1,22 @@
+---
+title: Add supporting help to a control
+description: Show concise help on hover or focus without replacing a control label.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A tooltip adds short, nonessential information to an already understandable control. The trigger keeps its own accessible name and action. Help that must always be seen belongs in visible content, not a hover-only surface.
+
+Hover over or Tab to **Preview sample** to reveal the tooltip. Press Escape to dismiss it, or activate the trigger to update the local status. Tooltip content is supplementary: the button still says exactly what it does.
+
 <ComponentReference client:load component='tooltip' />
+
+## When to use a different surface
+
+| Need                                          | Use                 |
+| --------------------------------------------- | ------------------- |
+| One short supporting sentence                 | Tooltip             |
+| Explanatory content with interactive controls | Popover             |
+| Required information or validation            | Visible helper text |
+
+TooltipProvider controls delay; TooltipContent exposes placement and size. Do not put buttons or essential instructions inside a tooltip. A disabled native button is not keyboard-focusable, so offer required explanations visibly.

@@ -1,3 +1,20 @@
+---
+title: Show identity with a fallback
+description: Render a user, organisation or image avatar when a picture is missing.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use the three identity examples to compare an image and its initials fallback. Toggle the sample image off: the user identity remains recognisable without a network request.
+
 <ComponentReference client:load component='avatar' />
+
+## Integration decision
+
+| Identity                     | Component                         |
+| ---------------------------- | --------------------------------- |
+| Person with account metadata | UserAvatar                        |
+| Organisation                 | OrganisationAvatar                |
+| Custom image and fallback    | Avatar, AvatarImg, AvatarFallback |
+
+Provide meaningful alternative text for a custom image unless the adjacent label already names it. The identity helpers accept profile keys for an application-provided picture route; do not assume the Styling package hosts your pictures.

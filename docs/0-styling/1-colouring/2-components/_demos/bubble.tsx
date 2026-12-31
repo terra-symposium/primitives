@@ -1,6 +1,6 @@
 /**
  * docs/0-styling/1-colouring/2-components/_demos/bubble.tsx
- * Shows the bubble component in the shared Styling gallery.
+ * Demonstrates the native component in an interactive local example.
  */
 
 /*//////////////////////////////////////////////////
@@ -9,27 +9,53 @@ IMPORTS
 
 // COMPONENTS
 import * as React from 'react';
-
-// DATA
-import * as UI from '../../../../../src/components/ui/index.js';
+import { Bubble, BubbleContent, MessageGroup, Message, MessageContent, Button } from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
- * Renders the bubble component example.
+ * Demonstrates incoming and outgoing conversation bubbles.
  *
- * @param variant - Appearance variant selected in the workbench.
- *
- * @return Renders the example and returns its React element.
+ * @return The interactive example as a React element.
  */
-export default function Demo({ variant }: { variant?: string }): React.JSX.Element {
+export default function BubbleDemo(): React.JSX.Element {
+	const [sent, setSent] = React.useState(false);
+
 	return (
-		<UI.Bubble variant={variant as React.ComponentProps<typeof UI.Bubble>['variant']}>
-			<UI.BubbleContent>Message received</UI.BubbleContent>
-		</UI.Bubble>
+		<div className='grid w-full max-w-md gap-3'>
+			<MessageGroup>
+				<Message align='start'>
+					<MessageContent>
+						<Bubble variant='secondary'>
+							<BubbleContent>Can you review the draft?</BubbleContent>
+						</Bubble>
+					</MessageContent>
+				</Message>
+				{sent && (
+					<Message align='end'>
+						<MessageContent>
+							<Bubble variant='primary-tonal' align='end'>
+								<BubbleContent>Yes, I will review it today.</BubbleContent>
+							</Bubble>
+						</MessageContent>
+					</Message>
+				)}
+			</MessageGroup>
+			<Button
+				type='button'
+				size='sm'
+				onClick={function sendReply(): void {
+					setSent(true);
+				}}
+				disabled={sent}
+			>
+				Send sample reply
+			</Button>
+		</div>
 	);
 }
 
-export const exampleCode = "import { Bubble, BubbleContent } from '@terra-symposium/styling/ui';\n\n<Bubble><BubbleContent>Message received</BubbleContent></Bubble>";
+export const exampleCode =
+	"import * as React from 'react';\nimport { Bubble, BubbleContent, MessageGroup, Message, MessageContent, Button } from '@terra-symposium/styling/ui';\n\n\n/**\n * Demonstrates incoming and outgoing conversation bubbles.\n *\n * @return The interactive example as a React element.\n */\nexport default function BubbleDemo(): React.JSX.Element {\n\tconst [sent, setSent] = React.useState(false);\n\n\treturn (\n\t\t<div className='grid w-full max-w-md gap-3'>\n\t\t\t<MessageGroup>\n\t\t\t\t<Message align='start'>\n\t\t\t\t\t<MessageContent>\n\t\t\t\t\t\t<Bubble variant='secondary'>\n\t\t\t\t\t\t\t<BubbleContent>Can you review the draft?</BubbleContent>\n\t\t\t\t\t\t</Bubble>\n\t\t\t\t\t</MessageContent>\n\t\t\t\t</Message>\n\t\t\t\t{sent && (\n\t\t\t\t\t<Message align='end'>\n\t\t\t\t\t\t<MessageContent>\n\t\t\t\t\t\t\t<Bubble variant='primary-tonal' align='end'>\n\t\t\t\t\t\t\t\t<BubbleContent>Yes, I will review it today.</BubbleContent>\n\t\t\t\t\t\t\t</Bubble>\n\t\t\t\t\t\t</MessageContent>\n\t\t\t\t\t</Message>\n\t\t\t\t)}\n\t\t\t</MessageGroup>\n\t\t\t<Button\n\t\t\t\ttype='button'\n\t\t\t\tsize='sm'\n\t\t\t\tonClick={function sendReply(): void {\n\t\t\t\t\tsetSent(true);\n\t\t\t\t}}\n\t\t\t\tdisabled={sent}\n\t\t\t>\n\t\t\t\tSend sample reply\n\t\t\t</Button>\n\t\t</div>\n\t);\n}\n";

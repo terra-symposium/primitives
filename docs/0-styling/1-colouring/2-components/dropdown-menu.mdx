@@ -1,3 +1,23 @@
+---
+title: Group actions in a dropdown menu
+description: Run menu actions and persist checkbox or radio selections.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use a labelled trigger for a compact list of related commands. Menu items perform operations; checkbox items record independent choices and radio groups select one option. This separates the available actions from a form’s input fields.
+
+Open **Report actions** and choose an action. Try the unavailable item, change Pin report, select a sort order, then reopen to verify the retained choices. Tab to the trigger and use the arrow keys and Enter inside the menu.
+
 <ComponentReference client:load component='dropdown-menu' />
+
+## Compose the menu
+
+| Primitive                | Use                         |
+| ------------------------ | --------------------------- |
+| DropdownMenuItem         | Run one command             |
+| DropdownMenuCheckboxItem | Toggle an independent value |
+| DropdownMenuRadioGroup   | Choose one value            |
+| DropdownMenuSeparator    | Separate related groups     |
+
+Name destructive options precisely and use their destructive variant when appropriate. Disable unavailable commands through the item prop, rather than showing a visual-only disabled state.

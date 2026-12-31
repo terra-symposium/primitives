@@ -24,28 +24,32 @@ COMPONENTS
  * @return Renders the example and returns its React element.
  */
 function MsgScrollerDemo(): React.JSX.Element {
+	const [messages, setMessages] = React.useState(['Design review is ready.', 'Thanks, I’ll take a look.', 'The next step is to test the layout.', 'The customer sent feedback.']);
 	return (
-		<UI.MessageScrollerProvider>
-			<UI.MessageScroller className='h-28 w-72 rounded border'>
-				<UI.MessageScrollerViewport>
-					<UI.MessageScrollerContent>
-						<UI.MessageScrollerItem>
-							<UI.Message align='start'>
-								<UI.MessageContent>Design review is ready.</UI.MessageContent>
-							</UI.Message>
-						</UI.MessageScrollerItem>
-						<UI.MessageScrollerItem>
-							<UI.Message align='end'>
-								<UI.MessageContent>Thanks, I’ll take a look.</UI.MessageContent>
-							</UI.Message>
-						</UI.MessageScrollerItem>
-					</UI.MessageScrollerContent>
-				</UI.MessageScrollerViewport>
-			</UI.MessageScroller>
-		</UI.MessageScrollerProvider>
+		<div className='space-y-2'>
+			<UI.MessageScrollerProvider>
+				<UI.MessageScroller className='h-40 w-full rounded border'>
+					<UI.MessageScrollerViewport tabIndex={0} aria-label='Conversation history'>
+						<UI.MessageScrollerContent>
+							{messages.map((message, i) => (
+								<UI.MessageScrollerItem key={message} scrollAnchor={i === messages.length - 1}>
+									<UI.Message align={i % 2 === 0 ? 'start' : 'end'}>
+										<UI.MessageContent>{message}</UI.MessageContent>
+									</UI.Message>
+								</UI.MessageScrollerItem>
+							))}
+						</UI.MessageScrollerContent>
+					</UI.MessageScrollerViewport>
+				</UI.MessageScroller>
+			</UI.MessageScrollerProvider>
+			<UI.Button size='sm' onClick={() => setMessages(items => [...items, `Update ${items.length + 1}: another message arrived.`])}>
+				Append message
+			</UI.Button>
+			<p role='status'>{messages.length} messages</p>
+		</div>
 	);
 }
 export default MsgScrollerDemo;
 
 export const exampleCode =
-	"import { MessageScrollerProvider, MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, Message, MessageContent } from '@terra-symposium/styling/ui';\n\n<MessageScrollerProvider><MessageScroller className='h-28 w-72 rounded border'><MessageScrollerViewport><MessageScrollerContent><MessageScrollerItem><Message align='start'><MessageContent>Design review is ready.</MessageContent></Message></MessageScrollerItem><MessageScrollerItem><Message align='end'><MessageContent>Thanks, I’ll take a look.</MessageContent></Message></MessageScrollerItem></MessageScrollerContent></MessageScrollerViewport></MessageScroller></MessageScrollerProvider>";
+	"import * as React from 'react';\n\nimport { Button, Message, MessageContent, MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@terra-symposium/styling/ui';\n\n\n/**\n * Renders the message scroller component example.\n *\n * @return Renders the example and returns its React element.\n */\nfunction MsgScrollerDemo(): React.JSX.Element {\n\tconst [messages,setMessages] = React.useState(['Design review is ready.','Thanks, I’ll take a look.','The next step is to test the layout.','The customer sent feedback.']);\n\treturn <div className='space-y-2'>\n\t\t<MessageScrollerProvider><MessageScroller className='h-40 w-full rounded border'><MessageScrollerViewport tabIndex={0} aria-label='Conversation history'><MessageScrollerContent>{messages.map((message,i)=><MessageScrollerItem key={message} scrollAnchor={i===messages.length-1}><Message align={i%2===0?'start':'end'}><MessageContent>{message}</MessageContent></Message></MessageScrollerItem>)}</MessageScrollerContent></MessageScrollerViewport></MessageScroller></MessageScrollerProvider>\n\t\t<Button size='sm' onClick={()=>setMessages(items=>[...items,`Update ${items.length+1}: another message arrived.`])}>Append message</Button>\n\t\t<p role='status'>{messages.length} messages</p>\n\t</div>;\n}\nexport default MsgScrollerDemo;";

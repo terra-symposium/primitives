@@ -1,3 +1,21 @@
+---
+title: Present copyable code and command output
+description: Compose code headers, copy actions, line numbers and diagnostic output.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use CodeBlock for executable examples or command output. Toggle the header, line-number and footer options, then use the copy control to copy the exact sample. The second block demonstrates wrapped output and a marked removed line.
+
 <ComponentReference client:load component='code-block' />
+
+## Integration decision
+
+| Part                            | Role                                     |
+| ------------------------------- | ---------------------------------------- |
+| CodeBlockHeader and Title       | Identify the file or command             |
+| CodeBlockActions and CopyButton | Provide a copy operation                 |
+| CodeBlockContent and Line       | Present code, line variants and wrapping |
+| CodeBlockFooter                 | Add contextual information               |
+
+Pass the raw text to CodeBlockCopyButton. The clipboard operation needs browser clipboard support; keep the code visible and selectable if copying is unavailable.

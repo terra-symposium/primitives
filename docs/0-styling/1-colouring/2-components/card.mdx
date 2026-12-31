@@ -1,3 +1,20 @@
+---
+title: Compose a collapsible card
+description: Choose structured card content, a disclosure and an explicit action.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A Card groups related information without forcing a custom layout. Review the first card with its footer action, then open the second card to inspect details without leaving the page.
+
 <ComponentReference client:load component='card' />
+
+## Integration decision
+
+| Card structure            | Choose it for                            |
+| ------------------------- | ---------------------------------------- |
+| Header and content        | A title, explanation and related content |
+| Footer or action          | A clearly labelled operation             |
+| Collapsible + CardSummary | Details that can be hidden or revealed   |
+
+Put CardSummary first when collapsible is enabled. Its button controls the disclosure. A card with href is a link; keep nested interactive controls outside that link.

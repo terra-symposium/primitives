@@ -1,3 +1,21 @@
+---
+title: Edit settings in a sheet
+description: Choose a sheet edge, apply a preference or dismiss without saving.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A sheet is an edge-anchored modal useful for settings or an extended task. It has the same modal interaction expectations as a dialog, including an accessible title and description.
+
+Choose a placement, open settings and change reminders. Save applies the preference; Cancel or the close icon leaves it unchanged. Reopen to see the saved value.
+
 <ComponentReference client:load component='sheet' />
+
+## Select a placement
+
+| Side          | Task fit                          |
+| ------------- | --------------------------------- |
+| Left or right | Longer detail panels and settings |
+| Top or bottom | Short contextual controls         |
+
+SheetContent defaults to right and accepts a surface variant. Add vertical scrolling if your content exceeds the available height. Use controlled open state when a save or cancellation should decide what happens to the draft.

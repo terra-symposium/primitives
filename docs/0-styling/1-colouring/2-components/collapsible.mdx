@@ -1,3 +1,14 @@
+---
+title: Reveal optional detail
+description: Keep an optional detail region hidden until its trigger is activated.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Activate Show details, then activate it again. The button is the single trigger and native state is exposed to assistive technology.
+
 <ComponentReference client:load component='collapsible' />
+
+## Integration decision
+
+Use a Collapsible for one independent detail; use Accordion for a group of related panels. Compose with asChild to preserve one actual button and its keyboard behavior.

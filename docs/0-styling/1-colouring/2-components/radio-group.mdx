@@ -1,3 +1,14 @@
+---
+title: Choose one setting
+description: Compare compact radio choices with descriptive interactive radio cards.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Both examples select the same clock format. Toggle the compact group or click a card; the preview changes in both. Focus a radio and use arrow keys to move through its group.
+
 <ComponentReference client:load component='radio-group' />
+
+## Integration decision
+
+Use compact radio items for short labels. Use cards when the choice needs a preview or description. Do not use independent groups sharing state unless they represent the same choice, as these comparison examples explicitly do.

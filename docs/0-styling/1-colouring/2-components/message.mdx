@@ -1,3 +1,14 @@
+---
+title: Compose a readable conversation
+description: Group messages, represent senders and align replies in reading order.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+MessageGroup keeps related messages in a vertical sequence. Message aligns the row, MessageHeader identifies the sender and MessageContent accommodates a Bubble. Add the sample reply to see the second row.
+
 <ComponentReference client:load component='message' />
+
+## Integration decision
+
+Use sender text as well as row alignment so readers can distinguish speakers. Keep the DOM order chronological: alignment changes layout, not document order. For a long, scrollable conversation use [Message scroller](/0-styling/1-colouring/2-components/message-scroller/).

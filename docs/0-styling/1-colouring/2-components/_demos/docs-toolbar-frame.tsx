@@ -9,23 +9,38 @@ IMPORTS
 
 // COMPONENTS
 import * as React from 'react';
-import { DocsToolbarFrame } from '../../../../../src/components/docs/toolbar-frame.js';
+
+// DATA
+import * as UI from '../../../../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
- * Renders the docs toolbar frame component example.
+ * Renders a shared document toolbar with local revision controls.
  *
- * @return Renders the example and returns its React element.
+ * @return A toolbar with undo/redo actions and their current revision.
  */
 export default function Demo(): React.JSX.Element {
+	const [count, setCount] = React.useState(1);
 	return (
-		<DocsToolbarFrame>
-			<span>Document toolbar</span>
-		</DocsToolbarFrame>
+		<div className='w-full py-6'>
+			<UI.DocsToolbarFrame>
+				<UI.ButtonGroup>
+					<UI.Button size='sm' disabled={count === 0} onClick={() => setCount(n => n - 1)}>
+						Undo
+					</UI.Button>
+					<UI.Button size='sm' disabled={count === 3} onClick={() => setCount(n => n + 1)}>
+						Redo
+					</UI.Button>
+				</UI.ButtonGroup>
+				<span role='status'>Revision {count}</span>
+			</UI.DocsToolbarFrame>
+			<p>Local draft revision {count}; no document is written.</p>
+		</div>
 	);
 }
 
-export const exampleCode = "import { DocsToolbarFrame } from '@terra-symposium/styling/ui';\n\n<DocsToolbarFrame><span>Document toolbar</span></DocsToolbarFrame>";
+export const exampleCode =
+	"import * as React from 'react';\nimport { Button, ButtonGroup, DocsToolbarFrame } from '@terra-symposium/styling/ui';\n\nexport default function Demo(): React.JSX.Element {\n const [count,setCount]=React.useState(1);\n return <div className='w-full py-6'><DocsToolbarFrame>\n  <ButtonGroup><Button size='sm' disabled={count===0} onClick={()=>setCount(n=>n-1)}>Undo</Button><Button size='sm' disabled={count===3} onClick={()=>setCount(n=>n+1)}>Redo</Button></ButtonGroup>\n  <span role='status'>Revision {count}</span>\n </DocsToolbarFrame><p>Local draft revision {count}; no document is written.</p></div>;\n}";

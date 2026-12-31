@@ -1,3 +1,22 @@
+---
+title: Explain a control with a hint
+description: Reveal concise help on hover or focus, including a disabled trigger.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Hint wraps one child with the shared tooltip primitives and adds an optional information icon. Use it for supporting information that clarifies a control. Required instructions and the primary action label should remain visible.
+
+Hover or focus Export sample to reveal its hint. When no sample is selected, the disabled trigger is wrapped in a focusable element. Toggle Select sample, then activate Export sample to see the local result.
+
 <ComponentReference client:load component='hint' />
+
+## Configure the hint
+
+| Prop            | Purpose                              |
+| --------------- | ------------------------------------ |
+| content         | Short supporting information         |
+| showIcon        | Include or omit the information icon |
+| disabledTrigger | Permit focus around a disabled child |
+
+Keep the child itself a semantic control. A focusable wrapper explains an unavailable action without making the disabled button actionable. Show important reasons for unavailability in visible text too.

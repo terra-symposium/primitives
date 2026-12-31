@@ -1,3 +1,21 @@
+---
+title: Use a drawer for a compact choice
+description: Apply a choice in a bottom drawer with a dismissible mobile-friendly surface.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use the drawer for a short selection or action that fits a bottom-edge panel. DrawerContent comes with an overlay and a visual handle. Give the content a title, description and a clear way to dismiss.
+
+Open **Choose density**, select an option and Apply. The saved result appears below the trigger. Cancel, Escape or a permitted dismissal leaves the current density unchanged.
+
 <ComponentReference client:load component='drawer' />
+
+## Drawer or sheet?
+
+| Drawer                                 | Sheet                                |
+| -------------------------------------- | ------------------------------------ |
+| Bottom-oriented, gesture-capable panel | Edge placement from four directions  |
+| Short choices and quick actions        | Longer detail and settings workflows |
+
+The root can control open state. The example disables background scaling for an embedded preview; enable it only when the surrounding application is prepared for that treatment. The drawer handle is decorative, not the only way to close.

@@ -20,6 +20,7 @@ interface StylingAlias {
  */
 interface StylingDocsCfg {
 	srcDir: string;
+	redirects: Record<string, string>;
 	vite: {
 		resolve: { alias: StylingAlias[] | Record<string, string>; dedupe: string[] };
 		ssr: { noExternal: string[] };

@@ -1,3 +1,22 @@
+---
+title: Validate a form with React Hook Form
+description: Connect a form provider, controlled field, validation message and submit action.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Form provides React Hook Form context. FormField connects a named control; FormControl, FormLabel, FormDescription and FormMessage share its generated identifiers. Submit the empty field, enter a valid name and save.
+
 <ComponentReference client:load component='form' />
+
+## Integration decision
+
+| Layer                          | Responsibility                     |
+| ------------------------------ | ---------------------------------- |
+| useForm and Form               | Form state and validation          |
+| FormField                      | Named field registration           |
+| FormItem and label/description | Label and supporting instructions  |
+| FormControl and FormMessage    | Associated invalid state and error |
+| Native form                    | Submit event and operation         |
+
+Validation belongs to the actual form rules or schema. Form is a provider, not a submit element. Always validate again at the server boundary for a real write.

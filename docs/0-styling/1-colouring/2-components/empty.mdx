@@ -1,3 +1,14 @@
+---
+title: Explain an empty result
+description: Guide a user from an empty collection to creation or file selection.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Create a sample record and remove it to return to the empty state. Below, select a local file to see its filename, without uploading anything. Both are actual shared Empty primitives.
+
 <ComponentReference client:load component='empty' />
+
+## Integration decision
+
+Use an empty state after a successful query with no records. Do not use it for an unknown loading state or hide an error. Provide an action only when it can resolve the situation.

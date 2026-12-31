@@ -1,3 +1,14 @@
+---
+title: Reveal related sections
+description: Open one or multiple sections while preserving semantic headings.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Open Recent activity and observe that Project overview closes. Activate the open heading again to collapse it. Native triggers announce expanded state.
+
 <ComponentReference client:load component='accordion' />
+
+## Integration decision
+
+Use single mode for mutually exclusive sections or multiple mode for independent sections. In single mode, collapsible lets the current item close. Use headings as triggers with meaningful labels. Do not put unrelated controls inside a trigger.

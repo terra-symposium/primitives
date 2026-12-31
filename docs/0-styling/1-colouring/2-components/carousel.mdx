@@ -1,3 +1,14 @@
+---
+title: Browse a sequence of cards
+description: Move through slides with buttons, keys or a drag.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+The carousel is for sequential material, not a navigation menu. Move through three actual slides. Previous is disabled at the start; Next is disabled at the end.
+
 <ComponentReference client:load component='carousel' />
+
+## Integration decision
+
+Supply a meaningful region label, use CarouselContent and CarouselItem, and keep the native previous and next controls. Embla options control looping and alignment. The built-in keyboard navigation uses Left and Right; use the explicit buttons for either orientation. Keep controls in the normal layout flow when there is no room outside the carousel.

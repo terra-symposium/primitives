@@ -1,3 +1,14 @@
+---
+title: Report a brief action result
+description: Trigger status toasts, observe async progress and dismiss repeated errors.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Show a success or an error toast. Trigger the error twice to see the stable ID prevent duplicate messages. Async toast transitions from pending to success. Dismiss error closes its existing instance.
+
 <ComponentReference client:load component='toaster' />
+
+## Integration decision
+
+Use one shared Toaster at the application boundary. Sonner dispatches through the same store. Do not rely on a transient toast for field validation or an error that must remain visible. Use an inline Alert for those.

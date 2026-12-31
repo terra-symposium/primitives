@@ -1,3 +1,22 @@
+---
+title: Scope an overlay to an embedded surface
+description: Compare a real mounted portal target with the default document target.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Portals move overlay markup away from the trigger’s DOM position. In an embedded view, this can change which theme, stacking context and container surrounds the panel. PortalContainerProvider supplies a target to descendant Styling components that support it.
+
+Choose Scoped target and open the popover. The status checks that the actual panel is inside the bordered target. Choose Default target and reopen; the panel is outside that target. The trigger waits until the scoped element is mounted.
+
 <ComponentReference client:load component='portal-container' />
+
+## Select the target
+
+| Provider container             | Behaviour                                     |
+| ------------------------------ | --------------------------------------------- |
+| Mounted HTMLElement            | Supported overlays inherit the scoped target  |
+| null                           | Fall back to the primitive’s default location |
+| Explicit portal container prop | Takes precedence over context                 |
+
+Use a callback ref or state to obtain the mounted element, rather than passing a ref’s initial null value forever. Keep the target in the intended theme scope and allow overlays to escape unwanted clipping. This provider affects components built with createTerraPortal; do not assume every portal implementation uses it.

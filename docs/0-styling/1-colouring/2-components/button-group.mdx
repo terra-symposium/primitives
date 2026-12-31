@@ -1,3 +1,21 @@
+---
+title: Group related actions
+description: Keep adjacent actions visually joined and expose their independent states.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A button group joins related controls without turning them into one button. It supplies a semantic group, connected borders and orientation-aware layout; each button retains its own name and keyboard focus.
+
+Use Previous and Next to move through three sample pages. The controls disable at the boundaries. Toggle Vertical layout to compare the same actions stacked.
+
 <ComponentReference client:load component='button-group' />
+
+## Choose the layout
+
+| Orientation | Use when                                    |
+| ----------- | ------------------------------------------- |
+| Horizontal  | Actions fit side by side                    |
+| Vertical    | A narrow or stacked arrangement fits better |
+
+Give the group a useful accessible name. The wrapper controls borders, not selection or page state; keep each action’s disabled and focus behavior on the native button.

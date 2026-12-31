@@ -1,3 +1,22 @@
+---
+title: Edit a focused task in a dialog
+description: Open, validate and save a modal form while preserving draft and focus.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Use a dialog when the user must finish or dismiss a focused task before continuing. The content lives in a portal and the modal traps focus. A title names the task; a description explains what is expected.
+
+Click **Edit project**, type a different name and save. Cancel or Escape discards the draft, and reopening starts with the saved name. The preview places initial focus in the name field.
+
 <ComponentReference client:load component='dialog' />
+
+## Choose the right overlay
+
+| Component    | Use when                               |
+| ------------ | -------------------------------------- |
+| Dialog       | Edit or review a focused task          |
+| Alert dialog | Confirm a consequential decision       |
+| Sheet        | Keep an extended task near a page edge |
+
+Control open state when submission must succeed before closing. DialogContent offers size, surface variant, scrollable body and close-button options. Keep the native close action and an accessible name for the dialog.

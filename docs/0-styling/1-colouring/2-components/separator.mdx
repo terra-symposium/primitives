@@ -1,3 +1,23 @@
+---
+title: Separate related content
+description: Compare decorative and semantic dividers in horizontal and vertical layouts.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+A separator visually groups nearby content. It is decorative by default, which avoids adding meaningless announcements for screen readers. Use headings to organise real content sections rather than relying on dividing lines alone.
+
+Toggle Vertical divider to switch orientation. Expose separation changes the decorative setting, while the Account and Preferences buttons remain independent, keyboard-accessible actions.
+
 <ComponentReference client:load component='separator' />
+
+## Choose divider semantics
+
+| Setting                | Effect                          |
+| ---------------------- | ------------------------------- |
+| decorative=true        | A purely visual divider         |
+| decorative=false       | A semantic separator            |
+| orientation=vertical   | Divider alongside content       |
+| orientation=horizontal | Divider between stacked content |
+
+The divider is not an interactive control. Vertical separators need a parent with usable height; use layout classes for the surrounding geometry.

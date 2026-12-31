@@ -1,3 +1,14 @@
+---
+title: Compose document toolbar actions
+description: Frame labelled controls in a responsive, shared sticky toolbar.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+Choose Undo and Redo to change the local draft counter. The frame supplies the consistent sticky, print-hidden visual surface. It does not implement an editor.
+
 <ComponentReference client:load component='docs-toolbar-frame' />
+
+## Integration decision
+
+Use DocsToolbarFrame in a document content host. Every action must remain a labelled control and use the owning editor’s command, disabled and pending state. Test keyboard focus and wrapping at narrow sizes.

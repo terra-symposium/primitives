@@ -32,9 +32,19 @@ export default function Demo(): React.JSX.Element {
 			<UI.Button size='sm' variant='secondary' onClick={() => UI.toast.error('Unable to save', { description: 'Check your details and try again.', id: 'styling-example-error', duration: 10000 })}>
 				Show error toast
 			</UI.Button>
+			<UI.Button
+				size='sm'
+				variant='gray-ghost'
+				onClick={() => UI.toast.promise(new Promise<string>(res => setTimeout(() => res('Saved'), 800)), { loading: 'Saving…', success: 'Saved', error: 'Unable to save' })}
+			>
+				Async toast
+			</UI.Button>
+			<UI.Button size='sm' variant='gray-ghost' onClick={() => UI.toast.dismiss('styling-example-error')}>
+				Dismiss error
+			</UI.Button>
 		</div>
 	);
 }
 
 export const exampleCode =
-	"import { Toaster, Button, toast } from '@terra-symposium/styling/ui';\n\n<div className='flex flex-wrap gap-2'><Toaster closeButton /><Button size='sm' onClick={() => toast.success('Saved')}>Show toast</Button><Button size='sm' variant='secondary' onClick={() => toast.error('Unable to save', { description: 'Check your details and try again.', id: 'styling-example-error', duration: 10000 })}>Show error toast</Button></div>";
+	"import * as React from 'react';\n\nimport { Button, Toaster, toast } from '@terra-symposium/styling/ui';\n\n\n/**\n * Renders the toaster component example.\n *\n * @return Renders the example and returns its React element.\n */\nexport default function Demo(): React.JSX.Element {\n\treturn (\n\t\t<div className='flex flex-wrap gap-2'>\n\t\t\t<Toaster closeButton />\n\t\t\t<Button size='sm' onClick={() => toast.success('Saved')}>\n\t\t\t\tShow toast\n\t\t\t</Button>\n\t\t\t<Button size='sm' variant='secondary' onClick={() => toast.error('Unable to save', { description: 'Check your details and try again.', id: 'styling-example-error', duration: 10000 })}>\n\t\t\t\tShow error toast\n\t\t\t</Button>\n\t\t<Button size='sm' variant='gray-ghost' onClick={()=>toast.promise(new Promise<string>(res=>setTimeout(()=>res('Saved'),800)),{loading:'Saving…',success:'Saved',error:'Unable to save'})}>Async toast</Button>\n\t\t\t<Button size='sm' variant='gray-ghost' onClick={()=>toast.dismiss('styling-example-error')}>Dismiss error</Button>\n\t\t</div>\n\t);\n}";

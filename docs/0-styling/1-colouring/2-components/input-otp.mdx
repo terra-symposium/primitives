@@ -1,3 +1,20 @@
+---
+title: Enter a sample verification code
+description: Use one labelled OTP input, sequential slots, numeric filtering and completion.
+---
+
 import { ComponentReference } from './_components.tsx';
 
+InputOTP presents one logical input through character slots. Type or paste the four-digit demonstration code 2048. Clear it to retry. The example compares a local sample only; it does not verify an account.
+
 <ComponentReference client:load component='input-otp' />
+
+## Integration decision
+
+Assign a sequential index to every InputOTPSlot. Set maxLength to the number of slots and supply a pattern when only digits are valid.
+
+:::caution[Verify on the server]
+
+Accepting the correct length or matching sample text does not authenticate a person. A real one-time code needs server-side verification, expiry and attempt limits.
+
+:::
