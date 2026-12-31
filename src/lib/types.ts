@@ -15,34 +15,17 @@ import type { OTPInput } from 'input-otp';
 import type * as React from 'react';
 import type { ComponentProps, ElementType, ReactNode } from 'react';
 import type { Button } from '../components/ui/button.js';
+import type { FormControlVariant, UiColor, UiSize, UiType } from '../components/ui/types.js';
 
 /*//////////////////////////////////////////////////
-ACTIONS
+COMPATIBILITY EXPORTS
 //////////////////////////////////////////////////*/
 
-// CONTROL ACTIONS
-/**
- * Action styles, including color treatments and named navigation or specialized-control variants.
- */
-export type ButtonVariant =
-	| UiColor
-	| `${UiColor}-${Exclude<UiType, 'default'>}`
-	| 'default'
-	| 'secondary'
-	| 'destructive'
-	| 'outline'
-	| 'ghost'
-	| 'tonal'
-	| 'underline'
-	| 'ghost-destructive'
-	| 'dashboard-nav'
-	| 'plain'
-	| 'authority'
-	| 'connection'
-	| 'drawer';
+// Use the canonical shared UI types while retaining existing import paths.
+export type { ButtonVariant, FormControlVariant, UiSize } from '../components/ui/types.js';
 
 /*//////////////////////////////////////////////////
-CODE
+TYPES
 //////////////////////////////////////////////////*/
 
 // CODE BLOCKS
@@ -118,16 +101,6 @@ FORM CONTROLS
  * OTP input props with an optional class hook for its container.
  */
 export type InputOTPProps = React.ComponentPropsWithoutRef<typeof OTPInput> & { containerClassName?: string };
-
-// SELECTORS
-/**
- * Bare colors and color variants supported by form controls.
- */
-export type FormControlVariant = UiColor | `${UiColor}-${Extract<UiType, 'outline' | 'ghost' | 'tonal'>}`;
-/**
- * Selectable value and disabled state shared by form option types.
- */
-type FormOptBase = { value: string; disabled?: boolean };
 
 /*//////////////////////////////////////////////////
 FORM MODELS
@@ -239,7 +212,7 @@ type MappedFormFieldInputType = ComponentProps<'input'>['type'];
 /**
  * Shared options list used by select and radio fields.
  */
-type MappedFormFieldOptsProps = { options: readonly (FormOptBase & { label: ReactNode })[] };
+type MappedFormFieldOptsProps = { options: readonly { value: string; disabled?: boolean; label: ReactNode }[] };
 /**
  * Placeholder text shared by editable field variants.
  */
@@ -358,23 +331,3 @@ export type HueDemoProps = {
 	compact?: boolean;
 	className?: string;
 };
-
-/*//////////////////////////////////////////////////
-VARIANTS
-//////////////////////////////////////////////////*/
-
-// SIZING
-/**
- * Shared size presets for UI components.
- */
-export type UiSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-
-// SURFACES
-/**
- * Palette colors available to the shared UI style matrices.
- */
-type UiColor = 'primary' | 'secondary' | 'gray' | 'destructive' | 'success' | 'caution';
-/**
- * Visual treatments used to build the shared color variant families.
- */
-type UiType = 'default' | 'outline' | 'ghost' | 'tonal' | 'saturated' | 'underline' | 'glass';

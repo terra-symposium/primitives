@@ -8,7 +8,8 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // TYPES
-import type { ButtonVariant, CardProps, InputProps, UiComboboxOption } from '../../src/components/ui/types.js';
+import type { ButtonVariant, CardProps, FormControlVariant, InputProps, UiComboboxOption, UiSize } from '../../src/components/ui/types.js';
+import type { ButtonVariant as LibButtonVariant, FormControlVariant as LibFormControlVariant, UiSize as LibUiSize } from '../../src/lib/types.js';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -34,3 +35,7 @@ void ({
 	// @ts-expect-error option metadata is limited to scalar or renderable values.
 	score: { nested: true },
 } satisfies UiComboboxOption);
+
+// Preserve mutual assignability of legacy and canonical variant and sizing imports.
+void ({} as { button: ButtonVariant; field: FormControlVariant; size: UiSize } satisfies { button: LibButtonVariant; field: LibFormControlVariant; size: LibUiSize });
+void ({} as { button: LibButtonVariant; field: LibFormControlVariant; size: LibUiSize } satisfies { button: ButtonVariant; field: FormControlVariant; size: UiSize });
