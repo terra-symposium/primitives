@@ -91,6 +91,25 @@ test('profile wizard hides stages when none are configured and completes the ful
 	await expect(page).toHaveURL(/\/signed-in$/);
 });
 
+test('profile wizard requires a role and submits the keyboard-selected option', async ({ page }) => {
+	await page.goto('/?profile-wizard&profile-radio');
+	await page.getByLabel('First name').fill('Ada');
+	await page.getByLabel('Last name').fill('Lovelace');
+	const teacher = page.getByRole('radio', { name: 'Teacher' });
+	const student = page.getByRole('radio', { name: 'Student' });
+	await expect(page.getByRole('radiogroup', { name: 'Role' })).toBeVisible();
+	await expect(teacher).not.toBeChecked();
+	await expect(student).not.toBeChecked();
+	await page.getByRole('button', { name: 'Complete profile' }).click();
+	await expect(page).toHaveURL(/profile-radio/);
+	await teacher.click();
+	await expect(teacher).toBeChecked();
+	await teacher.press('ArrowRight');
+	await expect(student).toBeChecked();
+	await page.getByRole('button', { name: 'Complete profile' }).click();
+	await expect(page).toHaveURL(/signed-in\?role=student$/);
+});
+
 test('profile wizard displays unsuccessful completion results instead of stopping silently', async ({ page }) => {
 	await page.goto('/?profile-wizard&profile-wizard-failure');
 	await page.getByLabel('First name').fill('Ada');

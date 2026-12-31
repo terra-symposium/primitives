@@ -85,7 +85,7 @@ import { z } from 'zod';
 
 // COMPONENTS
 import { AuthForm, AuthField as Field, AuthCodeField, AuthMessage, AuthSocialButtons, AuthSubmitButton } from '@terra-symposium/auth/ui';
-import { Button, ButtonLink, Fieldset, Input, Label, Legend, Textarea } from '@terra-symposium/styling/ui';
+import { Button, ButtonLink, Fieldset, Input, Label, Legend, RadioGroup, RadioGroupItem, Textarea } from '@terra-symposium/styling/ui';
 
 // DATA
 import { AUTH_SUBMIT_CLASS } from '@terra-symposium/auth/ui';
@@ -1071,13 +1071,17 @@ function AuthProfileFields({ fields, values: vals, onChange }: { fields: readonl
 				if (f.type === 'radio')
 					return (
 						<Fieldset key={f.name} className='grid gap-2'>
-							<Legend className='text-sm font-medium'>{f.label}</Legend>
-							{(f.options ?? []).map(opt => (
-								<Label key={opt.value} className='flex items-center gap-2 text-sm'>
-									<input type='radio' aria-label={opt.label} name={f.name} value={opt.value} checked={val === opt.value} required={f.required} onChange={() => onChange(f.name, opt.value)} />
-									{opt.label}
-								</Label>
-							))}
+							<Legend id={id} className='text-sm font-medium'>
+								{f.label}
+							</Legend>
+							<RadioGroup aria-labelledby={id} name={f.name} value={val} required={f.required} onValueChange={next => onChange(f.name, next)}>
+								{(f.options ?? []).map((opt, i) => (
+									<Label key={opt.value} htmlFor={id + '-' + i} className='flex items-center gap-2 text-sm'>
+										<RadioGroupItem id={id + '-' + i} value={opt.value} />
+										{opt.label}
+									</Label>
+								))}
+							</RadioGroup>
 						</Fieldset>
 					);
 				return (

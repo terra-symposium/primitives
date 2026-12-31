@@ -55,8 +55,27 @@ function Fixture() {
 					fields={[
 						{ name: 'firstName', label: 'First name', step: 1, required: true },
 						{ name: 'lastName', label: 'Last name', step: 1, required: true },
+						...(query.has('profile-radio')
+							? [
+									{
+										name: 'role',
+										label: 'Role',
+										step: 1,
+										required: true,
+										type: 'radio',
+										options: [
+											{ value: 'teacher', label: 'Teacher' },
+											{ value: 'student', label: 'Student' },
+										],
+									},
+								]
+							: []),
 					]}
-					onComplete={async () => (query.has('profile-wizard-failure') ? { data: { ok: false, message: 'Profile completion failed.' } } : { data: { redirectTo: '/signed-in' } })}
+					onComplete={async vals =>
+						query.has('profile-wizard-failure')
+							? { data: { ok: false, message: 'Profile completion failed.' } }
+							: { data: { redirectTo: query.has('profile-radio') ? '/signed-in?' + new URLSearchParams({ role: vals.role ?? '' }) : '/signed-in' } }
+					}
 				/>
 			</main>
 		);
