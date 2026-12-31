@@ -41,6 +41,7 @@ const SheetPortal = createTerraPortal(SheetPrimitive.Portal);
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.sheet.overlay-render
 // hygiene-ignore single-use -- Keep SheetOverlayRender as a named React component to preserve its identity. TSDoc: Renders the dimmed backdrop behind a sheet dialog.
 /**
  * Renders the dimmed backdrop behind a sheet dialog.
@@ -50,7 +51,6 @@ COMPONENTS
  *
  * @return A full-screen semi-transparent backdrop element.
  */
-// @terra-test-source styling.components.ui.sheet.overlay-render
 function SheetOverlayRender(attrs: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>, ref: React.ForwardedRef<React.ElementRef<typeof SheetPrimitive.Overlay>>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
 	return (
@@ -64,6 +64,7 @@ function SheetOverlayRender(attrs: React.ComponentPropsWithoutRef<typeof SheetPr
 
 const SheetOverlay = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Overlay>, React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>>(SheetOverlayRender);
 
+// @terra-test-source styling.components.ui.sheet.content-render
 // hygiene-ignore single-use -- Keep SheetContentRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the positioned panel and its built-in close affordance.
 /**
  * Renders the positioned panel and its built-in close affordance.
@@ -73,7 +74,6 @@ const SheetOverlay = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Ove
  *
  * @return A portal dialog panel with overlay and close control.
  */
-// @terra-test-source styling.components.ui.sheet.content-render
 function SheetContentRender(
 	attrs: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
 		side?: 'top' | 'bottom' | 'left' | 'right';
@@ -121,6 +121,7 @@ const SheetContent = React.forwardRef<
 	}
 >(SheetContentRender);
 
+// @terra-test-source styling.components.ui.sheet.header
 /**
  * Header region for sheet content, typically containing title and description.
  *
@@ -129,11 +130,11 @@ const SheetContent = React.forwardRef<
  *
  * @return A flex column for the sheet title and description.
  */
-// @terra-test-source styling.components.ui.sheet.header
 function SheetHeader({ className, ...attrs }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
 	return <div className={cn('flex flex-col space-y-2 text-center sm:text-left', className)} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.sheet.footer
 /**
  * Footer container for primary and secondary sheet actions.
  *
@@ -142,11 +143,11 @@ function SheetHeader({ className, ...attrs }: React.HTMLAttributes<HTMLDivElemen
  *
  * @return A responsive div that reverses actions on small screens and aligns them in a row at larger sizes.
  */
-// @terra-test-source styling.components.ui.sheet.footer
 function SheetFooter({ className, ...attrs }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
 	return <div className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2', className)} {...attrs} />;
 }
 
+// @terra-test-source styling.components.ui.sheet.title-render
 // hygiene-ignore single-use -- Keep SheetTitleRender as a named React component to preserve its identity. TSDoc: Renders the accessible title for the sheet dialog.
 /**
  * Renders the accessible title for the sheet dialog.
@@ -156,7 +157,6 @@ function SheetFooter({ className, ...attrs }: React.HTMLAttributes<HTMLDivElemen
  *
  * @return The styled sheet title heading.
  */
-// @terra-test-source styling.components.ui.sheet.title-render
 function SheetTitleRender(attrs: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>, ref: React.ForwardedRef<React.ElementRef<typeof SheetPrimitive.Title>>): React.JSX.Element {
 	const { className, ...otherAttrs } = attrs;
 	return <SheetPrimitive.Title ref={ref} className={cn('text-lg font-semibold text-primary-12', className)} {...otherAttrs} />;
@@ -164,6 +164,7 @@ function SheetTitleRender(attrs: React.ComponentPropsWithoutRef<typeof SheetPrim
 
 const SheetTitle = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Title>, React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>>(SheetTitleRender);
 
+// @terra-test-source styling.components.ui.sheet.description-render
 // hygiene-ignore single-use -- Keep SheetDescriptionRender as a named declaration so its authored TSDoc stays attached. TSDoc: Renders supporting description text and its optional tooltip.
 /**
  * Renders supporting description text and its optional tooltip.
@@ -173,7 +174,6 @@ const SheetTitle = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Title
  *
  * @return The description paragraph, optionally wrapped in a hint.
  */
-// @terra-test-source styling.components.ui.sheet.description-render
 function SheetDescriptionRender(
 	attrs: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description> & {
 		tooltip?: React.ReactNode;

@@ -83,9 +83,8 @@ export type TerraDocumentBrand = {
 PALETTE HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.documents.theme.hex
 // hygiene-ignore single-use -- Keep hex as a named declaration so its authored TSDoc stays attached. TSDoc: Converts a space-separated RGB triplet to a hash-prefixed hexadecimal color.
-// @terra-test-source styling.documents.theme.hex
-// @terra-test-source styling.documents.theme.hex
 /**
  * Converts a space-separated RGB triplet to a hash-prefixed hexadecimal color.
  *

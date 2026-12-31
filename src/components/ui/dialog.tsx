@@ -1,4 +1,3 @@
-// @terra-test-source styling.components.ui.dialog.root
 /**
  * src/components/ui/dialog.tsx
  * https://ui.shadcn.com/docs/components/dialog
@@ -30,10 +29,12 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 // ROOT
+// @terra-test-source styling.components.ui.dialog.root
 const Dialog = DialogPrimitive.Root;
 const DialogErrDescriptionCtx = React.createContext<React.ReactNode>(undefined);
 
 // TRIGGER
+// @terra-test-source styling.components.ui.dialog.trigger
 // hygiene-ignore single-use -- Keep renderDialogTrigger as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the trigger primitive while forwarding its element ref.
 /**
  * Renders the trigger primitive while forwarding its element ref.
@@ -43,7 +44,6 @@ const DialogErrDescriptionCtx = React.createContext<React.ReactNode>(undefined);
  *
  * @return The Radix dialog trigger.
  */
-// @terra-test-source styling.components.ui.dialog.trigger
 function renderDialogTrigger(
 	triggerProps: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger>,
 	ref: React.ForwardedRef<React.ElementRef<typeof DialogPrimitive.Trigger>>,
@@ -63,6 +63,7 @@ const DialogClose = DialogPrimitive.Close;
 DialogClose.displayName = DialogPrimitive.Close.displayName;
 
 // OVERLAY
+// @terra-test-source styling.components.ui.dialog.overlay
 // hygiene-ignore single-use -- Keep renderDialogOverlay as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the backdrop primitive with shared overlay animation styles.
 /**
  * Renders the backdrop primitive with shared overlay animation styles.
@@ -72,7 +73,6 @@ DialogClose.displayName = DialogPrimitive.Close.displayName;
  *
  * @return The styled dialog backdrop.
  */
-// @terra-test-source styling.components.ui.dialog.overlay
 function renderDialogOverlay(
 	overlayProps: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>,
 	ref: React.ForwardedRef<React.ElementRef<typeof DialogPrimitive.Overlay>>,
@@ -93,6 +93,7 @@ const DialogOverlay = React.forwardRef(renderDialogOverlay);
 DialogOverlay.displayName = 'DialogOverlay';
 
 // CONTENT
+// @terra-test-source styling.components.ui.dialog.content
 // hygiene-ignore single-use -- Keep renderDialogContent as a named declaration so its authored TSDoc stays attached. TSDoc: Renders modal content with a backdrop, responsive bounds, and optional close action.
 /**
  * Renders modal content with a backdrop, responsive bounds, and optional close action.
@@ -102,7 +103,6 @@ DialogOverlay.displayName = 'DialogOverlay';
  *
  * @return The portaled dialog overlay and content surface.
  */
-// @terra-test-source styling.components.ui.dialog.content
 function renderDialogContent(
 	dialogProps: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
 		size?: Size;
@@ -194,6 +194,7 @@ const DialogContent = React.forwardRef(renderDialogContent);
 DialogContent.displayName = 'DialogContent';
 
 // HEADER
+// @terra-test-source styling.components.ui.dialog.header
 /**
  * Dialog header.
  *
@@ -203,7 +204,6 @@ DialogContent.displayName = 'DialogContent';
  *
  * @return A dialog header container, optionally hidden from visual layout.
  */
-// @terra-test-source styling.components.ui.dialog.header
 function DialogHeader({
 	className,
 	visuallyHidden = false,
@@ -226,6 +226,7 @@ function DialogHeader({
 DialogHeader.displayName = 'DialogHeader';
 
 // FOOTER
+// @terra-test-source styling.components.ui.dialog.footer
 /**
  * Dialog footer.
  *
@@ -237,7 +238,6 @@ DialogHeader.displayName = 'DialogHeader';
  *
  * @return A dialog footer with optional close action and grid layout.
  */
-// @terra-test-source styling.components.ui.dialog.footer
 function DialogFooter({
 	className,
 	layout = 'default',
@@ -262,6 +262,7 @@ function DialogFooter({
 DialogFooter.displayName = 'DialogFooter';
 
 // TITLE
+// @terra-test-source styling.components.ui.dialog.title
 // hygiene-ignore single-use -- Keep renderDialogTitle as a named declaration so its authored TSDoc stays attached. TSDoc: Renders the dialog title with shared heading typography.
 /**
  * Renders the dialog title with shared heading typography.
@@ -271,7 +272,6 @@ DialogFooter.displayName = 'DialogFooter';
  *
  * @return The styled Radix dialog title.
  */
-// @terra-test-source styling.components.ui.dialog.title
 function renderDialogTitle(titleProps: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>, ref: React.ForwardedRef<React.ElementRef<typeof DialogPrimitive.Title>>): React.JSX.Element {
 	const { className, ...primitiveProps } = titleProps;
 	return <DialogPrimitive.Title ref={ref} className={cn('text-lg font-semibold leading-none tracking-tight', className)} {...primitiveProps} />;
@@ -280,6 +280,7 @@ const DialogTitle = React.forwardRef(renderDialogTitle);
 DialogTitle.displayName = 'DialogTitle';
 
 // DESCRIPTION
+// @terra-test-source styling.components.ui.dialog.description
 // hygiene-ignore single-use -- Keep renderDialogDescription as a named declaration so its authored TSDoc stays attached. TSDoc: Renders dialog description text and optionally wraps it in a hint.
 /**
  * Renders dialog description text and optionally wraps it in a hint.
@@ -289,7 +290,6 @@ DialogTitle.displayName = 'DialogTitle';
  *
  * @return Description text, optionally wrapped in the shared Hint component.
  */
-// @terra-test-source styling.components.ui.dialog.description
 function renderDialogDescription(
 	descriptionProps: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description> & {
 		tooltip?: React.ReactNode;

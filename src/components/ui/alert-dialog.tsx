@@ -27,6 +27,7 @@ import type { UiSize } from './types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source styling.components.ui.alert-dialog.root
 /**
  * Root of an alert dialog that requests a user decision.
  *
@@ -34,7 +35,6 @@ COMPONENTS
  *
  * @return The Radix alert-dialog root with the shared data slot.
  */
-// @terra-test-source styling.components.ui.alert-dialog.root
 function AlertDialog(rootProps: React.ComponentProps<typeof AlertDialogPrimitive.Root>): React.JSX.Element {
 	return <AlertDialogPrimitive.Root data-slot='alert-dialog' {...rootProps} />;
 }
@@ -42,6 +42,7 @@ function AlertDialog(rootProps: React.ComponentProps<typeof AlertDialogPrimitive
 // hygiene-ignore single-use -- Keep the portal component identity stable across renders; creating it inside AlertDialogPortal would remount the dialog.
 const AlertDialogPortalPrimitive = createTerraPortal(AlertDialogPrimitive.Portal);
 
+// @terra-test-source styling.components.ui.alert-dialog.portal
 /**
  * Portal for rendering alert-dialog content outside its parent layout.
  *
@@ -49,11 +50,11 @@ const AlertDialogPortalPrimitive = createTerraPortal(AlertDialogPrimitive.Portal
  *
  * @return The alert-dialog portal with the shared data slot.
  */
-// @terra-test-source styling.components.ui.alert-dialog.portal
 function AlertDialogPortal(portalProps: React.ComponentProps<typeof AlertDialogPrimitive.Portal>): React.JSX.Element {
 	return <AlertDialogPortalPrimitive data-slot='alert-dialog-portal' {...portalProps} />;
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.overlay
 /**
  * Backdrop displayed behind alert-dialog content.
  *
@@ -62,7 +63,6 @@ function AlertDialogPortal(portalProps: React.ComponentProps<typeof AlertDialogP
  *
  * @return A fixed, animated alert-dialog backdrop.
  */
-// @terra-test-source styling.components.ui.alert-dialog.overlay
 function AlertDialogOverlay({ className, ...primitiveProps }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>): React.JSX.Element {
 	return (
 		<AlertDialogPrimitive.Overlay
@@ -76,6 +76,7 @@ function AlertDialogOverlay({ className, ...primitiveProps }: React.ComponentPro
 	);
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.content
 /**
  * Portaled alert-dialog surface with a size-specific maximum width.
  *
@@ -85,7 +86,6 @@ function AlertDialogOverlay({ className, ...primitiveProps }: React.ComponentPro
  *
  * @return The overlay and alert-dialog content in a portal.
  */
-// @terra-test-source styling.components.ui.alert-dialog.content
 function AlertDialogContent({
 	className,
 	size = 'md',
@@ -120,6 +120,7 @@ function AlertDialogContent({
 	);
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.header
 /**
  * Responsive heading area for an alert dialog.
  *
@@ -128,7 +129,6 @@ function AlertDialogContent({
  *
  * @return A centered or size-aligned alert-dialog header.
  */
-// @terra-test-source styling.components.ui.alert-dialog.header
 function AlertDialogHeader({ className, ...primitiveProps }: React.ComponentProps<'div'>): React.JSX.Element {
 	return (
 		<div
@@ -142,6 +142,7 @@ function AlertDialogHeader({ className, ...primitiveProps }: React.ComponentProp
 	);
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.footer
 /**
  * Responsive action area for an alert dialog.
  *
@@ -150,7 +151,6 @@ function AlertDialogHeader({ className, ...primitiveProps }: React.ComponentProp
  *
  * @return A footer that stacks actions on narrow screens and aligns them on wider screens.
  */
-// @terra-test-source styling.components.ui.alert-dialog.footer
 function AlertDialogFooter({ className, ...primitiveProps }: React.ComponentProps<'div'>): React.JSX.Element {
 	return (
 		<div
@@ -164,6 +164,7 @@ function AlertDialogFooter({ className, ...primitiveProps }: React.ComponentProp
 	);
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.title
 /**
  * Accessible heading for the alert dialog.
  *
@@ -172,7 +173,6 @@ function AlertDialogFooter({ className, ...primitiveProps }: React.ComponentProp
  *
  * @return A styled alert-dialog title.
  */
-// @terra-test-source styling.components.ui.alert-dialog.title
 function AlertDialogTitle({ className, ...primitiveProps }: React.ComponentProps<typeof AlertDialogPrimitive.Title>): React.JSX.Element {
 	return (
 		<AlertDialogPrimitive.Title
@@ -183,6 +183,7 @@ function AlertDialogTitle({ className, ...primitiveProps }: React.ComponentProps
 	);
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.description
 /**
  * Supporting description associated with the alert-dialog title.
  *
@@ -191,7 +192,6 @@ function AlertDialogTitle({ className, ...primitiveProps }: React.ComponentProps
  *
  * @return A styled alert-dialog description.
  */
-// @terra-test-source styling.components.ui.alert-dialog.description
 function AlertDialogDescription({ className, ...primitiveProps }: React.ComponentProps<typeof AlertDialogPrimitive.Description>): React.JSX.Element {
 	return (
 		<AlertDialogPrimitive.Description
@@ -202,6 +202,7 @@ function AlertDialogDescription({ className, ...primitiveProps }: React.Componen
 	);
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.action
 /**
  * Confirms the action requested by an alert dialog.
  *
@@ -215,7 +216,6 @@ function AlertDialogDescription({ className, ...primitiveProps }: React.Componen
  *
  * @return A styled action button that can display its loading label.
  */
-// @terra-test-source styling.components.ui.alert-dialog.action
 function AlertDialogAction({
 	className,
 	variant = 'primary-saturated',
@@ -237,6 +237,7 @@ function AlertDialogAction({
 	);
 }
 
+// @terra-test-source styling.components.ui.alert-dialog.cancel
 /**
  * Cancels or dismisses an alert dialog.
  *
@@ -248,7 +249,6 @@ function AlertDialogAction({
  *
  * @return A styled cancel button.
  */
-// @terra-test-source styling.components.ui.alert-dialog.cancel
 function AlertDialogCancel({
 	className,
 	variant = 'gray-outline',
