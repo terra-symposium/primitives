@@ -80,6 +80,7 @@ export type ConfiguredDataTableProps<Row extends object> = {
 	title: string;
 	description?: string;
 	bare?: boolean;
+	tableWidth?: 'medium' | 'wide' | 'wider';
 	emptyState?: { title: string; description?: string };
 	detail?: (row: Row) => React.ReactNode;
 	rows: readonly Row[];
@@ -139,6 +140,7 @@ function RowActionsMenu({ rowKey, actions }: { rowKey: RowKey; actions: React.Re
  * @param title - Display and accessible search title.
  * @param description - Optional card description.
  * @param bare - Renders controls and table without a wrapping card.
+ * @param tableWidth - Optional minimum width preset for contained horizontal overflow.
  * @param emptyState - Optional message for an empty directory.
  * @param detail - Optional additional content for each row.
  * @param rows - Initial authoritative row records.
@@ -163,6 +165,7 @@ export function ConfiguredDataTable<Row extends object>({
 	title,
 	description,
 	bare,
+	tableWidth,
 	emptyState,
 	detail,
 	rows,
@@ -524,6 +527,7 @@ export function ConfiguredDataTable<Row extends object>({
 					<DataTableContent
 						size='xs'
 						tableLayout='fixed'
+						tableWidth={tableWidth}
 						rows={visible}
 						columns={tableCols}
 						rowKey={rowKey}
@@ -612,6 +616,7 @@ export function ConfiguredDataTable<Row extends object>({
 					<DataTableContent
 						size='xs'
 						tableLayout='fixed'
+						tableWidth={tableWidth}
 						rows={visible}
 						columns={tableCols}
 						rowKey={rowKey}

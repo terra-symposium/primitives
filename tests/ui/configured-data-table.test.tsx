@@ -55,3 +55,13 @@ test('configured table renders typed readonly values and inactive save', () => {
 test('configured table supplies a shared empty state', () => {
 	assert.match(renderToStaticMarkup(<ConfiguredDataTable title='Records' rows={[]} rowKey={(r: Row) => r.id} columns={[{ key: 'name', label: 'Name', kind: 'text' }]} />), /No records yet/);
 });
+
+test('configured width is opt-in and forwarded in bare and card modes', () => {
+	for (const bare of [false, true]) {
+		const props = { title: 'Records', rows, rowKey: (row: Row) => row.id, columns: [{ key: 'name', label: 'Name', kind: 'text' }] } as const;
+		const wideMarkup = renderToStaticMarkup(<ConfiguredDataTable {...props} bare={bare} tableWidth='wide' />);
+		assert.doesNotMatch(renderToStaticMarkup(<ConfiguredDataTable {...props} bare={bare} />), /min-w-\[52rem\]/u);
+		assert.match(wideMarkup, /overflow-x-auto/u);
+		assert.match(wideMarkup, /min-w-\[52rem\]/u);
+	}
+});
