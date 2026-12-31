@@ -1,6 +1,11 @@
 /**
  * tests/ui/data-table.test.ts
+ * Covers row rendering, column layout, editing, and accessible table interactions.
  */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
 import assert from 'node:assert/strict';
 import React from 'react';

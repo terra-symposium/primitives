@@ -87,6 +87,7 @@ test('alert dialog composition renders portal, overlay, sized content, and seman
 	const content = AlertDialogContent({
 		size: 'lg',
 		className: 'content-extra',
+		style: { marginBlock: '1rem' },
 		'aria-describedby': 'confirm-copy',
 		children: 'Dialog body',
 	});
@@ -100,6 +101,11 @@ test('alert dialog composition renders portal, overlay, sized content, and seman
 	assert.equal(dialogSurface['aria-describedby'], 'confirm-copy');
 	assert.match(String(dialogSurface.className), /max-w-lg/u);
 	assert.match(String(dialogSurface.className), /content-extra/u);
+	assert.match(String(dialogSurface.className), /(?:^|\s)inset-0(?:\s|$)/u);
+	assert.match(String(dialogSurface.className), /(?:^|\s)h-max(?:\s|$)/u);
+	assert.doesNotMatch(String(dialogSurface.className), /-translate-[xy]-1\/2/u);
+	assert.equal((dialogSurface.style as React.CSSProperties).margin, 'auto');
+	assert.equal((dialogSurface.style as React.CSSProperties).marginBlock, '1rem');
 
 	const header = propsOf(AlertDialogHeader({ className: 'header-extra', id: 'header' }));
 	const footer = propsOf(AlertDialogFooter({ className: 'footer-extra', id: 'footer' }));

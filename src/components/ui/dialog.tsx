@@ -98,7 +98,7 @@ DialogOverlay.displayName = 'DialogOverlay';
 /**
  * Renders modal content with a backdrop, responsive bounds, and optional close action.
  *
- * @param dialogProps Content, size, surface, scrolling, close-control, error description, and Radix props.
+ * @param dialogProps Content, size, surface, scrolling, close-control, error description, optional style overrides, and Radix props.
  * @param ref Ref forwarded to the dialog content element.
  *
  * @return The portaled dialog overlay and content surface.
@@ -119,6 +119,7 @@ function renderDialogContent(
 ): React.JSX.Element {
 	const {
 		className,
+		style,
 		children,
 		size = 'lg',
 		variant = 'control',
@@ -139,9 +140,9 @@ function renderDialogContent(
 				ref={ref}
 				className={cn(
 					// positioning
-					'fixed left-1/2 top-1/2 z-[100] flex max-h-[calc(100%-1rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 gap-y-2 space-y-2 !overflow-visible rounded-lg border p-6 shadow-lg print:hidden',
+					'fixed inset-0 z-[100] flex h-max max-h-[calc(100%-1rem)] flex-col gap-4 gap-y-2 space-y-2 !overflow-visible rounded-lg border p-6 shadow-lg print:hidden',
 					OVERLAY_MOTION_VARIANTS(),
-					'duration-150 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.98] data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-1/2',
+					'duration-150 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.98]',
 					SURFACE_VARIANTS({ variant }),
 					// sizing
 					'w-full',
@@ -158,6 +159,7 @@ function renderDialogContent(
 					}[size],
 					className,
 				)}
+				style={{ margin: 'auto', ...style }}
 				{...primitiveProps}
 			>
 				<div className='relative flex size-full min-h-0 flex-col'>

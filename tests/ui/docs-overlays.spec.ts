@@ -287,6 +287,12 @@ for (const [name, width, height] of views)
 						if (request.url().startsWith(new URL(page.url()).origin) && !request.failure()?.errorText.includes('ABORTED')) failures.push(request.url());
 					});
 					expect((await page.goto('/0-styling/1-colouring/2-components/' + route + '/'))?.status()).toBe(200);
+					if (route === 'dialog' || route === 'alert-dialog') {
+						// Reproduce simultaneous legacy transform and modern individual translate rules in a mixed host.
+						await page.addStyleTag({
+							content: '[class~="-translate-x-1/2"][class~="-translate-y-1/2"] { transform: translate(-50%, -50%); translate: -50% -50%; }',
+						});
+					}
 					const preview = page.locator('aside[data-docs-aside="example"]');
 					await ex(preview).toBeVisible();
 					await preview.scrollIntoViewIfNeeded();
@@ -294,6 +300,14 @@ for (const [name, width, height] of views)
 					await page.evaluate(() => document.fonts.ready);
 					await controls(page, preview, route, async popup => {
 						await page.screenshot({ path: testInfo.outputPath('open.png'), animations: 'disabled' });
+						if (route === 'dialog' || route === 'alert-dialog') {
+							await expect
+								.poll(async () => {
+									const b = await popup.boundingBox();
+									return b !== null && Math.abs(b.x + b.width / 2 - width / 2) <= 3 && Math.abs(b.y + b.height / 2 - height / 2) <= 3;
+								})
+								.toBe(true);
+						}
 						if (route !== 'command' && route !== 'tooltip') {
 							await expect
 								.poll(async () => {

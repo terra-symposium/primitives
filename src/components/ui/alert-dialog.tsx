@@ -81,6 +81,7 @@ function AlertDialogOverlay({ className, ...primitiveProps }: React.ComponentPro
  * Portaled alert-dialog surface with a size-specific maximum width.
  *
  * @param className Optional classes applied to the dialog surface.
+ * @param style Optional inline styles that override the default automatic margins.
  * @param size Maximum-width preset for the content surface.
  * @param primitiveProps Remaining Radix content properties.
  *
@@ -88,6 +89,7 @@ function AlertDialogOverlay({ className, ...primitiveProps }: React.ComponentPro
  */
 function AlertDialogContent({
 	className,
+	style,
 	size = 'md',
 	...primitiveProps
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
@@ -100,7 +102,7 @@ function AlertDialogContent({
 				data-slot='alert-dialog-content'
 				data-size={size}
 				className={cn(
-					'group/alert-dialog-content fixed top-1/2 left-1/2 z-[120] grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 ring-1 duration-100 outline-none',
+					'group/alert-dialog-content fixed inset-0 z-[120] grid h-max w-full gap-4 rounded-xl p-4 ring-1 duration-100 outline-none',
 					OVERLAY_SURFACE_VARIANTS(),
 					OVERLAY_MOTION_VARIANTS(),
 					(
@@ -114,6 +116,7 @@ function AlertDialogContent({
 					)[size],
 					className,
 				)}
+				style={{ margin: 'auto', ...style }}
 				{...primitiveProps}
 			/>
 		</AlertDialogPortal>

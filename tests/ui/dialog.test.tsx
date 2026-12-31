@@ -56,6 +56,7 @@ it('composes a sized modal, styled overlay, optional close action, and scroll po
 			variant: 'control',
 			overlayClassName: 'backdrop-extra',
 			className: 'surface-extra',
+			style: { marginBlock: '1rem' },
 			bodyClassName: 'body-extra',
 			errorDescription: 'Save failed',
 			'aria-describedby': 'dialog-copy',
@@ -75,6 +76,11 @@ it('composes a sized modal, styled overlay, optional close action, and scroll po
 	assert.equal(surfaceProps['aria-describedby'], 'dialog-copy');
 	assert.match(String(surfaceProps.className), /max-w-\[min\(30rem/u);
 	assert.match(String(surfaceProps.className), /surface-extra/u);
+	assert.match(String(surfaceProps.className), /(?:^|\s)inset-0(?:\s|$)/u);
+	assert.match(String(surfaceProps.className), /(?:^|\s)h-max(?:\s|$)/u);
+	assert.doesNotMatch(String(surfaceProps.className), /-translate-[xy]-1\/2/u);
+	assert.equal((surfaceProps.style as React.CSSProperties).margin, 'auto');
+	assert.equal((surfaceProps.style as React.CSSProperties).marginBlock, '1rem');
 	const [close, body] = React.Children.toArray(propsOf(surfaceProps.children as React.ReactElement<ElementProps>).children) as React.ReactElement<ElementProps>[];
 	assert.equal(close.props['aria-label'], 'Close dialog');
 	assert.match(String(propsOf(body).className), /overflow-y-auto overscroll-y-contain/u);
