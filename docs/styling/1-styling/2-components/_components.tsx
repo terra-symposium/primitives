@@ -46,27 +46,41 @@ const NUMBER_REGEX = /number/;
 const GRID_GAP_3_CLASS = 'grid gap-3';
 
 const BLOCK_GROUPS = [
-	{ title: 'Markdown', ids: ['frontmatter', 'prose', 'lists-and-links'] },
-	{ title: 'Content', ids: ['code', 'tables', 'diagrams', 'asides', 'images', 'math'] },
-	{ title: 'Interactive', ids: ['tabs', 'accordions', 'quiz'] },
-	{ title: 'Extensions', ids: ['embeds-and-custom-blocks', 'typescript-docs'] },
-] as const;
-const BLOCK_TITLES: Partial<Record<BlockSlug, string>> = {
-	frontmatter: 'Frontmatter',
-	prose: 'Prose',
-	'lists-and-links': 'Lists and links',
-	code: 'Code',
-	tables: 'Tables',
-	diagrams: 'Diagrams',
-	tabs: 'Tabs',
-	accordions: 'Accordions',
-	asides: 'Asides',
-	images: 'Images',
-	math: 'Math',
-	'embeds-and-custom-blocks': 'Embeds and custom blocks',
-	quiz: 'Quiz',
-	'typescript-docs': 'TypeScript docs',
-};
+	{
+		title: 'Markdown',
+		items: [
+			{ slug: 'frontmatter', title: 'Frontmatter' },
+			{ slug: 'prose', title: 'Prose' },
+			{ slug: 'lists-and-links', title: 'Lists and links' },
+		],
+	},
+	{
+		title: 'Content',
+		items: [
+			{ slug: 'code', title: 'Code' },
+			{ slug: 'tables', title: 'Tables' },
+			{ slug: 'diagrams', title: 'Diagrams' },
+			{ slug: 'asides', title: 'Asides' },
+			{ slug: 'images', title: 'Images' },
+			{ slug: 'math', title: 'Math' },
+		],
+	},
+	{
+		title: 'Interactive',
+		items: [
+			{ slug: 'tabs', title: 'Tabs' },
+			{ slug: 'accordions', title: 'Accordions' },
+			{ slug: 'quiz', title: 'Quiz' },
+		],
+	},
+	{
+		title: 'Extensions',
+		items: [
+			{ slug: 'embeds-and-custom-blocks', title: 'Embeds and custom blocks' },
+			{ slug: 'typescript-docs', title: 'TypeScript docs' },
+		],
+	},
+] as const satisfies readonly { title: string; items: readonly { slug: BlockSlug; title: string }[] }[];
 
 const GROUP_ORDER = ['Actions and forms', 'Content and feedback', 'Menus and overlays', 'Navigation and layout', 'Data and composition'] as const;
 const COMP_GROUPS = new Map(
@@ -166,14 +180,12 @@ export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {
 		group: g,
 		matches: COMP_GROUPS.get(g)?.filter(c => c.title.toLowerCase().includes(normQuery)) ?? [],
 	}));
-	const blockGroups = BLOCK_GROUPS.map(({ title: t, ids }) => ({
+	const blockGroups = BLOCK_GROUPS.map(({ title: t, items: i }) => ({
 		title: t,
-		matches: ids
-			.filter(s => {
-				const entry = blockApi[s as BlockSlug];
-				return `${s} ${entry.symbol} ${entry.useWhen}`.toLowerCase().includes(blockQuery.trim().toLowerCase());
-			})
-			.map(s => ({ slug: s, title: BLOCK_TITLES[s as BlockSlug] ?? s })),
+		matches: i.filter(({ slug: s }) => {
+			const entry = blockApi[s];
+			return `${s} ${entry.symbol} ${entry.useWhen}`.toLowerCase().includes(blockQuery.trim().toLowerCase());
+		}),
 	}));
 
 	return (
