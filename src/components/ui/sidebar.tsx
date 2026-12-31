@@ -368,6 +368,19 @@ function SidebarRender(sidebarProps: SidebarProps, ref: React.ForwardedRef<HTMLD
 
 	// PREP
 	const { isMobile, state, openMobile, setOpenMobile, restoreMobileTriggerFocus } = useSidebarCtx();
+	const mobileContent = React.useRef<HTMLDivElement | null>(null);
+	// hygiene-ignore single-use -- Native open autofocus must focus the mounted Sheet before its close trigger opens a Hint.
+	/**
+	 * Focuses the labelled mobile modal surface before a trigger tooltip consumes Escape.
+	 *
+	 * @param event Native Sheet open-focus event.
+	 */
+	function focusMobileSurface(event: Event): void {
+		const panel = mobileContent.current;
+		if (event.defaultPrevented || !panel?.isConnected) return;
+		event.preventDefault();
+		panel.focus({ preventScroll: true });
+	}
 
 	// RENDER
 	// collapsed
@@ -389,6 +402,8 @@ function SidebarRender(sidebarProps: SidebarProps, ref: React.ForwardedRef<HTMLD
 					style={{ '--sidebar-width': '20rem' } as React.CSSProperties}
 					side={side}
 					overlayClassName='motion-reduce:!animate-none motion-reduce:!transition-none'
+					ref={mobileContent}
+					onOpenAutoFocus={focusMobileSurface}
 					onCloseAutoFocus={restoreMobileTriggerFocus}
 				>
 					<SheetHeader className='sr-only'>

@@ -198,6 +198,7 @@ async function interact(page: Page, p: Locator, route: (typeof ROUTES)[number], 
 				await expect(state).toHaveText('Sidebar closed');
 				await trigger.click();
 				await expect(dialog).toBeVisible();
+				await expect(dialog).toBeFocused();
 				await expect(dialog.getByText('Navigation', { exact: true })).toBeVisible();
 				await expect(dialog).toHaveCSS('animation-duration', '0.15s');
 				await expect(dialog).toHaveCSS('transition-duration', '0.15s');
@@ -220,6 +221,7 @@ async function interact(page: Page, p: Locator, route: (typeof ROUTES)[number], 
 				await page.emulateMedia({ reducedMotion: 'reduce' });
 				await page.keyboard.press('Enter');
 				await expect(dialog).toBeVisible();
+				await expect(dialog).toBeFocused();
 				await expect(dialog).toHaveCSS('animation-name', 'none');
 				await expect(dialog).toHaveCSS('transition-property', 'none');
 				await expect(overlay).toHaveCount(1);
