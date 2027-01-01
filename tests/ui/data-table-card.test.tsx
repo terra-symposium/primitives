@@ -43,13 +43,12 @@ test('DataTableCard composes a semantic table with its directory heading', () =>
 
 // @terra-test-id styling.components.data-table.card.toolbar
 test('DataTableCard renders labelled toolbar fields alongside custom toolbar content', () => {
-	const toolbarData: MappedFormField[] = [{ type: 'input', id: 'search', inputType: 'search', label: 'Search people' }];
 	const markup = renderToStaticMarkup(
 		React.createElement(DataTableCard, {
 			title: 'People',
 			description: 'Directory',
 			toolbar: React.createElement('button', { type: 'button' }, 'Export'),
-			toolbarData,
+			toolbarData: [{ type: 'input', id: 'search', inputType: 'search', label: 'Search people' }] satisfies MappedFormField[],
 			children: React.createElement('div', null, 'Custom table'),
 		}),
 	);

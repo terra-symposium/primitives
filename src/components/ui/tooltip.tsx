@@ -10,7 +10,6 @@ IMPORTS
 // API
 import { cn } from '../../lib/cn.js';
 import { createTerraPortal } from './portal-container.js';
-import { cva } from 'class-variance-authority';
 
 // COMPONENTS
 import * as React from 'react';
@@ -39,28 +38,24 @@ const TooltipPortal = createTerraPortal(TooltipPrimitive.Portal);
 
 TooltipProvider.displayName = TooltipPrimitive.Provider.displayName;
 TooltipTrigger.displayName = TooltipPrimitive.Trigger.displayName;
-const tooltipVariants = cva(
-	cn(
+const TOOLTIP_STYLES = {
+	base: cn(
 		'relative z-50 origin-[--radix-tooltip-content-transform-origin] rounded-md border',
 		TEXT_VARIANTS({ size: 'sm' }),
 		OVERLAY_SURFACE_VARIANTS(),
 		OVERLAY_MOTION_VARIANTS(),
 		RADIX_SIDE_POSITION_VARIANTS(),
 	),
-	{
-		variants: {
-			size: {
-				xs: 'rounded px-1.5 py-1 text-xs',
-				sm: 'rounded px-1.5 py-1 text-xs',
-				md: 'px-2 py-1',
-				lg: 'px-3 py-1.5 text-base',
-				xl: 'px-4 py-2 text-lg',
-				default: 'px-2 py-1',
-			} satisfies Record<UiSize | 'default', string>,
-		},
-		defaultVariants: { size: 'default' },
-	},
-);
+	size: {
+		xs: 'rounded px-1.5 py-1 text-xs',
+		sm: 'rounded px-1.5 py-1 text-xs',
+		md: 'px-2 py-1',
+		lg: 'px-3 py-1.5 text-base',
+		xl: 'px-4 py-2 text-lg',
+		default: 'px-2 py-1',
+		'': 'px-2 py-1',
+	} satisfies Record<UiSize | 'default' | '', string>,
+};
 
 // @terra-test-source styling.components.ui.tooltip.content
 // @terra-test-source styling.components.ui.tooltip.content
@@ -81,7 +76,7 @@ function renderTooltipContent(tooltipProps: TooltipContentProps, ref: React.Forw
 				ref={ref}
 				sideOffset={sideOffset} // Compensate for arrow offset
 				collisionPadding={collisionPadding}
-				className={cn(tooltipVariants({ size, className }))}
+				className={cn(TOOLTIP_STYLES.base, size !== null && TOOLTIP_STYLES.size[size ?? 'default'], className)}
 				{...props}
 			>
 				{children}

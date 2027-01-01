@@ -205,24 +205,13 @@ function SidebarProviderRender(
 	}
 	const setOpen = React.useCallback(applySidebarOpenState, [setOpenProp, open]);
 
-	// handles toggle based on device type
-	/**
-	 * Returns the opposite boolean for the sidebar state updaters.
-	 *
-	 * @param val - Current open state supplied by a state updater.
-	 *
-	 * @return The next open state.
-	 */
-	function invertSidebarOpenState(val: boolean): boolean {
-		return !val;
-	}
 	// hygiene-ignore single-use -- Keep toggleSidebarState as a named declaration so its authored TSDoc stays attached. TSDoc: Toggles the mobile drawer or desktop sidebar according to the viewport.
 	/**
 	 * Toggles the mobile drawer or desktop sidebar according to the viewport.
 	 */
 	function toggleSidebarState(): void {
 		if (isMobile) setOpenMobile(!mobileOpenRequested.current);
-		else setOpen(invertSidebarOpenState);
+		else setOpen(val => !val);
 	}
 	const toggleSidebar = React.useCallback(toggleSidebarState, [isMobile, setOpen, setOpenMobile]);
 

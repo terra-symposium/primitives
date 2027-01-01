@@ -177,13 +177,16 @@ export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {
 		group: g,
 		matches: COMP_GROUPS.get(g)?.filter(c => c.title.toLowerCase().includes(normQuery)) ?? [],
 	}));
-	const blockGroups = BLOCK_GROUPS.map(({ title: t, items: i }) => ({
-		title: t,
-		matches: i.filter(({ slug: s }) => {
-			const entry = blockApi[s];
-			return `${s} ${entry.symbol} ${entry.useWhen}`.toLowerCase().includes(blockQuery.trim().toLowerCase());
-		}),
-	}));
+	const blockSearch = blockQuery.trim().toLowerCase();
+	const blockGroups = blockSearch
+		? BLOCK_GROUPS.map(({ title, items }) => ({
+				title,
+				items: items.filter(({ slug }) => {
+					const entry = blockApi[slug];
+					return `${slug} ${entry.symbol} ${entry.useWhen}`.toLowerCase().includes(blockSearch);
+				}),
+			}))
+		: BLOCK_GROUPS;
 
 	return (
 		<div className='grid gap-8'>
@@ -215,7 +218,7 @@ export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {
 				<UI.Label htmlFor='block-search'>Search Docs blocks</UI.Label>
 				<UI.Input id='block-search' type='search' value={blockQuery} onChange={e => setBlockQuery(e.target.value)} placeholder='Search blocks by name or purpose' />
 			</div>
-			{blockGroups.map(({ title: t, matches: m }) =>
+			{blockGroups.map(({ title: t, items: m }) =>
 				m.length ? (
 					<section key={t} className={GRID_GAP_3_CLASS}>
 						<h2>Docs blocks · {t}</h2>
@@ -233,6 +236,7 @@ export function ComponentCatalog({ base: baseProp = '/' }: { base?: string } = {
 					</section>
 				) : null,
 			)}
+			{blockGroups.every(({ items }) => items.length === 0) && <p role='status'>No Docs blocks match your search.</p>}
 		</div>
 	);
 }
@@ -245,56 +249,6 @@ WORKBENCH CONTROLS
  * Colour families and visual treatments available in component variants.
  */
 const COLORS = ['primary', 'secondary', 'gray', 'destructive', 'success', 'caution'] as const;
-/**
- * Finds finite and boolean API props that change a component's visual treatment.
- *
- * @param comp - Component slug whose generated API metadata is inspected.
- * @param memberName - Public export displayed by the demo.
- * @param excluded - Props already controlled by a component-specific selector.
- *
- * @return Supported appearance controls with defaults inferred from the API.
- */
-function appearanceOpts(
-	comp: CompSlug,
-	memberName: string,
-	excluded: readonly string[] = [],
-): {
-	name: string;
-	choices: readonly string[];
-	initial: string;
-	boolean: boolean;
-	numeric: boolean;
-}[] {
-	return (componentTsDocs[comp].members.find(i => i.name === memberName)?.props ?? [])
-		.filter(
-			prop =>
-				!excluded.includes(prop.name) &&
-				(APPEARANCE_PROPS.has(prop.name) || prop.name === 'selection') &&
-				(prop.choices.length > 0 || (APPEARANCE_PROPS.has(prop.name) && prop.type.includes('boolean')) || (APPEARANCE_PROPS.has(prop.name) && NUMBER_REGEX.test(prop.type))),
-		)
-		.map(prop => {
-			const boolean = prop.type.includes('boolean');
-			const numeric = !boolean && prop.choices.length === 0 && NUMBER_REGEX.test(prop.type);
-			const choices = boolean ? ['false', 'true'] : numeric ? numericAppearanceChoices(prop.name) : prop.choices;
-			const declaredDefault = prop.defaultValue?.replace(/^['"]|['"]$/g, '');
-			const preferred = (
-				{
-					size: 'md',
-					rounded: 'full',
-					orientation: 'horizontal',
-					direction: 'ltr',
-					layout: 'default',
-				} as Record<string, string>
-			)[prop.name];
-			return {
-				name: prop.name,
-				choices,
-				initial: declaredDefault && choices.includes(declaredDefault) ? declaredDefault : preferred && choices.includes(preferred) ? preferred : choices[0]!,
-				boolean,
-				numeric,
-			};
-		});
-}
 
 /**
  * Supplies safe representative values for numeric size and layout props.
@@ -518,21 +472,48 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 	const tgtChoices = tgtNames.includes(preferredTgt) ? [preferredTgt, ...tgtNames.filter(n => n !== preferredTgt)] : tgtNames.length > 0 ? tgtNames : [docs.demoExport];
 	const isCodeBlock = comp === 'code-block';
 	const [tgtMember, setTgtMember] = React.useState(isCodeBlock ? 'CodeBlock' : tgtChoices[0]!);
-	const opts = appearanceOpts(comp, tgtMember);
-	if (comp === 'code-block' && tgtMember === 'CodeBlock' && !opts.some(opt => opt.name === 'variant')) {
-		opts.unshift({
-			name: 'variant',
-			choices: Object.keys(UI.BUTTON_VARIANT_VALUES),
-			initial: 'primary-tonal',
-			boolean: false,
-			numeric: false,
-		});
-	}
+	const opts = React.useMemo(() => {
+		const controls = (docs.members.find(i => i.name === tgtMember)?.props ?? [])
+			.filter(
+				prop =>
+					(APPEARANCE_PROPS.has(prop.name) || prop.name === 'selection') &&
+					(prop.choices.length > 0 || (APPEARANCE_PROPS.has(prop.name) && prop.type.includes('boolean')) || (APPEARANCE_PROPS.has(prop.name) && NUMBER_REGEX.test(prop.type))),
+			)
+			.map(prop => {
+				const boolean = prop.type.includes('boolean');
+				const numeric = !boolean && prop.choices.length === 0 && NUMBER_REGEX.test(prop.type);
+				const choices = boolean ? ['false', 'true'] : numeric ? numericAppearanceChoices(prop.name) : prop.choices;
+				const declaredDefault = prop.defaultValue?.replace(/^['"]|['"]$/g, '');
+				const preferred = (
+					{
+						size: 'md',
+						rounded: 'full',
+						orientation: 'horizontal',
+						direction: 'ltr',
+						layout: 'default',
+					} as Record<string, string>
+				)[prop.name];
+				return {
+					name: prop.name,
+					choices,
+					initial: declaredDefault && choices.includes(declaredDefault) ? declaredDefault : preferred && choices.includes(preferred) ? preferred : choices[0]!,
+					boolean,
+					numeric,
+				};
+			});
+		if (comp === 'code-block' && tgtMember === 'CodeBlock' && !controls.some(opt => opt.name === 'variant')) {
+			controls.unshift({
+				name: 'variant',
+				choices: Object.keys(UI.BUTTON_VARIANT_VALUES),
+				initial: 'primary-tonal',
+				boolean: false,
+				numeric: false,
+			});
+		}
+		return controls;
+	}, [comp, docs, tgtMember]);
 	const [overrides, setOverrides] = React.useState<Record<string, string>>({});
 	const vals = Object.fromEntries(opts.map(opt => [opt.name, overrides[opt.name] ?? opt.initial]));
-	const appearanceProps = Object.fromEntries(
-		opts.filter(opt => opt.name in overrides).map(opt => [opt.name, opt.boolean ? vals[opt.name] === 'true' : opt.numeric ? Number(vals[opt.name]) : vals[opt.name]]),
-	);
 	const variant = opts.find(opt => opt.name === 'variant');
 	const variantChoices = variant?.choices ?? [];
 	const [showCopyButtons, setShowCopyButtons] = React.useState(true);
@@ -624,7 +605,9 @@ export function ComponentReference({ component: comp, referenceOnly = false }: {
 												showLineNumbers,
 											}),
 											tgtMember,
-											appearanceProps,
+											Object.fromEntries(
+												opts.filter(opt => opt.name in overrides).map(opt => [opt.name, opt.boolean ? vals[opt.name] === 'true' : opt.numeric ? Number(vals[opt.name]) : vals[opt.name]]),
+											),
 										)}
 									</UI.TabsContent>
 									<UI.TabsContent value='code' className='min-w-0 max-w-full overflow-x-auto'>

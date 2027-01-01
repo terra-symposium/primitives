@@ -7,19 +7,23 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
-import type { DataTableColumn, MappedFormField } from '@terra-symposium/styling/ui';
+
+// COMPONENTS
+import React from 'react';
 import { DataTable, DataTableContent, DataTableRow } from '../../src/components/data-table.tsx';
+
+// TYPES
+import type { DataTableColumn, MappedFormField } from '@terra-symposium/styling/ui';
 
 // @terra-test-id styling.components.data-table.content.rows
 test('data table maps columns, missing values, custom renderers, detail rows, and pending row styling', () => {
-	const rows = [{ id: 'student-1', name: 'Ada', age: null }];
 	const markup = renderToStaticMarkup(
 		React.createElement(DataTable, {
-			rows,
+			rows: [{ id: 'student-1', name: 'Ada', age: null }],
 			columns: [
 				{ key: 'name', label: 'Student', rowHeader: true, width: 'wide' },
 				{ key: 'age', label: 'Age' },
@@ -79,18 +83,27 @@ test('empty data uses a table row by default and an editor empty state inside it
 
 // @terra-test-id styling.components.data-table.content.mapped-fields
 test('public DataTable renders typed mapped field controls with their validation associations', async () => {
-	const field: MappedFormField = {
-		type: 'input',
-		id: 'student-name',
-		name: 'student-name',
-		label: 'Student name',
-		value: 'Ada',
-		description: 'Name shown in the student directory.',
-		error: 'Enter a student name.',
-	};
-	const cols: DataTableColumn<object>[] = [{ key: 'name', label: 'Name', field: () => field }];
 	const { DataTable: PublicDataTable } = await import('@terra-symposium/styling/ui');
-	const markup = renderToStaticMarkup(React.createElement(PublicDataTable, { rows: [{ name: 'Ada' }], columns: cols }));
+	const markup = renderToStaticMarkup(
+		React.createElement(PublicDataTable, {
+			rows: [{ name: 'Ada' }],
+			columns: [
+				{
+					key: 'name',
+					label: 'Name',
+					field: (): MappedFormField => ({
+						type: 'input',
+						id: 'student-name',
+						name: 'student-name',
+						label: 'Student name',
+						value: 'Ada',
+						description: 'Name shown in the student directory.',
+						error: 'Enter a student name.',
+					}),
+				},
+			] satisfies DataTableColumn<object>[],
+		}),
+	);
 
 	assert.match(markup, /<input[^>]*id="student-name"[^>]*name="student-name"/u);
 	assert.match(markup, /value="Ada"/u);

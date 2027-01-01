@@ -97,6 +97,5 @@ test('data table type aliases and event callbacks retain their public contract',
 	const col = docs['data-table'].members.find(m => m.name === 'DataTableColumn');
 	assert.match(col.signature, /type DataTableColumn/u);
 	assert.ok(col.props.some(prop => prop.name === 'render'));
-	const card = docs['data-table'].members.find(m => m.name === 'DataTableCard');
-	assert.match(card.props.find(prop => prop.name === 'onReorder').type, /before.*after/u);
+	assert.match(docs['data-table'].members.find(m => m.name === 'DataTableCard').props.find(prop => prop.name === 'onReorder').type, /before.*after/u);
 });

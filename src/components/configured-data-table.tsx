@@ -104,35 +104,52 @@ export type ConfiguredDataTableProps<Row extends object> = {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
-/**
- * Presents a row's domain actions in the shared overflow menu.
- *
- * @param rowKey - Stable identity used by the trigger's accessible name.
- * @param actions - Domain actions rendered in the menu.
- *
- * @return A controlled row actions menu.
- */
-function RowActionsMenu({ rowKey, actions }: { rowKey: RowKey; actions: React.ReactNode }): React.JSX.Element {
-	const [open, setOpen] = React.useState(false);
-	return (
-		<DropdownMenu open={open} onOpenChange={setOpen}>
-			<DropdownMenuTrigger asChild>
-				<Button variant='gray-ghost' size='icon-sm' aria-label={`More actions for ${String(rowKey)}`} title='More actions'>
-					<OverflowMenuVertical aria-hidden='true' />
-				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				align='end'
-				forceMount
-				onClickCapture={event => {
-					if ((event.target as HTMLElement).closest('button, a, [role="button"]')) setOpen(false);
-				}}
-			>
-				<div className='flex flex-col items-stretch gap-1 [&_button]:justify-start [&_button]:text-left'>{actions}</div>
-			</DropdownMenuContent>
-		</DropdownMenu>
-	);
-}
+const RowActions = {
+	/**
+	 * Renders the removal control for a draft row.
+	 *
+	 * @param label - Accessible name including the row identity.
+	 * @param onClick - Confirms and stages removal.
+	 *
+	 * @return A destructive icon button.
+	 */
+	Remove({ label, onClick }: { label: string; onClick: () => Promise<void> }): React.JSX.Element {
+		return (
+			<Button variant='destructive-ghost' size='icon-sm' className='!text-red-600' aria-label={label} title='Remove row' onClick={onClick}>
+				<TrashCan aria-hidden='true' />
+			</Button>
+		);
+	},
+	/**
+	 * Presents a row's domain actions in the shared overflow menu.
+	 *
+	 * @param rowKey - Stable identity used by the trigger's accessible name.
+	 * @param actions - Domain actions rendered in the menu.
+	 *
+	 * @return A controlled row actions menu.
+	 */
+	Menu({ rowKey, actions }: { rowKey: RowKey; actions: React.ReactNode }): React.JSX.Element {
+		const [open, setOpen] = React.useState(false);
+		return (
+			<DropdownMenu open={open} onOpenChange={setOpen}>
+				<DropdownMenuTrigger asChild>
+					<Button variant='gray-ghost' size='icon-sm' aria-label={`More actions for ${String(rowKey)}`} title='More actions'>
+						<OverflowMenuVertical aria-hidden='true' />
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent
+					align='end'
+					forceMount
+					onClickCapture={event => {
+						if ((event.target as HTMLElement).closest('button, a, [role="button"]')) setOpen(false);
+					}}
+				>
+					<div className='flex flex-col items-stretch gap-1 [&_button]:justify-start [&_button]:text-left'>{actions}</div>
+				</DropdownMenuContent>
+			</DropdownMenu>
+		);
+	},
+};
 
 /**
  * Renders a defined record directory and retains its keyed editable draft until Save.
@@ -229,8 +246,7 @@ export function ConfiguredDataTable<Row extends object>({
 		? serverPagination.rows.filter(row => !removedIds.includes(rowKey(row))).map(row => draftById.get(rowKey(row)) ?? row)
 		: draft.filter(row => (searchText?.(row) ?? Object.values(row).join(' ')).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
 	const currPage = serverPagination?.page ?? page;
-	const total = serverPagination?.total ?? filtered.length;
-	const pages = Math.max(1, Math.ceil(total / 10));
+	const pages = Math.max(1, Math.ceil((serverPagination?.total ?? filtered.length) / 10));
 	const serverDraftRow = focusId === null ? undefined : draft.find(row => rowKey(row) === focusId && !serverPagination?.rows.some(item => rowKey(item) === focusId));
 	const visible = serverPagination ? (serverDraftRow ? [serverDraftRow, ...filtered] : filtered) : filtered.slice(currPage * 10, currPage * 10 + 10);
 	const reorderEnabled = Boolean(save && canReorder && !saving && !serverPagination && !query.trim() && visible.length === draft.length && currPage === 0);
@@ -266,10 +282,12 @@ export function ConfiguredDataTable<Row extends object>({
 		render: row => {
 			const id = rowKey(row);
 			const val = row[col.key];
-			const selectedOpt = col.kind === 'select' ? col.options?.find(opt => opt.value === String(val)) : undefined;
-			const editable = save && (typeof col.editable === 'function' ? col.editable(row) : col.editable);
-			const err = errs.fields?.[id]?.[col.key];
-			if (editable && col.kind !== 'custom')
+			const editor = {
+				selected: col.kind === 'select' ? col.options?.find(opt => opt.value === String(val)) : undefined,
+				editable: save && (typeof col.editable === 'function' ? col.editable(row) : col.editable),
+				err: errs.fields?.[id]?.[col.key],
+			};
+			if (editor.editable && col.kind !== 'custom')
 				return (
 					<div className='min-w-0 max-w-full'>
 						{col.kind === 'select' ? (
@@ -282,7 +300,7 @@ export function ConfiguredDataTable<Row extends object>({
 									aria-label={col.label}
 									title={String(col.options?.find(opt => opt.value === val)?.label ?? val ?? '')}
 								>
-									<SelectValue>{selectedOpt?.content ?? selectedOpt?.label}</SelectValue>
+									<SelectValue>{editor.selected?.content ?? editor.selected?.label}</SelectValue>
 								</SelectTrigger>
 								<SelectContent>
 									{col.options?.map(opt => (
@@ -310,9 +328,9 @@ export function ConfiguredDataTable<Row extends object>({
 								}
 							/>
 						)}
-						{err && (
+						{editor.err && (
 							<span role='alert' className='text-destructive'>
-								{err}
+								{editor.err}
 							</span>
 						)}
 					</div>
@@ -362,64 +380,69 @@ export function ConfiguredDataTable<Row extends object>({
 			width: rowActions ? 'actions' : 'icon',
 			render: row => {
 				const actions = rowActions?.(row);
-				const deletion = rowDelete?.(row);
-				const canStageRemoval = Boolean(save && canRemove?.(row) !== false && canRemove);
 				return (
 					<div className='flex items-center justify-end gap-1'>
-						{deletion}
-						{canStageRemoval && (
-							<Button
-								variant='destructive-ghost'
-								size='icon-sm'
-								className='!text-red-600'
-								aria-label={`Remove ${String(rowKey(row))}`}
-								title='Remove row'
+						{rowDelete?.(row)}
+						{save && canRemove && canRemove(row) !== false && (
+							<RowActions.Remove
+								label={`Remove ${String(rowKey(row))}`}
 								onClick={async () => {
 									if (confirmRemove && !(await confirmRemove(row))) return;
 									snapshot();
 									setDraft(prev => prev.filter(item => rowKey(item) !== rowKey(row)));
 									if (baselineById.has(rowKey(row))) setRemovedIds(prev => [...prev, rowKey(row)]);
 								}}
-							>
-								<TrashCan aria-hidden='true' />
-							</Button>
+							/>
 						)}
-						{actions && <RowActionsMenu rowKey={rowKey(row)} actions={actions} />}
+						{actions && <RowActions.Menu rowKey={rowKey(row)} actions={actions} />}
 					</div>
 				);
 			},
 		});
-	const doSave = async () => {
-		if (!save || !dirty || saving) return;
-		const fields: TableErrors<Row>['fields'] = {};
-		for (const row of draft)
-			for (const col of cols) {
-				const error = col.validate?.(row[col.key], row);
-				if (error) fields[rowKey(row)] = { ...fields[rowKey(row)], [col.key]: error };
-			}
-		if (Object.keys(fields).length) {
-			setErrs({ table: 'Correct the marked fields.', fields });
-			return;
-		}
-		setSaving(true);
-		try {
-			const result = await save({ rows: draft, removedIds, baseline });
-			if (!('rows' in result)) {
-				setErrs(result);
+	const draftActions = {
+		add: () => {
+			if (!create) return;
+
+			const row = create();
+			snapshot();
+			setFuture([]);
+			setDraft(prev => [row, ...prev]);
+			setPage(0);
+			setQuery('');
+			setFocusId(rowKey(row));
+		},
+		save: async () => {
+			if (!save || !dirty || saving) return;
+			const fields: TableErrors<Row>['fields'] = {};
+			for (const row of draft)
+				for (const col of cols) {
+					const error = col.validate?.(row[col.key], row);
+					if (error) fields[rowKey(row)] = { ...fields[rowKey(row)], [col.key]: error };
+				}
+			if (Object.keys(fields).length) {
+				setErrs({ table: 'Correct the marked fields.', fields });
 				return;
 			}
-			setBaseline(result.rows);
-			setDraft(result.rows);
-			setRemovedIds([]);
-			setHistory([]);
-			setFuture([]);
-			setErrs({});
-			setFocusId(null);
-		} catch (error) {
-			setErrs({ table: error instanceof Error ? error.message : 'Save failed.' });
-		} finally {
-			setSaving(false);
-		}
+			setSaving(true);
+			try {
+				const result = await save({ rows: draft, removedIds, baseline });
+				if (!('rows' in result)) {
+					setErrs(result);
+					return;
+				}
+				setBaseline(result.rows);
+				setDraft(result.rows);
+				setRemovedIds([]);
+				setHistory([]);
+				setFuture([]);
+				setErrs({});
+				setFocusId(null);
+			} catch (error) {
+				setErrs({ table: error instanceof Error ? error.message : 'Save failed.' });
+			} finally {
+				setSaving(false);
+			}
+		},
 	};
 	const draftControls = (
 		<div className='flex flex-wrap items-center gap-2'>
@@ -476,7 +499,7 @@ export function ConfiguredDataTable<Row extends object>({
 				</>
 			)}
 			{save && (
-				<Button variant='primary' size='sm' disabled={!dirty || saving} loading={saving} onClick={() => void doSave()}>
+				<Button variant='primary' size='sm' disabled={!dirty || saving} loading={saving} onClick={() => void draftActions.save()}>
 					Save
 				</Button>
 			)}
@@ -487,21 +510,7 @@ export function ConfiguredDataTable<Row extends object>({
 			<div className='min-w-0'>
 				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 					{create && !createDialog && (
-						<Button
-							variant='primary-tonal'
-							size='icon-sm'
-							aria-label='Add'
-							title='Add'
-							onClick={() => {
-								const row = create();
-								snapshot();
-								setFuture([]);
-								setDraft(prev => [row, ...prev]);
-								setPage(0);
-								setQuery('');
-								setFocusId(rowKey(row));
-							}}
-						>
+						<Button variant='primary-tonal' size='icon-sm' aria-label='Add' title='Add' onClick={draftActions.add}>
 							<Add aria-hidden='true' />
 						</Button>
 					)}
@@ -576,21 +585,7 @@ export function ConfiguredDataTable<Row extends object>({
 			<CardContent>
 				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 					{create && !createDialog && (
-						<Button
-							variant='primary-tonal'
-							size='icon-sm'
-							aria-label='Add'
-							title='Add'
-							onClick={() => {
-								const row = create();
-								snapshot();
-								setFuture([]);
-								setDraft(prev => [row, ...prev]);
-								setPage(0);
-								setQuery('');
-								setFocusId(rowKey(row));
-							}}
-						>
+						<Button variant='primary-tonal' size='icon-sm' aria-label='Add' title='Add' onClick={draftActions.add}>
 							<Add aria-hidden='true' />
 						</Button>
 					)}

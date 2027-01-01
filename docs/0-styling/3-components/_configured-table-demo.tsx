@@ -43,7 +43,7 @@ const COLS: readonly TableColumn<StageRow>[] = [
 		label: 'Status',
 		kind: 'select',
 		editable: true,
-		options: ['Open', 'Review', 'Closed'].map(value => ({ value, label: value, content: <Badge variant='gray-tonal'>{value}</Badge> })),
+		options: ['Open', 'Review', 'Closed'].map(val => ({ value: val, label: val, content: <Badge variant='gray-tonal'>{val}</Badge> })),
 	},
 	{ key: 'due', label: 'Due date', kind: 'date', width: 'wide', editable: true },
 ];
@@ -62,7 +62,8 @@ export function ConfiguredTableDemo(): React.JSX.Element {
 	const [fail, setFail] = React.useState(false);
 	const [long, setLong] = React.useState(false);
 	const [info, setInfo] = React.useState('No changes saved.');
-	const id = React.useRef(0);
+	// Keep the sequence above the keyed editor so discarded drafts never release their row IDs.
+	const stageSequence = React.useRef(0);
 	return (
 		<div className='min-w-0 space-y-3'>
 			<div className='flex flex-wrap items-center gap-3'>
@@ -85,13 +86,16 @@ export function ConfiguredTableDemo(): React.JSX.Element {
 				key={String(long)}
 				title='Journey stages'
 				tableWidth='wider'
-				description='A fictional, editable workflow'
+				description={`A fictional, editable workflow. Columns: ${COLS.map(col => col.label).join(', ')}.`}
 				rows={rows}
 				rowKey={row => row.id}
 				columns={COLS}
 				canReorder
 				reorderLabel={row => row.name}
-				create={() => ({ id: `new-${++id.current}`, name: '', amount: 0, status: 'Open', due: '2027-01-01' })}
+				create={() => {
+					stageSequence.current += 1;
+					return { id: `new-${stageSequence.current}`, name: '', amount: 0, status: 'Open', due: '2027-01-01' };
+				}}
 				canRemove={row => row.status !== 'Closed'}
 				rowActions={row => (
 					<Button variant='gray-ghost' size='sm' onClick={() => setInfo(`Inspecting ${row.name}.`)}>
@@ -99,7 +103,7 @@ export function ConfiguredTableDemo(): React.JSX.Element {
 					</Button>
 				)}
 				save={async ({ rows: next, removedIds }) => {
-					await new Promise(resolve => setTimeout(resolve, 250));
+					await new Promise(res => setTimeout(res, 250));
 					if (fail) return { table: 'Example adapter rejected this save. Turn off Reject saves and retry.' };
 					setRows(next);
 					setInfo(`Saved ${next.length} rows; removed ${removedIds.length}. Order: ${next.map(row => row.name).join(' → ')}`);

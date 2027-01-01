@@ -13,7 +13,6 @@ IMPORTS
 
 // API
 import { cn } from '../../lib/cn.js';
-import { cva } from 'class-variance-authority';
 
 // COMPONENTS
 import { Button } from './button.js';
@@ -40,69 +39,10 @@ import type {
 TYPES
 //////////////////////////////////////////////////*/
 
-const CODE_BLOCK_VARIANTS = cva('group relative my-4 w-full overflow-hidden rounded-lg border font-mono', {
-	variants: {
-		variant: {
-			primary: BUTTON_VARIANT_VALUES.primary,
-			secondary: BUTTON_VARIANT_VALUES.secondary,
-			gray: BUTTON_VARIANT_VALUES.gray,
-			destructive: BUTTON_VARIANT_VALUES.destructive,
-			success: BUTTON_VARIANT_VALUES.success,
-			caution: BUTTON_VARIANT_VALUES.caution,
-			'primary-saturated': BUTTON_VARIANT_VALUES['primary-saturated'],
-			'primary-outline': BUTTON_VARIANT_VALUES['primary-outline'],
-			'primary-ghost': BUTTON_VARIANT_VALUES['primary-ghost'],
-			'primary-tonal': BUTTON_VARIANT_VALUES['primary-tonal'],
-			'primary-underline': BUTTON_VARIANT_VALUES['primary-underline'],
-			'primary-glass': BUTTON_VARIANT_VALUES['primary-glass'],
-			'secondary-saturated': BUTTON_VARIANT_VALUES['secondary-saturated'],
-			'secondary-outline': BUTTON_VARIANT_VALUES['secondary-outline'],
-			'secondary-ghost': BUTTON_VARIANT_VALUES['secondary-ghost'],
-			'secondary-tonal': BUTTON_VARIANT_VALUES['secondary-tonal'],
-			'secondary-underline': BUTTON_VARIANT_VALUES['secondary-underline'],
-			'secondary-glass': BUTTON_VARIANT_VALUES['secondary-glass'],
-			'gray-saturated': BUTTON_VARIANT_VALUES['gray-saturated'],
-			'gray-outline': BUTTON_VARIANT_VALUES['gray-outline'],
-			'gray-ghost': BUTTON_VARIANT_VALUES['gray-ghost'],
-			'gray-tonal': BUTTON_VARIANT_VALUES['gray-tonal'],
-			'gray-underline': BUTTON_VARIANT_VALUES['gray-underline'],
-			'gray-glass': BUTTON_VARIANT_VALUES['gray-glass'],
-			'destructive-saturated': BUTTON_VARIANT_VALUES['destructive-saturated'],
-			'destructive-outline': BUTTON_VARIANT_VALUES['destructive-outline'],
-			'destructive-ghost': BUTTON_VARIANT_VALUES['destructive-ghost'],
-			'destructive-tonal': BUTTON_VARIANT_VALUES['destructive-tonal'],
-			'destructive-underline': BUTTON_VARIANT_VALUES['destructive-underline'],
-			'destructive-glass': BUTTON_VARIANT_VALUES['destructive-glass'],
-			'success-saturated': BUTTON_VARIANT_VALUES['success-saturated'],
-			'success-outline': BUTTON_VARIANT_VALUES['success-outline'],
-			'success-ghost': BUTTON_VARIANT_VALUES['success-ghost'],
-			'success-tonal': BUTTON_VARIANT_VALUES['success-tonal'],
-			'success-underline': BUTTON_VARIANT_VALUES['success-underline'],
-			'success-glass': BUTTON_VARIANT_VALUES['success-glass'],
-			'caution-saturated': BUTTON_VARIANT_VALUES['caution-saturated'],
-			'caution-outline': BUTTON_VARIANT_VALUES['caution-outline'],
-			'caution-ghost': BUTTON_VARIANT_VALUES['caution-ghost'],
-			'caution-tonal': BUTTON_VARIANT_VALUES['caution-tonal'],
-			'caution-underline': BUTTON_VARIANT_VALUES['caution-underline'],
-			'caution-glass': BUTTON_VARIANT_VALUES['caution-glass'],
-			default: BUTTON_VARIANT_VALUES['primary-tonal'],
-		},
-		size: { default: 'text-sm', sm: 'text-xs' },
-	},
-	defaultVariants: { variant: 'default', size: 'default' },
-});
-
-const CODE_BLOCK_LINE_VARIANTS = cva('relative flex min-h-6 w-full pl-8 before:absolute before:left-2 before:top-0 before:w-4 before:text-center before:opacity-70', {
-	variants: {
-		variant: {
-			default: '',
-			highlighted: 'bg-gray-3',
-			added: "bg-emerald-50 before:content-['+'] dark:bg-emerald-950/40",
-			removed: "bg-rose-50 before:content-['−'] dark:bg-rose-950/40",
-		},
-	},
-	defaultVariants: { variant: 'default' },
-});
+const CODE_BLOCK_STYLES = {
+	variant: { ...BUTTON_VARIANT_VALUES, default: BUTTON_VARIANT_VALUES['primary-tonal'], '': BUTTON_VARIANT_VALUES['primary-tonal'] },
+	size: { default: 'text-sm', sm: 'text-xs', '': 'text-sm' },
+};
 
 const CodeBlockVariantCtx = React.createContext('default');
 
@@ -136,7 +76,9 @@ const CodeBlock = React.forwardRef(
 					data-variant={variant ?? 'default'}
 					data-size={size ?? 'default'}
 					className={cn(
-						CODE_BLOCK_VARIANTS({ variant, size }),
+						'group relative my-4 w-full overflow-hidden rounded-lg border font-mono',
+						variant !== null && CODE_BLOCK_STYLES.variant[variant ?? 'default'],
+						size !== null && CODE_BLOCK_STYLES.size[size ?? 'default'],
 						editor &&
 							'[&_.cm-editor]:!h-auto [&_.cm-editor]:!max-h-none [&_.cm-editor]:!bg-gray-2 [&_.cm-scroller]:!h-auto [&_.cm-scroller]:!max-h-none [&_.cm-scroller]:overflow-x-auto [&_.cm-scroller]:overflow-y-hidden [&_.cm-scroller]:!text-[13px] [&_.cm-scroller]:!leading-[16px] [&_.cm-content]:!my-0 [&_.cm-content]:!min-h-0 [&_.cm-content]:whitespace-pre [&_.cm-content]:break-normal [&_.cm-line]:!min-h-[16px] [&_.cm-gutters]:!border-r [&_.cm-gutters]:!border-r-gray-6 [&_.cm-gutters]:!bg-gray-2 [&_.cm-gutters]:!text-gray-10 [&_.cm-gutterElement]:!font-mono [&_.cm-gutterElement]:!text-[13px] [&_.cm-gutterElement]:!tabular-nums',
 						fullHeight && 'flex min-h-[50vh] flex-col [&_.cm-editor]:!min-h-[calc(50vh-2.5rem)] [&_.cm-scroller]:!min-h-[calc(50vh-2.5rem)]',
@@ -229,33 +171,33 @@ const CodeBlockCopyButton = React.forwardRef(
 	 * @return Copy button.
 	 */
 	function CodeBlockCopyButtonRender({ value: val, className, ...props }: CodeBlockCopyButtonProps, ref: React.ForwardedRef<HTMLButtonElement>): React.JSX.Element {
-		const color = /^(primary|secondary|gray|destructive|success|caution)/.exec(React.useContext(CodeBlockVariantCtx))?.[1] ?? 'gray';
+		const color = /^(primary|secondary|gray|destructive|success|caution)/.exec(React.useContext(CodeBlockVariantCtx))?.[1];
 		const [copied, setCopied] = React.useState(false);
 		const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
 		React.useEffect(() => () => clearTimeout(timer.current), []);
 
-		const copy = async (): Promise<void> => {
-			try {
-				await navigator.clipboard.writeText(val);
-				setCopied(true);
-				clearTimeout(timer.current);
-				timer.current = setTimeout(() => setCopied(false), 1600);
-			} catch {
-				setCopied(false);
-			}
-		};
-
 		return (
 			<Button
 				ref={ref}
 				type='button'
-				variant={`${color}-ghost` as ButtonVariant}
+				variant={color ? (`${color}-ghost` as ButtonVariant) : 'gray-ghost'}
 				size='icon'
 				aria-label={copied ? 'Copied code' : 'Copy code'}
 				title={copied ? 'Copied' : 'Copy code'}
 				className={cn('mt-0 text-inherit', className)}
-				onClick={() => void copy()}
+				onClick={() => {
+					void (async () => {
+						try {
+							await navigator.clipboard.writeText(val);
+							setCopied(true);
+							clearTimeout(timer.current);
+							timer.current = setTimeout(() => setCopied(false), 1600);
+						} catch {
+							setCopied(false);
+						}
+					})();
+				}}
 				{...props}
 			>
 				{copied ? <CheckmarkFilled aria-hidden='true' /> : <Copy aria-hidden='true' />}
@@ -337,7 +279,21 @@ const CodeBlockLine = React.forwardRef(
 	 * @return Styled code line.
 	 */
 	function CodeBlockLineRender({ className, variant, ...props }: CodeBlockLineProps, ref: React.ForwardedRef<HTMLSpanElement>): React.JSX.Element {
-		return <span ref={ref} data-slot='code-block-line' data-variant={variant ?? 'default'} className={cn(CODE_BLOCK_LINE_VARIANTS({ variant }), className)} {...props} />;
+		return (
+			<span
+				ref={ref}
+				data-slot='code-block-line'
+				data-variant={variant ?? 'default'}
+				className={cn(
+					'relative flex min-h-6 w-full pl-8 before:absolute before:left-2 before:top-0 before:w-4 before:text-center before:opacity-70',
+					variant === 'highlighted' && 'bg-gray-3',
+					variant === 'added' && "bg-emerald-50 before:content-['+'] dark:bg-emerald-950/40",
+					variant === 'removed' && "bg-rose-50 before:content-['−'] dark:bg-rose-950/40",
+					className,
+				)}
+				{...props}
+			/>
+		);
 	},
 );
 CodeBlockLine.displayName = 'CodeBlockLine';

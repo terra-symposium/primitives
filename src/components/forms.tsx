@@ -509,14 +509,14 @@ export function MappedFormFields({
 	 * @return A labelled field layout containing the mapped control.
 	 */
 	function renderField(f: MappedFormField, i: number, idSuffix?: string): React.JSX.Element {
-		const field =
-			variant && (f.type === 'input' || f.type === 'select')
-				? {
-						...f,
-						variant: (f as Extract<MappedFormField, { type: 'input' | 'select' }>).variant ?? variant,
-						size: (f as Extract<MappedFormField, { type: 'input' | 'select' }>).size ?? size,
-					}
-				: f;
+		let field = f;
+		if (variant && (field.type === 'input' || field.type === 'select')) {
+			field = {
+				...(field as Extract<MappedFormField, { type: 'input' | 'select' }>),
+				variant: (field as Extract<MappedFormField, { type: 'input' | 'select' }>).variant ?? variant,
+				size: (field as Extract<MappedFormField, { type: 'input' | 'select' }>).size ?? size,
+			};
+		}
 		// hygiene-ignore single-use -- Capture the caller's ID before reading the custom control so ID getter order stays unchanged.
 		const suppliedId = f.id;
 		// hygiene-ignore single-use -- Read the custom control even when an ID is supplied; inlining under ?? would skip that access.

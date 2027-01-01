@@ -90,8 +90,7 @@ it('merges native fast mobile-sidebar motion without changing other Sheet durati
 	assert.equal(propsOf(mobileContent).overlayClassName, undefined);
 
 	const [defaultOverlay, defaultContent] = propsOf(renderForwarded(SheetContent, {})).children as React.ReactElement<ElementProps>[];
-	const defaultOverlayClass = String(renderForwarded(defaultOverlay.type, propsOf(defaultOverlay)).props.className);
-	assert.doesNotMatch(defaultOverlayClass, /motion-reduce:!animate-none/u);
+	assert.doesNotMatch(String(renderForwarded(defaultOverlay.type, propsOf(defaultOverlay)).props.className), /motion-reduce:!animate-none/u);
 	const defaultClass = String(propsOf(defaultContent).className);
 	assert.match(defaultClass, /data-\[state=open\]:duration-500/u);
 	assert.match(defaultClass, /data-\[state=closed\]:duration-300/u);

@@ -13,3 +13,6 @@ overrides:
   '@terra-symposium/docs>@terra-symposium/boundaries': 0.3.1
   '@terra-symposium/docs>@terra-symposium/styling': 0.4.0
   '@terra-symposium/docs>react-leaflet': 5.0.0
+
+patchedDependencies:
+  '@terra-symposium/hygiene@3.0.2': patches/@terra-symposium__hygiene@3.0.2.patch

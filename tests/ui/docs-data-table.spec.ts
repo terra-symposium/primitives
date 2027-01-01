@@ -45,23 +45,22 @@ const legacyPublishedDocs = renderer.published && (JSON.parse(readFileSync(join(
  * @return Nothing once the expected native view is active.
  */
 async function openAuthoredView(page: Page, label: string): Promise<void> {
+	const trigger = legacyPublishedDocs ? page.locator('summary').filter({ hasText: label }) : page.getByRole('tab', { name: label, exact: true });
+	await expect(trigger).toHaveCount(1);
 	if (legacyPublishedDocs) {
 		// Docs 0.6.10 renders this authored syntax as native details/summary.
 		// Verify the documented older contract explicitly, not a permissive fallback.
-		const summary = page.locator('summary').filter({ hasText: label });
-		await expect(summary).toHaveCount(1);
-		const details = summary.locator('xpath=..');
+		const details = trigger.locator('xpath=..');
 		if ((await details.getAttribute('open')) !== null) {
-			await summary.click();
+			await trigger.click();
 			await expect(details).not.toHaveAttribute('open', '');
 		}
-		await summary.click();
+		await trigger.click();
 		await expect(details).toHaveAttribute('open', '');
 		return;
 	}
-	const tab = page.getByRole('tab', { name: label, exact: true });
-	await tab.click();
-	await expect(tab).toHaveAttribute('aria-selected', 'true');
+	await trigger.click();
+	await expect(trigger).toHaveAttribute('aria-selected', 'true');
 }
 
 /*//////////////////////////////////////////////////
@@ -167,7 +166,17 @@ for (const { width, height, name } of VIEWPORTS)
 				await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
 				await page.getByRole('button', { name: 'Save', exact: true }).click();
 				await expect(page.getByText(/Saved 5 rows; removed 0/)).toBeVisible();
+				// Replacing the draft remounts the editor, but must not recycle a created row's key.
+				const add = page.getByRole('button', { name: 'Add', exact: true });
+				const firstCreated = page.getByRole('button', { name: 'More actions for new-1', exact: true });
+				await add.click();
+				await expect(firstCreated).toBeVisible();
 				await page.getByRole('button', { name: 'Use twelve rows' }).click();
+				await expect(firstCreated).toHaveCount(0);
+				await add.click();
+				await expect(page.getByRole('button', { name: 'More actions for new-2', exact: true })).toBeVisible();
+				await page.getByRole('button', { name: 'Discard', exact: true }).click();
+				await expect(page.getByRole('button', { name: /^More actions for new-/ })).toHaveCount(0);
 				await expect(page.getByRole('button', { name: 'Move Prospect', exact: true })).toBeDisabled();
 				await page.getByRole('button', { name: 'Next', exact: true }).click();
 				await expect(page.getByRole('textbox', { name: 'Stage', exact: true })).toHaveCount(2);

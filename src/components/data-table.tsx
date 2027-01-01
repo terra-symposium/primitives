@@ -99,6 +99,31 @@ function cellContentClass(cell: Pick<DataTableCell, 'verticalAlign' | 'height' |
 	return cn(cell.verticalAlign === 'top' && 'align-top', cell.height === 'auto' && 'h-auto', cell.textSize === 'sm' && 'text-sm', (cell.fontWeight === 'semibold' || emphasize) && 'font-semibold');
 }
 
+/**
+ * Applies the same compact control layout to direct cells and mapped columns.
+ *
+ * @param variant - Appearance selected by the table.
+ * @param className - Additional classes supplied by the field.
+ *
+ * @return The input or select overrides for a narrow cell.
+ */
+function tableControlProps(variant: 'primary' | 'primary-ghost', className?: string) {
+	return { variant, size: 'sm' as const, controlClassName: cn(className, 'w-full min-w-0 max-w-full truncate px-0 py-0') };
+}
+
+/**
+ * Copies cell presentation after the field has been resolved, so column getters
+ * run in the same order for direct cells and generated cells.
+ *
+ * @param cell - Presentation properties from the cell or its column.
+ * @param field - Resolved control, or undefined for static content.
+ *
+ * @return A cell with the field accessor replaced by its result.
+ */
+function cellWithField(cell: Omit<DataTableCell, 'field'>, field: MappedFormField | undefined): DataTableCell {
+	return { ...cell, field };
+}
+
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
@@ -143,10 +168,9 @@ export function DataTableRow({
 	 */
 	function renderCell(t: DataTableCell, i: number): JSX.Element {
 		const className = cn(ALIGN_CLASS[t.align ?? 'left'], t.width && WIDTH_CLASS[t.width], cellContentClass(t, emphasizeFirstCol && i === 0));
-		const plainText = typeof t.content === 'string' || typeof t.content === 'number';
 		const content = t.field ? (
 			<MappedFormFields data={[t.field]} layout='stacked' labelClassName='sr-only' fieldClassName='p-0' />
-		) : plainText ? (
+		) : typeof t.content === 'string' || typeof t.content === 'number' ? (
 			<span className='block min-w-0 truncate' title={String(t.content)}>
 				{t.content}
 			</span>
@@ -165,18 +189,15 @@ export function DataTableRow({
 	}
 	return (
 		<TableRow {...rowProps} className={rowClassName}>
-			{cells.map((cell, i) => {
-				const field =
-					cell.field && (cell.field.type === 'input' || cell.field.type === 'select')
-						? {
-								...cell.field,
-								variant: controlVariant,
-								size: 'sm' as const,
-								controlClassName: cn(cell.field.controlClassName, 'w-full min-w-0 max-w-full truncate px-0 py-0'),
-							}
-						: cell.field;
-				return renderCell({ ...cell, field }, i);
-			})}
+			{cells.map((cell, i) =>
+				renderCell(
+					cellWithField(
+						cell,
+						cell.field && (cell.field.type === 'input' || cell.field.type === 'select') ? { ...cell.field, ...tableControlProps(controlVariant, cell.field.controlClassName) } : cell.field,
+					),
+					i,
+				),
+			)}
 		</TableRow>
 	);
 }
@@ -242,11 +263,6 @@ export function DataTableContent<Row extends object>({
 }): JSX.Element {
 	const reorder = useDataTableReorder(onReorder);
 
-	function getRowKey(row: Row, index: number): Key {
-		const id = typeof rowKey === 'function' ? rowKey(row, index) : rowKey ? row[rowKey as keyof Row] : index;
-		return typeof id === 'string' || typeof id === 'number' ? id : index;
-	}
-
 	// @terra-test-source styling.components.data-table.column-header
 	/**
 	 * Renders one heading cell using its label, alignment, and width configuration.
@@ -274,28 +290,23 @@ export function DataTableContent<Row extends object>({
 	 * @return A keyed fragment containing the record row and any detail row.
 	 */
 	function renderTableRow(t: Row, i: number): JSX.Element {
-		const key = getRowKey(t, i);
+		const id = typeof rowKey === 'function' ? rowKey(t, i) : rowKey ? t[rowKey as keyof Row] : i;
+		const key = typeof id === 'string' || typeof id === 'number' ? id : i;
 		const rowDetail = detail?.(t, i);
-		const rowCells: DataTableCell[] = [];
-		for (const dataTableColDefinition of cols) {
-			const rowVal = t[dataTableColDefinition.key as keyof Row];
-			const field = dataTableColDefinition.field?.(t, i);
-			const sizedField =
-				field && controlVariant && (field.type === 'input' || field.type === 'select')
-					? {
-							...field,
-							variant: controlVariant,
-							size: 'sm' as const,
-							controlClassName: cn(field.controlClassName, 'w-full min-w-0 max-w-full truncate px-0 py-0'),
-						}
-					: field;
-			rowCells.push({
-				...dataTableColDefinition,
-				field: sizedField,
-				content: field ? undefined : dataTableColDefinition.render ? dataTableColDefinition.render(t, i) : rowVal === null || rowVal === undefined ? '—' : String(rowVal),
-			});
-		}
-		const customRowProps = rowProps?.(t, i);
+		// Resolve every cell before the row callback, even when renderRow supplies the markup.
+		const row = {
+			cells: Array.from(cols, dataTableColDefinition => {
+				const rowVal = t[dataTableColDefinition.key as keyof Row];
+				const field = dataTableColDefinition.field?.(t, i);
+				const cell = cellWithField(
+					dataTableColDefinition,
+					field && controlVariant && (field.type === 'input' || field.type === 'select') ? { ...field, ...tableControlProps(controlVariant, field.controlClassName) } : field,
+				);
+				cell.content = field ? undefined : dataTableColDefinition.render ? dataTableColDefinition.render(t, i) : rowVal === null || rowVal === undefined ? '—' : String(rowVal);
+				return cell;
+			}),
+			props: rowProps?.(t, i),
+		};
 
 		return (
 			<Fragment key={key}>
@@ -303,12 +314,12 @@ export function DataTableContent<Row extends object>({
 					renderRow(t, i)
 				) : (
 					<DataTableRow
-						rowProps={{ ...customRowProps, ...reorder.rowProps(key) }}
+						rowProps={{ ...row.props, ...reorder.rowProps(key) }}
 						size={size}
 						controlVariant={controlVariant}
 						rowClassName={cn(pendingRowKey !== undefined && pendingRowKey === key && 'opacity-60', reorder.rowClassName(key), rowClassName?.(t, i))}
 						emphasizeFirstColumn={emphasizeFirstCol}
-						cells={rowCells}
+						cells={row.cells}
 					/>
 				)}
 				{rowDetail != null && (
@@ -448,30 +459,6 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
 	children?: ReactNode;
 }): JSX.Element {
-	const tableContent =
-		rows && cols ? (
-			<DataTableContent
-				rows={rows}
-				columns={cols}
-				rowKey={rowKey}
-				rowClassName={rowClassName}
-				rowProps={rowProps}
-				renderRow={renderRow}
-				detail={detail}
-				variant={variant}
-				tableLayout={tableLayout}
-				tableWidth={tableWidth}
-				size={size ?? 'xs'}
-				controlVariant={controlVariant ?? 'primary-ghost'}
-				emptyState={emptyState}
-				emphasizeFirstColumn={emphasizeFirstCol}
-				pendingRowKey={pendingRowKey}
-				onReorder={onReorder}
-			/>
-		) : (
-			children
-		);
-
 	return (
 		<Card variant='gray-tonal' size='sm'>
 			<CardHeader topRight={action}>
@@ -487,7 +474,28 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 			)}
 			<CardContent className='pt-0'>
 				<div data-slot='data-table' className='border-gray-6 border-t'>
-					{tableContent}
+					{rows && cols ? (
+						<DataTableContent
+							rows={rows}
+							columns={cols}
+							rowKey={rowKey}
+							rowClassName={rowClassName}
+							rowProps={rowProps}
+							renderRow={renderRow}
+							detail={detail}
+							variant={variant}
+							tableLayout={tableLayout}
+							tableWidth={tableWidth}
+							size={size ?? 'xs'}
+							controlVariant={controlVariant ?? 'primary-ghost'}
+							emptyState={emptyState}
+							emphasizeFirstColumn={emphasizeFirstCol}
+							pendingRowKey={pendingRowKey}
+							onReorder={onReorder}
+						/>
+					) : (
+						children
+					)}
 				</div>
 			</CardContent>
 			{Boolean(pagination || add || save || footer) && (

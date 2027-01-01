@@ -1,0 +1,111 @@
+diff --git a/dist/capabilities/refactoring/lib/single-use.js b/dist/capabilities/refactoring/lib/single-use.js
+index aeee5cd4a2cae928ccc36e1d70d78ddd2eea58b6..8b7c67edf5081c3a8c045e0b9cd462612c327e1f 100644
+--- a/dist/capabilities/refactoring/lib/single-use.js
++++ b/dist/capabilities/refactoring/lib/single-use.js
+@@ -10,6 +10,7 @@ import ts from 'typescript';
+ import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
+ import { hasGenSrcHeader, qualityProgress, srcFiles } from '@terra-symposium/hygiene/core';
+ import { readFileSync, statSync, writeFileSync } from 'node:fs';
++const ABSOLUTE_URI_SCHEME_REGEX = /^[a-z][a-z\d+.-]*:/iu;
+ const S_U_REGEX = /^\s*$/u;
+ const S_S_W_CM_JT_SX_B_REGEX = /^\/\*\*\s*(?:\*\s*)?[\w./-]+\.[cm]?[jt]sx?\b/;
+ const PLAYWRIGHT_QUERY_METHODS = new Set([
+@@ -216,6 +217,67 @@ function inSingleUseScope(cfg, file) {
+         return false;
+     return [...cfg.sourceRoots, ...(cfg.includeRoots ?? [])].some(r => file === r || file.startsWith(`${r}${sep}`));
+ }
++/**
++ * Maps external declaration symbols to their exact authored runtime exports.
++ * TypeScript resolves imports of JavaScript to adjacent declaration files and
++ * emitted modules to declarations in the build directory. Their symbols are
++ * distinct from the authored implementation even when the consumers are real.
++ * An adjacent JavaScript module or an existing single-source declaration map
++ * must identify the authored module. Names alone never establish a match.
++ *
++ * @param program TypeScript program containing the authored and resolved modules.
++ * @param checker TypeScript checker used to resolve exports and aliases.
++ * @param symbols Symbols from eligible authored source declarations.
++ *
++ * @return Resolved declaration symbols keyed to unambiguous authored exports.
++ */
++function decExportAliases(program, checker, symbols) {
++    const aliases = new Map();
++    for (const dec of program.getSourceFiles()) {
++        if (!dec.isDeclarationFile || dec.fileName.split(sep).some(p => p === 'node_modules' || p === '.pnpm'))
++            continue;
++        const sibling = dec.fileName.replace(/\.d\.(mts|cts|ts)$/u, (_, ext) => (ext === 'mts' ? '.mjs' : ext === 'cts' ? '.cjs' : '.js'));
++        if (sibling === dec.fileName)
++            continue;
++        let src = program.getSourceFile(sibling);
++        try {
++            if (!statSync(sibling, { throwIfNoEntry: false })?.isFile())
++                continue;
++            const map = JSON.parse(readFileSync(`${dec.fileName}.map`, 'utf8'));
++            if (map.version === 3 &&
++                map.file === basename(dec.fileName) &&
++                typeof map.mappings === 'string' &&
++                Boolean(map.mappings) &&
++                Array.isArray(map.sources) &&
++                map.sources.length === 1 &&
++                typeof map.sources[0] === 'string' &&
++                (typeof map.sourceRoot === 'undefined' || typeof map.sourceRoot === 'string') &&
++                !(ABSOLUTE_URI_SCHEME_REGEX.test(map.sourceRoot ?? '') || ABSOLUTE_URI_SCHEME_REGEX.test(map.sources[0])))
++                src = program.getSourceFile(resolve(dirname(dec.fileName), map.sourceRoot ?? '', map.sources[0])) ?? src;
++        }
++        catch {
++            // Hand-authored declarations need no source map; keep only the exact adjacent runtime module.
++        }
++        if (!src || src.isDeclarationFile || src === dec)
++            continue;
++        const runtimeModule = checker.getSymbolAtLocation(src);
++        const decModule = checker.getSymbolAtLocation(dec);
++        if (!runtimeModule || !decModule)
++            continue;
++        const runtimeExports = new Map(checker.getExportsOfModule(runtimeModule).map(e => [e.name, canonical(checker, e)]));
++        for (const contract of checker.getExportsOfModule(decModule)) {
++            const implementation = runtimeExports.get(contract.name);
++            const contractSymbol = canonical(checker, contract);
++            if (!implementation || !symbols.has(implementation) || !contractSymbol || symbols.has(contractSymbol))
++                continue;
++            if (aliases.has(contractSymbol) && aliases.get(contractSymbol) !== implementation)
++                aliases.set(contractSymbol, null);
++            else
++                aliases.set(contractSymbol, implementation);
++        }
++    }
++    return aliases;
++}
+ /**
+  * Collects eligible declarations and all non-import references to their symbols.
+  *
+@@ -284,6 +346,7 @@ function collect(cfg, program, checker) {
+         visitCandidates(source);
+     }
+     const candidateSymbols = new Set(candidates.map(c => c.symbol));
++    const decAliases = decExportAliases(program, checker, candidateSymbols);
+     const refSrcs = program.getSourceFiles().filter(s => !s.isDeclarationFile && inSingleUseScope(cfg, s.fileName) && C_M_JS_JSX_TS_TSX_REGEX.test(s.fileName));
+     const requiredExports = new Map();
+     for (const src of refSrcs) {
+@@ -306,8 +369,11 @@ function collect(cfg, program, checker) {
+                         const exportSymbol = canonical(checker, checker
+                             .getExportsOfModule(moduleSymbol)
+                             .find(i => i.name === (el.propertyName && ts.isIdentifier(el.propertyName) ? el.propertyName.text : ts.isIdentifier(el.name) ? el.name.text : '')));
+-                        if (localSymbol && exportSymbol && candidateSymbols.has(exportSymbol))
+-                            requiredExports.set(localSymbol, exportSymbol);
++                        if (localSymbol && exportSymbol) {
++                            const implementation = candidateSymbols.has(exportSymbol) ? exportSymbol : decAliases.get(exportSymbol);
++                            if (implementation)
++                                requiredExports.set(localSymbol, implementation);
++                        }
+                     }
+                 }
+             }
+@@ -334,7 +400,7 @@ function collect(cfg, program, checker) {
+                 const symbol = canonical(checker, (ts.isShorthandPropertyAssignment(node.parent) ? checker.getShorthandAssignmentValueSymbol(node.parent) : undefined) ??
+                     checker.getSymbolAtLocation(node) ??
+                     (ts.isTypeQueryNode(node.parent) ? checker.getSymbolAtLocation(node.parent) : undefined));
+-                const candidateSymbol = symbol && (candidateSymbols.has(symbol) ? symbol : requiredExports.get(symbol));
++                const candidateSymbol = symbol && (candidateSymbols.has(symbol) ? symbol : (decAliases.get(symbol) ?? requiredExports.get(symbol)));
+                 if (!importUse && candidateSymbol) {
+                     if (!decByLocation.has(`${src.fileName}:${node.getStart(src)}`))
+                         refs.set(candidateSymbol, [...(refs.get(candidateSymbol) ?? []), { file: src.fileName, source: src, node }]);

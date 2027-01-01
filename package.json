@@ -132,7 +132,7 @@
 		"@eslint/js": "10.0.1",
 		"@playwright/test": "1.65.0",
 		"@terra-symposium/docs": "0.8.2",
-		"@terra-symposium/hygiene": "latest",
+		"@terra-symposium/hygiene": "3.0.2",
 		"@terra-symposium/skills": "latest",
 		"@types/node": "^26.6.11",
 		"@types/react": "^19.3.3",

@@ -91,9 +91,8 @@ test('alert dialog composition renders portal, overlay, sized content, and seman
 		'aria-describedby': 'confirm-copy',
 		children: 'Dialog body',
 	});
-	const contentProps = propsOf(content);
 	assert.equal(content.type, AlertDialogPortal);
-	const contentChildren = contentProps.children as React.ReactElement[];
+	const contentChildren = propsOf(content).children as React.ReactElement[];
 	assert.equal(contentChildren.length, 2);
 	const dialogSurface = propsOf(contentChildren[1]!);
 	assert.equal(dialogSurface['data-slot'], 'alert-dialog-content');

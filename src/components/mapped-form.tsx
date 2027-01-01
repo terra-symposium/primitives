@@ -25,7 +25,7 @@ import { FormProvider } from 'react-hook-form';
 // TYPES
 import type { ButtonVariant } from '../lib/types.js';
 import type { ChangeEvent } from 'react';
-import type { DefaultValues, FieldErrors, FieldPath, FieldValues, Resolver, SubmitErrorHandler, UseFormReturn } from 'react-hook-form';
+import type { DefaultValues, FieldErrors, FieldPath, FieldValues, SubmitErrorHandler, UseFormReturn } from 'react-hook-form';
 import type { FormLayout, MappedFormField, MappedFormFieldGroup, MappedFormFieldsData } from '../lib/types.js';
 import type { ReactNode } from 'react';
 
@@ -139,9 +139,12 @@ function actionErrMsg(err: unknown, fallback = 'The change could not be saved. P
 function fieldErrMsg(name: string, issue: unknown, fields: readonly MappedFormField[]): string {
 	const field = fields.find(i => 'name' in i && i.name === name);
 	const label = typeof field?.label === 'string' ? field.label : name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
-	const type = issue && typeof issue === 'object' && 'type' in issue && typeof issue.type === 'string' ? issue.type : '';
-	const msg = issue && typeof issue === 'object' && 'message' in issue && typeof issue.message === 'string' ? issue.message : '';
-	if (type === 'invalid_type' || /received undefined/i.test(msg)) return `${label} is required.`;
+	// Read both properties before matching so a required type never skips the message getter.
+	const issueText = {
+		type: issue && typeof issue === 'object' && 'type' in issue && typeof issue.type === 'string' ? issue.type : '',
+		message: issue && typeof issue === 'object' && 'message' in issue && typeof issue.message === 'string' ? issue.message : '',
+	};
+	if (issueText.type === 'invalid_type' || /received undefined/i.test(issueText.message)) return `${label} is required.`;
 	const minLength = field && 'minLength' in field ? field.minLength : undefined;
 	if (typeof minLength === 'number') return `Use at least ${minLength} characters for ${label.toLowerCase()}.`;
 	if (name.toLowerCase().includes('email')) return 'Enter a valid email address.';
@@ -161,60 +164,33 @@ function isGroupedFields(data: readonly MappedFormField[] | MappedFormFieldsData
 }
 
 /**
- * Connects controlled mapped values to form state and adds errors without changing field grouping.
+ * Connects one list of fields to form state while preserving custom controls.
  *
- * @param data - Mapped field config before form callbacks are attached.
+ * @param fields - Flat fields or the fields belonging to one group.
  * @param form - Current React Hook Form instance.
  *
- * @returns Mapped fields retaining group structure and exposing current validation and change callbacks.
+ * @returns Fields with their validation messages and change callbacks.
  */
-function withFieldErrs<TInput extends FieldValues>(data: readonly MappedFormField[] | MappedFormFieldsData, form: UseFormReturn<TInput>): readonly MappedFormField[] | MappedFormFieldsData {
-	const applyErrs = (fields: readonly MappedFormField[]) =>
-		fields.map(f => {
-			if (!('name' in f) || !f.name) return f;
-			const err = form.getFieldState(f.name as FieldPath<TInput>).error;
-			const withErr = err ? { ...f, error: err.message } : f;
-			if ('control' in f) return withErr;
-			const setVal = (val: unknown) => form.setValue(f.name as FieldPath<TInput>, val as never, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
-			if (f.type === 'input') {
-				if (f.onInputChange) {
-					return {
-						...withErr,
-						onInputChange: (e: ChangeEvent<HTMLInputElement>) => {
-							const val = e.currentTarget.value;
-							setVal(val);
-							f.onValueChange?.(val);
-							f.onInputChange?.(e);
-						},
-					} as MappedFormField;
-				}
-				if (f.onValueChange)
-					return {
-						...withErr,
-						onValueChange: (val: string) => {
-							setVal(val);
-							f.onValueChange?.(val);
-						},
-					} as MappedFormField;
-				return withErr;
+function withFieldErrs<TInput extends FieldValues>(fields: readonly MappedFormField[], form: UseFormReturn<TInput>): readonly MappedFormField[] {
+	return fields.map(f => {
+		if (!('name' in f) || !f.name) return f;
+		const err = form.getFieldState(f.name as FieldPath<TInput>).error;
+		const withErr = err ? { ...f, error: err.message } : f;
+		if ('control' in f) return withErr;
+		const setVal = (val: unknown) => form.setValue(f.name as FieldPath<TInput>, val as never, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+		if (f.type === 'input') {
+			if (f.onInputChange) {
+				return {
+					...withErr,
+					onInputChange: (e: ChangeEvent<HTMLInputElement>) => {
+						const val = e.currentTarget.value;
+						setVal(val);
+						f.onValueChange?.(val);
+						f.onInputChange?.(e);
+					},
+				} as MappedFormField;
 			}
-			if (f.type === 'textarea')
-				return {
-					...withErr,
-					onValueChange: (val: string) => {
-						setVal(val);
-						f.onValueChange?.(val);
-					},
-				} as MappedFormField;
-			if (f.type === 'slider')
-				return {
-					...withErr,
-					onValueChange: (val: number) => {
-						setVal(val);
-						f.onValueChange?.(val);
-					},
-				} as MappedFormField;
-			if (f.type === 'radio')
+			if (f.onValueChange)
 				return {
 					...withErr,
 					onValueChange: (val: string) => {
@@ -223,31 +199,33 @@ function withFieldErrs<TInput extends FieldValues>(data: readonly MappedFormFiel
 					},
 				} as MappedFormField;
 			return withErr;
-		});
-	return isGroupedFields(data) ? { ...data, groups: data.groups.map(g => ({ ...g, fields: applyErrs(g.fields) })) } : applyErrs(data);
-}
-
-/**
- * Adapts schema validation to the React Hook Form resolver contract.
- *
- * @param schema - Async schema parsing incoming field values.
- *
- * @returns Resolver returning typed values on success or nested form errors on failure.
- */
-function createResolver<TInput extends FieldValues>(schema: MappedFormSchema<TInput>): Resolver<TInput> {
-	return async vals => {
-		const result = await schema.safeParseAsync(vals);
-		if (result.success) return { values: result.data, errors: {} };
-		const errs: Record<string, unknown> = {};
-		for (const issue of result.error.issues) {
-			const path = issue.path.map(String);
-			const tgt = path.length ? path : ['root'];
-			let branch = errs;
-			for (const segment of tgt.slice(0, -1)) branch = (branch[segment] ??= {}) as Record<string, unknown>;
-			branch[tgt.at(-1)!] = { type: issue.code, message: issue.message };
 		}
-		return { values: {}, errors: errs as FieldErrors<TInput> };
-	};
+		if (f.type === 'textarea')
+			return {
+				...withErr,
+				onValueChange: (val: string) => {
+					setVal(val);
+					f.onValueChange?.(val);
+				},
+			} as MappedFormField;
+		if (f.type === 'slider')
+			return {
+				...withErr,
+				onValueChange: (val: number) => {
+					setVal(val);
+					f.onValueChange?.(val);
+				},
+			} as MappedFormField;
+		if (f.type === 'radio')
+			return {
+				...withErr,
+				onValueChange: (val: string) => {
+					setVal(val);
+					f.onValueChange?.(val);
+				},
+			} as MappedFormField;
+		return withErr;
+	});
 }
 
 /*//////////////////////////////////////////////////
@@ -326,12 +304,29 @@ export function MappedForm<TInput extends FieldValues, TResult = unknown>({
 	defaultValues?: DefaultValues<TInput>;
 	formRef?: React.Ref<HTMLFormElement>;
 }): React.JSX.Element {
-	const form = useForm<TInput, unknown, TInput>({ resolver: createResolver(schema), defaultValues: defaultVals, mode: 'onSubmit', reValidateMode: 'onChange' });
+	const form = useForm<TInput, unknown, TInput>({
+		resolver: async vals => {
+			const result = await schema.safeParseAsync(vals);
+			if (result.success) return { values: result.data, errors: {} };
+			const errs: Record<string, unknown> = {};
+			for (const issue of result.error.issues) {
+				const path = issue.path.map(String);
+				const tgt = path.length ? path : ['root'];
+				let branch = errs;
+				for (const segment of tgt.slice(0, -1)) branch = (branch[segment] ??= {}) as Record<string, unknown>;
+				branch[tgt.at(-1)!] = { type: issue.code, message: issue.message };
+			}
+			return { values: {}, errors: errs as FieldErrors<TInput> };
+		},
+		defaultValues: defaultVals,
+		mode: 'onSubmit',
+		reValidateMode: 'onChange',
+	});
 	const [err, setErr] = React.useState<string | null>(null);
 	const [success, setSuccess] = React.useState<string | null>(null);
-	const fields = typeof dataCfg === 'function' ? dataCfg(form) : (dataCfg ?? []);
+	let fields: readonly MappedFormField[] | MappedFormFieldsData = typeof dataCfg === 'function' ? dataCfg(form) : (dataCfg ?? []);
 	const flatFields = isGroupedFields(fields) ? fields.groups.flatMap(g => g.fields) : [...fields];
-	const fieldsWithErrs = withFieldErrs(fields, form);
+	fields = isGroupedFields(fields) ? { ...fields, groups: fields.groups.map(g => ({ ...g, fields: withFieldErrs(g.fields, form) })) } : withFieldErrs(fields, form);
 	const fieldErrs = Object.entries(form.formState.errors).map(([n, i]) => fieldErrMsg(n, i, flatFields));
 	return (
 		<FormProvider {...form}>
@@ -376,7 +371,7 @@ export function MappedForm<TInput extends FieldValues, TResult = unknown>({
 					{(hiddenFields ?? []).map(({ name: n, value: val }, i) => (
 						<MappedFormHiddenInput key={`${n}-${i}`} name={n} value={val} />
 					))}
-					<MappedFormFields data={fieldsWithErrs} layout={dataLayout} />
+					<MappedFormFields data={fields} layout={dataLayout} />
 					{typeof children === 'function' ? children(form) : children}
 					{submitCfg && (
 						<CardFooter className={submitCfg.footerClassName ?? 'justify-end'}>

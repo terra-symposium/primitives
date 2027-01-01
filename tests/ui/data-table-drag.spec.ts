@@ -44,8 +44,9 @@ async function expectInsertionEdge(row: import('@playwright/test').Locator, edge
 	const cells = await row.locator('td').all();
 	expect(cells).toHaveLength(2);
 	for (const cell of cells) {
-		const shadow = await cell.evaluate(element => getComputedStyle(element).boxShadow);
-		expect(shadow).toMatch(edge === 'before' ? /^rgb\(\d+, \d+, \d+\) 0px 4px 0px 0px inset$/u : /^rgb\(\d+, \d+, \d+\) 0px -4px 0px 0px inset$/u);
+		expect(await cell.evaluate(element => getComputedStyle(element).boxShadow)).toMatch(
+			edge === 'before' ? /^rgb\(\d+, \d+, \d+\) 0px 4px 0px 0px inset$/u : /^rgb\(\d+, \d+, \d+\) 0px -4px 0px 0px inset$/u,
+		);
 	}
 }
 

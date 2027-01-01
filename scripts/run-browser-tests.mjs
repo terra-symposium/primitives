@@ -15,40 +15,15 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseJUnit, writeReports } from './test-report.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const domain = process.argv[2] === 'ui' ? 'ui' : 'theme';
-const testDir = domain === 'ui' ? 'tests/ui' : 'tests/theme';
-const replaceFiles =
-	domain === 'ui'
-		? [
-				'tests/ui/calendar-focus.spec.ts',
-				'tests/ui/checkbox-form.spec.ts',
-				'tests/ui/carousel.spec.ts',
-				'tests/ui/combobox.spec.ts',
-				'tests/ui/empty.spec.ts',
-				'tests/ui/data-table-drag.spec.ts',
-				'tests/ui/configured-data-table.spec.ts',
-				'tests/ui/password-input.spec.ts',
-				'tests/ui/radio-group.spec.ts',
-				'tests/ui/form-select.spec.ts',
-				'tests/ui/mapped-form-labels.spec.ts',
-				'tests/ui/sonner.spec.ts',
-				'tests/ui/component-catalog.spec.ts',
-				'tests/ui/docs-data-table.spec.ts',
-				'tests/ui/docs-core-controls.spec.ts',
-				'tests/ui/docs-overlays.spec.ts',
-				'tests/ui/docs-layout-controls.spec.ts',
-				'tests/ui/docs-card-forms.spec.ts',
-			]
-		: ['tests/theme/variant-background.spec.ts'];
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'styling-browser-junit-'));
 const junit = path.join(temp, 'browser.xml');
 const browserOutput = path.join(temp, 'playwright');
 const screenshotPath = path.join(temp, 'variant-background-white.png');
 
 try {
-	const result = spawnSync('pnpm', ['exec', 'playwright', 'test', '--config', 'tests/theme/playwright.config.ts', testDir], {
-		cwd: root,
+	const result = spawnSync('pnpm', ['exec', 'playwright', 'test', '--config', 'tests/theme/playwright.config.ts', `tests/${domain}`], {
+		cwd: fileURLToPath(new URL('../', import.meta.url)),
 		stdio: 'inherit',
 		env: { ...process.env, STYLING_BROWSER_JUNIT_FILE: junit, STYLING_BROWSER_TESTS: 'true', STYLING_PLAYWRIGHT_OUTPUT_DIR: browserOutput },
 	});
@@ -60,7 +35,29 @@ try {
 			fs.copyFileSync(path.join(browserOutput, genScreenshot), screenshotPath);
 		}
 		await writeReports(records, undefined, {
-			replaceFiles,
+			replaceFiles:
+				domain === 'ui'
+					? [
+							'tests/ui/calendar-focus.spec.ts',
+							'tests/ui/checkbox-form.spec.ts',
+							'tests/ui/carousel.spec.ts',
+							'tests/ui/combobox.spec.ts',
+							'tests/ui/empty.spec.ts',
+							'tests/ui/data-table-drag.spec.ts',
+							'tests/ui/configured-data-table.spec.ts',
+							'tests/ui/password-input.spec.ts',
+							'tests/ui/radio-group.spec.ts',
+							'tests/ui/form-select.spec.ts',
+							'tests/ui/mapped-form-labels.spec.ts',
+							'tests/ui/sonner.spec.ts',
+							'tests/ui/component-catalog.spec.ts',
+							'tests/ui/docs-data-table.spec.ts',
+							'tests/ui/docs-core-controls.spec.ts',
+							'tests/ui/docs-overlays.spec.ts',
+							'tests/ui/docs-layout-controls.spec.ts',
+							'tests/ui/docs-card-forms.spec.ts',
+						]
+					: ['tests/theme/variant-background.spec.ts'],
 			...(domain === 'theme' && fs.existsSync(screenshotPath) ? { screenshotsByFile: { 'tests/theme/variant-background.spec.ts': screenshotPath } } : {}),
 			...(domain === 'theme' ? { removeFiles: ['tests/browser/variant-background.spec.ts'] } : {}),
 		});

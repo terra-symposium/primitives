@@ -76,15 +76,6 @@ test('dark mode falls back to light when no document exists', () => {
 test('applying numeric and grayscale hues updates CSS variables and dispatches changes', () => {
 	const root = { style: { cssText: '--hue: 1; --primary-1: stale;' }, classList: { contains: () => false } };
 	const events: { type: string; detail: unknown }[] = [];
-	const docStub = {
-		documentElement: root,
-		body: null,
-		querySelectorAll: () => [],
-		dispatchEvent: (e: { type: string; detail: unknown }) => {
-			events.push(e);
-			return true;
-		},
-	};
 	/**
 	 * Minimal custom-event fixture preserving the event type and supplied detail.
 	 */
@@ -99,7 +90,18 @@ test('applying numeric and grayscale hues updates CSS variables and dispatches c
 	}
 	const docDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	const eventDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent');
-	Object.defineProperty(globalThis, 'document', { configurable: true, value: docStub });
+	Object.defineProperty(globalThis, 'document', {
+		configurable: true,
+		value: {
+			documentElement: root,
+			body: null,
+			querySelectorAll: () => [],
+			dispatchEvent: (e: { type: string; detail: unknown }) => {
+				events.push(e);
+				return true;
+			},
+		},
+	});
 	Object.defineProperty(globalThis, 'CustomEvent', { configurable: true, value: EventStub });
 	try {
 		applyHue(180);

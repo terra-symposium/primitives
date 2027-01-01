@@ -394,8 +394,14 @@ for (const { slug, sourcePath } of entries) {
 await mkdir(join(root, 'dist/cache'), { recursive: true });
 // Cache the matching Docs reference payload locally; published consumers need no sibling checkout.
 const localDocsBlocks = join(root, '../docs/dist/cache/blocks-api.json');
-const installedDocsBlocks = resolve(fileURLToPath(import.meta.resolve('@terra-symposium/docs')), '../../../cache/blocks-api.json');
-await writeFile(join(root, 'dist/cache/docs-blocks-api.json'), await readFile(process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(localDocsBlocks) ? localDocsBlocks : installedDocsBlocks));
+await writeFile(
+	join(root, 'dist/cache/docs-blocks-api.json'),
+	await readFile(
+		process.env.STYLING_DOCS_SOURCE !== 'published' && existsSync(localDocsBlocks)
+			? localDocsBlocks
+			: resolve(fileURLToPath(import.meta.resolve('@terra-symposium/docs')), '../../../cache/blocks-api.json'),
+	),
+);
 // hygiene-ignore single-use -- Keep the slugType serialization stage materialized once before assembling the generated component reference cache.
 const slugType = Object.keys(cache)
 	.map(
