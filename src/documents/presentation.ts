@@ -382,7 +382,7 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 			const saturated = saturatedLayouts.has(name);
 			const bg = isDark ? palette.dark : saturated ? palette.accent : palette.paper;
 			const foreground = isDark ? palette.darkText : saturated ? saturatedText : palette.text;
-			const brandMark = isDark || (saturated && saturatedText === palette.paper) ? palette.darkText : palette.text;
+			const brandMark = isDark ? palette.darkText : saturated ? saturatedText : palette.text;
 			const customMark = isDark ? variantBrand.logoOnDark : variantBrand.logo;
 			const masterObjects: Record<string, unknown>[] = [
 				...(isDark || saturated
@@ -411,7 +411,7 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 										y: 7.02,
 										w: 2.18,
 										h: 0.3,
-										altText: 'Presentation footer logo',
+										altText: variantBrand.logoAlt,
 									},
 								},
 							]),
@@ -958,7 +958,7 @@ export function createPresentationTemplate(opts: PresentationTemplateOptions = {
 	{
 		const a = slide('Cover', opts.title ?? 'Community workshop pilot', opts.subtitle ?? 'An illustrative story from need to decision.');
 		text(a, 'ILLUSTRATIVE DATA  /  TERRA SYMPOSIUM', inset, 4.47, 7.2, 0.38, 11, saturatedText, { charSpacing: 1.2 });
-		text(a, 'Four sessions.\nOne testable idea.\nA clear next step.', 8.86, 2.08, 3.3, 2.5, 24, palette.text, { breakLine: true });
+		text(a, 'Four sessions.\nOne testable idea.\nA clear next step.', 8.86, 2.08, 3.3, 2.5, 24, saturatedText, { breakLine: true });
 	}
 	{
 		const a = slide('Homepage', 'Questions become practice', 'A workshop turns philosophical inquiry into shared work.');

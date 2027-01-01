@@ -55,7 +55,7 @@ const deck = createPresentationTemplate({
 });
 ```
 
-Omit `hue` for a new random hue in the same range used by the Terra website; use `hue: null` for grayscale or a number for a stable palette. The package follows the website's scale mapping: primary comes from the selected hue, while secondary and gray come from the inverted hue. Presentation and spreadsheet fills use generated scale roles; Word pages keep a clean white page with hue-generated heading and text colors. Use `logo: false` to remove the Terra wordmark, or pass an image path to use a consumer's own logo. `logoOnDark` supplies an alternate image for a dark slide background. Color and font overrides apply only to that generated file; the package defaults stay Terra-branded.
+Omit `hue` for a new random hue in the same range used by the Terra website; use `hue: null` for grayscale or a number for a stable palette. The package follows the website's scale mapping: primary comes from the selected hue, while secondary and gray come from the inverted hue. Presentation and spreadsheet fills use generated scale roles; Word pages keep a clean white page with hue-generated heading and text colors. Use `logo: false` to remove the Terra wordmark, or pass an image path to use a consumer's own logo. Set `logoAlt` to describe that image for screen readers in Word and PowerPoint files. ExcelJS does not expose image alternative text in its workbook model. `logoOnDark` supplies an alternate image for a dark slide background. Color and font overrides apply only to that generated file; the package defaults stay Terra-branded.
 
 ### Edit a generated template
 

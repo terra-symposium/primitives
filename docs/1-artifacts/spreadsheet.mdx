@@ -32,6 +32,8 @@ const workbook = createSpreadsheetTemplate({ title: 'Project plan' });
 await workbook.xlsx.writeFile('project-plan.xlsx');
 ```
 
+ExcelJS does not expose image alternative text in its workbook model. When a workbook must be fully accessible, use the text wordmark or omit the image logo.
+
 ## Preview
 
 The workbook separates editable work items from calculated totals:

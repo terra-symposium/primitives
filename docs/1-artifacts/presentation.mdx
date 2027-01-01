@@ -64,6 +64,8 @@ const template = createPresentationTemplate({
 await template.writeFile({ fileName: 'presentation-starter.pptx' });
 ```
 
+For a consumer logo, pass `brand.logo` as a local image path and set `brand.logoAlt` to a short description. The generated presentation embeds that description for screen readers.
+
 ## Preview
 
 The demo follows a four-session workshop pilot from need to decision. Its fixed hue keeps the examples consistent; omit `hue` for a fresh palette.

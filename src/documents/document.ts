@@ -15,7 +15,24 @@ import { readFileSync } from 'node:fs';
 
 // COMPONENTS
 import JSZip from 'jszip';
-import { AlignmentType, BorderStyle, Document, HeadingLevel, ImageRun, LevelFormat, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlignTable, WidthType } from 'docx';
+import {
+	AlignmentType,
+	BorderStyle,
+	Document,
+	HeadingLevel,
+	ImageRun,
+	LevelFormat,
+	Packer,
+	Paragraph,
+	ShadingType,
+	Table,
+	TableCell,
+	TableRow,
+	TabStopType,
+	TextRun,
+	VerticalAlignTable,
+	WidthType,
+} from 'docx';
 
 // TYPES
 import type { TerraDocumentBrandOptions } from './theme.js';
@@ -183,15 +200,21 @@ export function createWordTemplate(opts: WordTemplateOptions = {}): Document {
 
 	// @terra-test-source styling.documents.word.table-total
 	/**
-	 * Creates a bold total row label or amount.
+	 * Creates a bold invoice summary row with a right-aligned amount.
 	 *
-	 * @param val - Total label or amount.
-	 * @param align - Optional right alignment for the amount.
+	 * @param label - Summary label.
+	 * @param amount - Summary amount.
+	 * @param grandTotal - Whether to separate the final amount with a top rule.
 	 *
-	 * @return A bold total paragraph.
+	 * @return A bold, tab-aligned summary paragraph.
 	 */
-	function tableTotal(val: string, align?: 'right') {
-		return new Paragraph({ style: 'TableTotal', alignment: align === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT, children: [runText(val, { bold: true })] });
+	function tableTotal(label: string, amount: string, grandTotal = false) {
+		return new Paragraph({
+			style: 'TableTotal',
+			border: grandTotal ? { top: sectionRule } : undefined,
+			tabStops: [{ type: TabStopType.RIGHT, position: 9706 }],
+			children: [runText(label, { bold: true }), new TextRun({ text: '\t' }), runText(amount, { bold: true })],
+		});
 	}
 	const serviceRows: TableRow[] = [];
 	const serviceItems = [
@@ -227,7 +250,18 @@ export function createWordTemplate(opts: WordTemplateOptions = {}): Document {
 		);
 	else if (brand.logo) {
 		children.push(
-			new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { after: 130 }, children: [new ImageRun({ data: readFileSync(brand.logo), type: 'png', transformation: { width: 160, height: 26 } })] }),
+			new Paragraph({
+				alignment: AlignmentType.RIGHT,
+				spacing: { after: 130 },
+				children: [
+					new ImageRun({
+						data: readFileSync(brand.logo),
+						type: 'png',
+						transformation: { width: 160, height: 26 },
+						altText: { title: brand.logoAlt, description: brand.logoAlt },
+					}),
+				],
+			}),
 			paragraph('ABN  [Business number]', 'SupplierInfo', AlignmentType.RIGHT),
 			paragraph('[Email address]', 'SupplierInfo', AlignmentType.RIGHT),
 		);
@@ -245,9 +279,15 @@ export function createWordTemplate(opts: WordTemplateOptions = {}): Document {
 		makeTable(
 			[
 				new TableRow({
+					tableHeader: true,
+					cantSplit: true,
+					children: [cell([paragraph('Bill to', 'CardLabel')], 5600, { fill: c.primarySoft }), cell([paragraph('Service description', 'CardLabel')], 4106, { fill: c.primarySoft })],
+				}),
+				new TableRow({
+					cantSplit: true,
 					children: [
-						cell([paragraph('Bill to', 'CardLabel'), paragraph('[Recipient name and role]', 'CardBody'), paragraph('[Organisation and postal address]', 'CardBody')], 5600, { fill: c.primarySoft }),
-						cell([paragraph('Service description', 'CardLabel'), paragraph('[Workshop, service or project]', 'CardBody'), paragraph('Due date  [Due date]', 'CardBody')], 4106, {
+						cell([paragraph('[Recipient name and role]', 'CardBody'), paragraph('[Organisation and postal address]', 'CardBody')], 5600, { fill: c.primarySoft }),
+						cell([paragraph('[Workshop, service or project]', 'CardBody'), paragraph('Due date  [Due date]', 'CardBody')], 4106, {
 							fill: c.primarySoft,
 						}),
 					],
@@ -271,10 +311,8 @@ export function createWordTemplate(opts: WordTemplateOptions = {}): Document {
 			],
 			[5100, 1800, 900, 1906],
 		),
-		makeTable(
-			[new TableRow({ children: [cell([tableTotal('Total due')], 7700, { borders: { top: sectionRule } }), cell([tableTotal('[Total]', 'right')], 2006, { borders: { top: sectionRule } })] })],
-			[7700, 2006],
-		),
+		tableTotal('Subtotal', '[Subtotal]'),
+		tableTotal('Total due', '[Total]', true),
 		heading('Payment details', 2),
 		heading('Bank transfer', 3),
 		paragraph('Account name  [Account name]     BSB  [BSB]     Account number  [Account number]', 'Payment'),
@@ -331,10 +369,13 @@ export function createWordTemplate(opts: WordTemplateOptions = {}): Document {
 			makeTable(
 				[
 					new TableRow({
-						children: [
-							cell([paragraph('Reference', 'CardLabel'), paragraph('[Project code]', 'CardBody')], 4853, { fill: c.primarySoft }),
-							cell([paragraph('Contact', 'CardLabel'), paragraph('[Name and email]', 'CardBody')], 4853, { fill: c.primarySoft }),
-						],
+						tableHeader: true,
+						cantSplit: true,
+						children: [cell([paragraph('Reference', 'CardLabel')], 4853, { fill: c.primarySoft }), cell([paragraph('Contact', 'CardLabel')], 4853, { fill: c.primarySoft })],
+					}),
+					new TableRow({
+						cantSplit: true,
+						children: [cell([paragraph('[Project code]', 'CardBody')], 4853, { fill: c.primarySoft }), cell([paragraph('[Name and email]', 'CardBody')], 4853, { fill: c.primarySoft })],
 					}),
 				],
 				[4853, 4853],

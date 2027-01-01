@@ -56,6 +56,10 @@ export type TerraDocumentBrandOptions = {
 	 */
 	logo?: false | string;
 	/**
+	 * Alternative text for a supplied consumer logo in formats that support image descriptions.
+	 */
+	logoAlt?: string;
+	/**
 	 * Optional alternate logo for saturated backgrounds.
 	 */
 	logoOnDark?: false | string;
@@ -72,6 +76,7 @@ export type TerraDocumentBrandOptions = {
  */
 export type TerraDocumentBrand = {
 	logo: false | string;
+	logoAlt?: string;
 	logoOnDark: false | string;
 	hue: number | null;
 	colors: DocumentColors;
@@ -126,7 +131,7 @@ BRAND PALETTE
  *
  * @returns A resolved brand with generated scales and merged public color roles.
  */
-export function createDocumentBrand(opts: TerraDocumentBrandOptions = {}): TerraDocumentBrand {
+export function createDocumentBrand(opts: TerraDocumentBrandOptions = {}): Omit<TerraDocumentBrand, 'logoAlt'> & { logoAlt: string } {
 	const hue = opts.hue === undefined ? Math.random() * 300 : opts.hue;
 	const logo = opts.logo === false ? false : (opts.logo ?? 'terra-wordmark');
 	// hygiene-ignore single-use -- Read the dark-logo option before random palette generation so option getter order stays unchanged.
@@ -169,6 +174,7 @@ export function createDocumentBrand(opts: TerraDocumentBrandOptions = {}): Terra
 	if (overrides.primarySoft && !overrides.accentSoft) mergedColors.accentSoft = overrides.primarySoft;
 	return {
 		logo,
+		logoAlt: opts.logoAlt ?? 'Organization logo',
 		logoOnDark,
 		hue,
 		colors: mergedColors,

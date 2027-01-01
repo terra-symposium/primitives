@@ -24,6 +24,9 @@ import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { Packer } from 'docx';
 
+// TYPES
+import type { TerraDocumentBrand } from '../../src/documents/theme.ts';
+
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
@@ -93,15 +96,17 @@ test.describe('PowerPoint template package conversion', () => {
 
 // @terra-test-id styling.documents.theme.create-brand
 test('document brand resolves deterministic hue and overrides', () => {
-	const brand = createDocumentBrand({ hue: 210, logo: false, colors: { primary: '#123456' }, fonts: { body: 'Test Sans' } });
+	const brand = createDocumentBrand({ hue: 210, logo: false, logoAlt: 'Northwind wordmark', colors: { primary: '#123456' }, fonts: { body: 'Test Sans' } });
 	assert.equal(brand.hue, 210);
 	assert.equal(brand.logo, false);
+	assert.equal(brand.logoAlt, 'Northwind wordmark');
 	assert.equal(brand.logoOnDark, false);
 	assert.equal(brand.colors.primary, '#123456');
 	assert.equal(brand.fonts.body, 'Test Sans');
 	assert.equal(brand.fonts.display, 'Avara');
 	assert.equal(brand.colors.accent, '#123456');
 	assert.equal(brand.colors.primaryStrong, brand.colors.accentStrong);
+	assert.equal(createDocumentBrand({ hue: 210, logo: false }).logoAlt, 'Organization logo');
 
 	const legacy = createDocumentBrand({ hue: null, colors: { accent: '#abcdef', accentStrong: '#fedcba' } });
 	assert.equal(legacy.colors.primary, '#abcdef');
@@ -190,6 +195,49 @@ test('presentation template produces a readable Office package with configurable
 	}
 });
 
+test('presentation cover supporting text uses the saturated background foreground', async () => {
+	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-pptx-contrast-'));
+	try {
+		const file = path.join(dir, 'deck.pptx');
+		await createPresentationTemplate({ brand: { hue: 200 } }).writeFile({ fileName: file });
+		const zip = await JSZip.loadAsync(await readFile(file));
+		assert.ok(zip.file('ppt/presentation.xml'));
+		const cover = (await zip.file('ppt/slides/slide1.xml')?.async('string')) ?? '';
+		assert.ok(cover.includes('Four sessions.'));
+		assert.match(cover, /<a:rPr[^>]*><a:solidFill><a:srgbClr val="F9FEFE"\/>.*?<\/a:rPr><a:t>Four sessions\./su);
+		const master = (await zip.file('ppt/slideLayouts/slideLayout2.xml')?.async('string')) ?? '';
+		assert.ok(master.includes('terra symposium'));
+		assert.match(master, /<a:rPr[^>]*><a:solidFill><a:srgbClr val="F9FEFE"\/>.*?<\/a:rPr><a:t>terra symposium<\/a:t>/su);
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
+});
+
+test('consumer logo descriptions are retained in Word and PowerPoint output', async () => {
+	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-logo-alt-'));
+	try {
+		const logoPath = path.join(dir, 'synthetic-logo.png');
+		await writeFile(logoPath, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK0sAAAAASUVORK5CYII=', 'base64'));
+		const wordPath = path.join(dir, 'logo.docx');
+		await writeWordTemplate(wordPath, { brand: { logo: logoPath, logoAlt: 'Synthetic Northwind mark' } });
+		assert.match((await (await JSZip.loadAsync(await readFile(wordPath))).file('word/document.xml')?.async('string')) ?? '', /descr="Synthetic Northwind mark"/u);
+
+		const deckPath = path.join(dir, 'logo.pptx');
+		await createPresentationTemplate({ showcase: false, brand: { logo: logoPath, logoAlt: 'Synthetic Northwind mark' } }).writeFile({ fileName: deckPath });
+		assert.ok(
+			(
+				await Promise.all(
+					Object.values((await JSZip.loadAsync(await readFile(deckPath))).files)
+						.filter(file => file.name.startsWith('ppt/') && file.name.endsWith('.xml'))
+						.map(file => file.async('string')),
+				)
+			).some(part => part.includes('descr="Synthetic Northwind mark"')),
+		);
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
+});
+
 test('presentation edits replace slide text, preserve the package, and reject unmatched text', async () => {
 	const dir = await mkdtemp(path.join(os.tmpdir(), 'styling-pptx-edit-'));
 	try {
@@ -213,7 +261,17 @@ test('presentation branding and scoped OOXML replacement update only selected pa
 		const output = path.join(dir, 'edited.pptx');
 		await createPresentationTemplate({ showcase: false, title: 'Source deck', brand: { hue: 190, logo: false } }).writeFile({ fileName: src });
 		const brand = createDocumentBrand({ hue: 240, logo: false });
-		await applyPresentationBrand(src, brand);
+		const legacyBrand: TerraDocumentBrand = {
+			logo: brand.logo,
+			logoOnDark: brand.logoOnDark,
+			hue: brand.hue,
+			colors: brand.colors,
+			scales: brand.scales,
+			fonts: brand.fonts,
+		};
+		assert.equal(legacyBrand.logo, false);
+		assert.equal('logoAlt' in legacyBrand, false);
+		await applyPresentationBrand(src, legacyBrand);
 		// hygiene-ignore single-use -- Keep the rebranded archive readable for several focused package assertions.
 		const branded = await JSZip.loadAsync(await readFile(src));
 		// hygiene-ignore single-use -- Name the theme XML boundary so the branding assertion stays scoped to that part.
@@ -246,12 +304,17 @@ test('Word templates write and edit exact text while retaining the DOCX package'
 	try {
 		const src = path.join(dir, 'source.docx');
 		const output = path.join(dir, 'nested', 'edited.docx');
-		const inMemory = await JSZip.loadAsync(await Packer.toBuffer(createWordTemplate({ title: 'Quarterly update', brand: { hue: 200, logo: false } })));
+		const inMemory = await JSZip.loadAsync(await Packer.toBuffer(createWordTemplate({ title: 'Quarterly update', showcase: true, brand: { hue: 200, logo: false } })));
 		assert.ok(inMemory.file('word/document.xml'));
 		const starterXml = (await inMemory.file('word/document.xml')?.async('string')) ?? '';
 		assert.match(starterXml, /Quarterly update/u);
 		assert.match(starterXml, /<w:tbl>/u);
 		assert.match(starterXml, /<w:shd/u);
+		const tables = [...starterXml.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/gu)].map(([table]) => table);
+		assert.equal(tables.length, 4);
+		assert.equal((starterXml.match(/<w:tblHeader\b/gu) ?? []).length, 4);
+		assert.ok(tables.every(table => !table.includes('Total due')));
+		assert.match(starterXml, /<w:tabs><w:tab w:val="right" w:pos="9706"\/><\/w:tabs>/u);
 		assert.match(starterXml, /Total due/u);
 		await writeWordTemplate(src, { title: 'Quarterly update', brand: { hue: 200, logo: false } });
 		await editWordTemplate(src, output, { 'Quarterly update': 'Reviewed & <approved>' });
