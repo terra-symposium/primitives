@@ -102,7 +102,7 @@ function AlertDialogContent({
 				data-slot='alert-dialog-content'
 				data-size={size}
 				className={cn(
-					'group/alert-dialog-content fixed inset-0 z-[120] grid h-max w-full gap-4 rounded-xl p-4 ring-1 duration-100 outline-none',
+					'not-prose group/alert-dialog-content fixed inset-0 z-[120] grid h-max w-full gap-4 rounded-xl p-4 ring-1 duration-100 outline-none',
 					OVERLAY_SURFACE_VARIANTS(),
 					OVERLAY_MOTION_VARIANTS(),
 					(

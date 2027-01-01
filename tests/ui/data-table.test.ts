@@ -37,8 +37,9 @@ test('data table maps columns, missing values, custom renderers, detail rows, an
 	);
 
 	assert.strictEqual(DataTable, DataTableContent, 'the public component alias preserves the tested renderer');
+	assert.match(markup, /<table[^>]*class="[^"]*table-fixed/u, 'table content uses constrained columns so cell text can truncate');
 	assert.match(markup, /<th[^>]*>Student<\/th>/u);
-	assert.match(markup, /<th[^>]*scope="row"[^>]*><span[^>]*title="Ada">Ada<\/span><\/th>/u);
+	assert.match(markup, /<th[^>]*scope="row"[^>]*class="[^"]*max-w-0 overflow-hidden[^"]*"[^>]*><span[^>]*max-w-full truncate[^>]*title="Ada">Ada<\/span><\/th>/u);
 	assert.match(markup, /title="—">—<\/span>/u, 'null values use the visible missing-value marker');
 	assert.match(markup, /title="0">0<\/span>/u, 'custom renderers receive the row index');
 	assert.match(markup, /class="[^"]*opacity-60[^"]*student-row/u);

@@ -140,7 +140,7 @@ function renderDialogContent(
 				ref={ref}
 				className={cn(
 					// positioning
-					'fixed inset-0 z-[100] flex h-max max-h-[calc(100%-1rem)] flex-col gap-4 gap-y-2 space-y-2 !overflow-visible rounded-lg border p-6 shadow-lg print:hidden',
+					'not-prose fixed inset-0 z-[100] flex h-max max-h-[calc(100%-1rem)] flex-col gap-4 gap-y-2 space-y-2 !overflow-visible rounded-lg border p-6 shadow-lg print:hidden',
 					OVERLAY_MOTION_VARIANTS(),
 					'duration-150 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.98]',
 					SURFACE_VARIANTS({ variant }),

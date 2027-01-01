@@ -576,7 +576,7 @@ export function ConfiguredDataTable<Row extends object>({
 			</div>
 		);
 	return (
-		<Card variant='gray-tonal' size='sm'>
+		<Card className='not-prose [&_:where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,hr,pre,img,video)]:m-0' variant='gray-tonal' size='sm'>
 			<CardHeader>
 				<CardTitle>{title}</CardTitle>
 				{description && <CardDescription>{description}</CardDescription>}
