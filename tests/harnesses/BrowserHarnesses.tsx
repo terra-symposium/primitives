@@ -21,7 +21,7 @@ import { Empty } from '../../src/components/ui/empty.js';
 import { FormSelect, FormSelectOpts } from '../../src/components/ui/form-select.js';
 import { PasswordInput } from '../../src/components/ui/password-input.js';
 import { Combobox } from '../../src/components/ui/combobox.js';
-import { RadioGroup, RadioGroupItem } from '../../src/components/ui/radio-group.js';
+import RadioGroupHarness from './RadioGroupHarness.js';
 import { DataTableContent } from '../../src/components/data-table.js';
 import { ConfiguredDataTable } from '../../src/components/configured-data-table.js';
 
@@ -52,11 +52,10 @@ function Output({ name, value: val }: { name: string; value: string }) {
 export function CheckboxHarness() {
 	const form = useForm({ defaultValues: { terms: undefined as boolean | undefined } });
 	const [callback, setCallback] = React.useState('none');
-	const val = form.watch('terms');
 	return (
 		<Form {...form}>
 			<Checkbox name='terms' defaultChecked aria-label='Accept the terms' onCheckedChange={() => setCallback(`${form.getValues('terms')}:${String(form.formState.isDirty)}`)} />
-			<Output name='form-value' value={String(val)} />
+			<Output name='form-value' value={String(form.watch('terms'))} />
 			<Output name='form-dirty' value={String(form.formState.isDirty)} />
 			<Output name='form-touched' value={String(form.formState.touchedFields.terms ?? false)} />
 			<Output name='callback' value={callback} />
@@ -85,25 +84,27 @@ export function CarouselHarness() {
 	const [selected, setSelected] = React.useState(0);
 	const [removedSelect, setRemovedSelect] = React.useState(0);
 	const [removedReInit, setRemovedReInit] = React.useState(0);
-	const onApi = React.useCallback(
-		(next: CarouselApi) => {
-			if (!next || next === api) return;
-			const originalOff = next.off.bind(next);
-			next.off = ((event: Parameters<NonNullable<CarouselApi>['off']>[0], listener: Parameters<NonNullable<CarouselApi>['off']>[1]) => {
-				if (event === 'select') setRemovedSelect(n => n + 1);
-				if (event === 'reInit') setRemovedReInit(n => n + 1);
-				return originalOff(event, listener);
-			}) as NonNullable<CarouselApi>['off'];
-			next.on('select', () => setSelected(next.selectedScrollSnap()));
-			setApi(next);
-		},
-		[api],
-	);
+	React.useEffect(() => {
+		if (!api) return;
+		const originalOff = api.off;
+		const trackSelection = () => setSelected(api.selectedScrollSnap());
+		api.off = (event, listener) => {
+			if (event === 'select') setRemovedSelect(n => n + 1);
+			if (event === 'reInit') setRemovedReInit(n => n + 1);
+			return originalOff.call(api, event, listener);
+		};
+		api.on('select', trackSelection);
+		return () => {
+			// Restore the original method before removing the harness's own listener.
+			api.off = originalOff;
+			api.off('select', trackSelection);
+		};
+	}, [api]);
 	return (
 		<>
 			{mounted && (
 				<div style={{ padding: '32px 64px 0' }}>
-					<Carousel setApi={onApi} opts={{ align: 'start' }} aria-label='Story carousel' style={{ width: 600, maxWidth: '100%' }}>
+					<Carousel setApi={setApi} opts={{ align: 'start' }} aria-label='Story carousel' style={{ width: 600, maxWidth: '100%' }}>
 						<CarouselContent>
 							{[0, 1, 2].map(n => (
 								<CarouselItem key={n}>Slide {n + 1}</CarouselItem>
@@ -202,7 +203,6 @@ export function DataTableHarness() {
 export function FormSelectHarness() {
 	const form = useForm({ defaultValues: { delivery: 'email' } });
 	const [callback, setCallback] = React.useState('none');
-	const val = form.watch('delivery');
 	return (
 		<Form {...form}>
 			<FormSelect
@@ -225,7 +225,7 @@ export function FormSelectHarness() {
 					]}
 				/>
 			</FormSelect>
-			<Output name='form-value' value={val} />
+			<Output name='form-value' value={form.watch('delivery')} />
 			<Output name='form-dirty' value={String(form.formState.isDirty)} />
 			<Output name='form-touched' value={String(form.formState.touchedFields.delivery ?? false)} />
 			<Output name='callback' value={callback} />
@@ -284,21 +284,7 @@ export function ComboboxHarness() {
  * @return The interactive browser harness.
  */
 export function RadioHarness() {
-	const form = useForm({ defaultValues: { delivery: 'email' } });
-	const [callback, setCallback] = React.useState('none');
-	const val = form.watch('delivery');
-	return (
-		<Form {...form}>
-			<RadioGroup name='delivery' defaultValue='email' aria-label='Delivery method' onValueChange={next => setCallback(`${form.getValues('delivery')}:${next}`)}>
-				<RadioGroupItem value='email' aria-label='Email' />
-				<RadioGroupItem value='post' aria-label='Post' />
-			</RadioGroup>
-			<Output name='form-value' value={val} />
-			<Output name='form-dirty' value={String(form.formState.isDirty)} />
-			<Output name='form-touched' value={String(form.formState.touchedFields.delivery ?? false)} />
-			<Output name='callback' value={callback} />
-		</Form>
-	);
+	return <RadioGroupHarness />;
 }
 
 /**

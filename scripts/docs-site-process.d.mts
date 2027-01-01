@@ -18,11 +18,11 @@ API
  * Resolves the exact renderer shared by the Docs runner and browser tests.
  *
  * @param projectRoot - Consumer repository root.
- * @param source - Optional explicit renderer source.
+ * @param src - Optional explicit renderer source.
  *
  * @returns Selected package directory and installed-package flag.
  */
-export function resolveDocsRenderer(projectRoot: string, source?: string): { root: string; published: boolean };
+export function resolveDocsRenderer(projectRoot: string, src?: string): { root: string; published: boolean };
 
 /**
  * Launches a synchronous Docs child command.
@@ -37,7 +37,7 @@ export function resolveDocsRenderer(projectRoot: string, source?: string): { roo
 export function run(
 	cmd: string,
 	args: string[],
-	dependencies?: { spawnSync?: (cmd: string, args: string[], options: SpawnSyncOptions) => SpawnSyncReturns<Buffer>; cwd?: string; env?: NodeJS.ProcessEnv; exit?: (code: number) => void },
+	dependencies?: { spawnSync?: (cmd: string, args: string[], opts: SpawnSyncOptions) => SpawnSyncReturns<Buffer>; cwd?: string; env?: NodeJS.ProcessEnv; exit?: (code: number) => void },
 	overrides?: SpawnSyncOptions,
 ): SpawnSyncReturns<Buffer>;
 

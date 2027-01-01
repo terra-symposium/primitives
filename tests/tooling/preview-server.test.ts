@@ -18,23 +18,6 @@ import path from 'node:path';
 import test from 'node:test';
 
 const root = process.cwd();
-const script = path.join(root, 'scripts/serve-docs-preview.mjs');
-
-/**
- * Acquires an available loopback port and releases the temporary listener.
- *
- * @returns Port selected by the operating system.
- */
-async function unusedPort() {
-	const server = createServer();
-	server.listen(0, '127.0.0.1');
-	await once(server, 'listening');
-	const address = server.address();
-	assert(address && typeof address === 'object');
-	const { port } = address;
-	await new Promise<void>((res, reject) => server.close(err => (err ? reject(err) : res())));
-	return port;
-}
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -49,8 +32,15 @@ test('preview server streams built files, handles HEAD and invalid paths, and re
 	await mkdir(output, { recursive: true });
 	await writeFile(path.join(output, 'index.html'), '<html><body>fixture page</body></html>');
 	await writeFile(path.join(output, '404.html'), '<html><body>404 fixture</body></html>');
-	const port = await unusedPort();
-	const child = spawn(process.execPath, [script, String(port)], { cwd: root, env: { ...process.env, DOCS_OUT: output }, stdio: ['ignore', 'pipe', 'pipe'] });
+	const server = createServer();
+	server.listen(0, '127.0.0.1');
+	await once(server, 'listening');
+	const address = server.address();
+	assert(address && typeof address === 'object');
+	const { port } = address;
+	await new Promise<void>((res, reject) => server.close(err => (err ? reject(err) : res())));
+
+	const child = spawn(process.execPath, [path.join(root, 'scripts/serve-docs-preview.mjs'), String(port)], { cwd: root, env: { ...process.env, DOCS_OUT: output }, stdio: ['ignore', 'pipe', 'pipe'] });
 	let stdout = '';
 	let stderr = '';
 	child.stdout.setEncoding('utf8').on('data', chunk => (stdout += chunk));

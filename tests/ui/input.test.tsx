@@ -123,52 +123,51 @@ test('Input normalizes registered values and forwards form refs, events, and cle
 		},
 	};
 
-	function CaptureInputs(): React.JSX.Element {
-		for (const [name, props] of Object.entries(propsByName)) {
-			const ref =
-				name === 'quantity'
-					? forwardedRef
-					: name === 'metadata'
-						? (element: HTMLInputElement | null) => {
-								fnRefVals.push(element);
-							}
-						: null;
-			const element = renderInput(props, ref);
-			if (element.type === 'input')
-				registrations.set(name, {
-					...registrations.get(name),
-					element: element as React.ReactElement<React.ComponentProps<'input'>, 'input'>,
-				});
-			if (name === 'clearable') registrations.set(name, { ...registrations.get(name), element: element as React.ReactElement<React.ComponentProps<'input'>> });
-		}
-		return React.createElement(React.Fragment);
-	}
-
-	function WithForm(): React.JSX.Element {
-		const methods = useForm();
-		const originalRegister = methods.register.bind(methods);
-		methods.register = ((name, opts) => {
-			const registration = originalRegister(name, opts);
-			registrations.set(String(name), { options: opts });
-			return {
-				...registration,
-				ref: element => {
-					events.push(`${String(name)}:form-ref:${element ? 'mount' : 'unmount'}`);
-				},
-				onChange: async () => {
-					events.push(`${String(name)}:form-change`);
-				},
-				onBlur: async () => {
-					events.push(`${String(name)}:form-blur`);
-				},
-			};
-		}) as typeof methods.register;
-		methods.setValue = ((...args: unknown[]) => setValCalls.push(args)) as typeof methods.setValue;
-		return React.createElement(Form, { ...methods, children: React.createElement(CaptureInputs) });
-	}
-
-	renderToStaticMarkup(React.createElement(WithForm));
-
+	renderToStaticMarkup(
+		React.createElement(function WithForm(): React.JSX.Element {
+			const methods = useForm();
+			return React.createElement(Form, {
+				...methods,
+				register: ((name, opts) => {
+					registrations.set(String(name), { options: opts });
+					return {
+						...methods.register(name, opts),
+						ref: element => {
+							events.push(`${String(name)}:form-ref:${element ? 'mount' : 'unmount'}`);
+						},
+						onChange: async () => {
+							events.push(`${String(name)}:form-change`);
+						},
+						onBlur: async () => {
+							events.push(`${String(name)}:form-blur`);
+						},
+					};
+				}) as typeof methods.register,
+				setValue: ((...args: unknown[]) => setValCalls.push(args)) as typeof methods.setValue,
+				children: React.createElement(function CaptureInputs(): React.JSX.Element {
+					for (const [name, props] of Object.entries(propsByName)) {
+						const element = renderInput(
+							props,
+							name === 'quantity'
+								? forwardedRef
+								: name === 'metadata'
+									? (element: HTMLInputElement | null) => {
+											fnRefVals.push(element);
+										}
+									: null,
+						);
+						if (element.type === 'input')
+							registrations.set(name, {
+								...registrations.get(name),
+								element: element as React.ReactElement<React.ComponentProps<'input'>, 'input'>,
+							});
+						if (name === 'clearable') registrations.set(name, { ...registrations.get(name), element: element as React.ReactElement<React.ComponentProps<'input'>> });
+					}
+					return React.createElement(React.Fragment);
+				}),
+			});
+		}),
+	);
 	const quantityRegistration = registrations.get('quantity');
 	assert.equal(quantityRegistration?.options?.setValueAs?.('12'), 12);
 	assert.equal(quantityRegistration?.options?.setValueAs?.(''), null);

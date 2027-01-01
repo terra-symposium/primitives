@@ -29,7 +29,6 @@ export default function RadioGroupHarness() {
 	const form = useForm({ defaultValues: { delivery: 'email' } });
 	const [callback, setCallback] = React.useState('none');
 	const [controlled, setControlled] = React.useState('none');
-	const val = form.watch('delivery');
 	return (
 		<>
 			<Form {...form}>
@@ -37,7 +36,7 @@ export default function RadioGroupHarness() {
 					<RadioGroupItem value='email' aria-label='Email' />
 					<RadioGroupItem value='post' aria-label='Post' />
 				</RadioGroup>
-				<output data-testid='form-value'>{val}</output>
+				<output data-testid='form-value'>{form.watch('delivery')}</output>
 				<output data-testid='form-dirty'>{String(form.formState.isDirty)}</output>
 				<output data-testid='form-touched'>{String(form.formState.touchedFields.delivery ?? false)}</output>
 				<output data-testid='callback'>{callback}</output>

@@ -150,13 +150,12 @@ it('wraps a command palette in the shared dialog with caller state and size', ()
 it('composes search input, toolbar, result list, fallback, and loading state', () => {
 	const onClear = () => undefined;
 	const results = <span>Result item</span>;
-	const toolbar = <nav>Filters</nav>;
 	const customEmpty = <p>Nothing in this workspace</p>;
 	const search = SearchDialog({
 		open: true,
 		header: <h2>Search pages</h2>,
 		input: { value: 'term', placeholder: 'Search', onClear },
-		toolbar,
+		toolbar: <nav>Filters</nav>,
 		listClassName: 'results-extra',
 		fallback: customEmpty,
 		children: results,

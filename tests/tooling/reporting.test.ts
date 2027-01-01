@@ -153,9 +153,7 @@ describe('styling.reporting', () => {
 		try {
 			const screenshot = `${dir}.png`;
 			await fs.writeFile(screenshot, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pZsAAAAASUVORK5CYII=', 'base64'));
-			const screenshotsByFile = {
-				'tests/theme/variant-background.spec.ts': screenshot,
-			};
+
 			await writeReports(
 				[
 					{
@@ -196,7 +194,7 @@ describe('styling.reporting', () => {
 					},
 				],
 				dir,
-				{ screenshotsByFile },
+				{ screenshotsByFile: { 'tests/theme/variant-background.spec.ts': screenshot } },
 			);
 			await writeReports(
 				[
@@ -293,10 +291,10 @@ describe('styling.reporting', () => {
 
 			const deck = await JSZip.loadAsync(await fs.readFile(path.join(dir, 'report.pptx')));
 			const slide = await deck.file('ppt/slides/slide1.xml')?.async('string');
-			const relationships = await deck.file('ppt/slides/_rels/slide1.xml.rels')?.async('string');
+
 			assert.match(slide ?? '', /background selection is visible/u);
 			assert.match(slide ?? '', /<p:pic>/u);
-			assert.match(relationships ?? '', /\/image/u);
+			assert.match((await deck.file('ppt/slides/_rels/slide1.xml.rels')?.async('string')) ?? '', /\/image/u);
 			const workbook = new ExcelJS.Workbook();
 			await workbook.xlsx.readFile(path.join(dir, 'report.xlsx'));
 			assert.equal(workbook.model.media.length, 1);

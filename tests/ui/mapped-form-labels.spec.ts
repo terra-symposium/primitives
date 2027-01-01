@@ -22,21 +22,22 @@ TESTS
 // @terra-test-id styling.components.forms.fields.distinct-labels
 test('mapped forms preserve accessible labels for shared names when the background is hidden by a dialog', async ({ page }) => {
 	// The background form remains mounted but is hidden from accessibility when a modal opens.
-	const html = renderToStaticMarkup(
-		React.createElement(
-			'main',
-			null,
-			React.createElement('div', { 'aria-hidden': true }, React.createElement(MappedFormFields, { data: [{ type: 'input', name: 'companyName', label: 'Organisation name', required: true }] })),
+	await page.setContent(
+		renderToStaticMarkup(
 			React.createElement(
-				'div',
-				{ role: 'dialog', 'aria-label': 'Create a client organisation' },
-				React.createElement(MappedFormFields, {
-					data: [{ type: 'input', name: 'companyName', label: 'Client company name', required: true, description: 'Enter the legal name.', error: 'A name is required.' }],
-				}),
+				'main',
+				null,
+				React.createElement('div', { 'aria-hidden': true }, React.createElement(MappedFormFields, { data: [{ type: 'input', name: 'companyName', label: 'Organisation name', required: true }] })),
+				React.createElement(
+					'div',
+					{ role: 'dialog', 'aria-label': 'Create a client organisation' },
+					React.createElement(MappedFormFields, {
+						data: [{ type: 'input', name: 'companyName', label: 'Client company name', required: true, description: 'Enter the legal name.', error: 'A name is required.' }],
+					}),
+				),
 			),
 		),
 	);
-	await page.setContent(html);
 	const dialog = page.getByRole('dialog', { name: 'Create a client organisation' });
 	const textbox = dialog.getByRole('textbox', { name: 'Client company name (required)', exact: true });
 	await expect(textbox).toBeVisible();

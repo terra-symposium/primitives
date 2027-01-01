@@ -8,21 +8,13 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { renderForwarded } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 // COMPONENTS
 import React from 'react';
 import { PopoverContent } from '@terra-symposium/styling/ui';
-
-const renderContent = (
-	PopoverContent as unknown as {
-		render: (
-			props: React.ComponentProps<typeof PopoverContent> & { 'data-testid'?: string },
-			ref: React.Ref<HTMLDivElement>,
-		) => React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
-	}
-).render;
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -33,12 +25,13 @@ TESTS
 test('PopoverContent supplies overlay defaults and contains wheel and touch scrolling', () => {
 	const ref = React.createRef<HTMLDivElement>();
 	const props = (
-		renderContent(
+		renderForwarded(
+			PopoverContent,
 			{
 				children: 'Filter options',
 				'data-testid': 'filter-popover',
 				className: 'custom-panel',
-			},
+			} satisfies React.ComponentProps<typeof PopoverContent> & { 'data-testid'?: string },
 			ref,
 		).props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>
 	).props;

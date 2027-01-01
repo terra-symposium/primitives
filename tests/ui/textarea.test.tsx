@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { renderForwarded } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
@@ -24,7 +25,6 @@ TYPES
  * Rendered native textarea element and its observable props.
  */
 type TextareaElement = React.ReactElement<React.ComponentProps<'textarea'>, 'textarea'>;
-const renderTextarea = (Textarea as unknown as { render: (props: React.ComponentProps<typeof Textarea>, ref: React.Ref<HTMLTextAreaElement>) => TextareaElement }).render;
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -38,21 +38,24 @@ test('Textarea renders public form-control props and delegates ref, change, and 
 	const events: string[] = [];
 	const elementRef = { current: null as HTMLTextAreaElement | null };
 	let rendered: TextareaElement | undefined;
-	const props: React.ComponentProps<typeof Textarea> = {
-		'aria-describedby': 'bio-help',
-		className: 'custom-area',
-		onBlur: () => events.push('caller-blur'),
-		onChange: () => events.push('caller-change'),
-		name: 'bio',
-		placeholder: 'Write a biography',
-		size: 'lg',
-	};
-	const Capture = (): React.JSX.Element => {
-		rendered = renderTextarea(props, elementRef);
-		return rendered;
-	};
-	const markup = renderToStaticMarkup(React.createElement(Capture));
-
+	const markup = renderToStaticMarkup(
+		React.createElement(function Capture(): React.JSX.Element {
+			rendered = renderForwarded(
+				Textarea,
+				{
+					'aria-describedby': 'bio-help',
+					className: 'custom-area',
+					onBlur: () => events.push('caller-blur'),
+					onChange: () => events.push('caller-change'),
+					name: 'bio',
+					placeholder: 'Write a biography',
+					size: 'lg',
+				} satisfies React.ComponentProps<typeof Textarea>,
+				elementRef,
+			) as TextareaElement;
+			return rendered;
+		}),
+	);
 	assert.match(markup, /^<textarea[^>]*name="bio"/u);
 	assert.match(markup, /data-slot="textarea"/u);
 	assert.match(markup, /aria-describedby="bio-help"/u);

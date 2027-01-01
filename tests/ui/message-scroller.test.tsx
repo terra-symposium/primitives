@@ -76,19 +76,22 @@ test('content supplies its slot, column layout, spacer, and forwarded child cont
 
 // @terra-test-id styling.components.ui.message-scroller.item
 test('item defaults scroll anchoring off and forwards explicit anchor and item props', () => {
-	const defaults = renderScroller(
-		React.createElement(
-			MessageScrollerItem,
-			{
-				messageId: 'm1',
-				className: 'item-extra',
-				'aria-label': 'First message',
-			},
-			'Hello',
+	assert.match(
+		renderScroller(
+			React.createElement(
+				MessageScrollerItem,
+				{
+					messageId: 'm1',
+					className: 'item-extra',
+					'aria-label': 'First message',
+				},
+				'Hello',
+			),
 		),
+		/data-message-id="m1" data-scroll-anchor="false" data-slot="message-scroller-item" class="min-w-0 shrink-0 item-extra" aria-label="First message">Hello<\/div>/u,
 	);
-	const anchored = renderScroller(React.createElement(MessageScrollerItem, { messageId: 'm2', scrollAnchor: true }, 'World'));
-
-	assert.match(defaults, /data-message-id="m1" data-scroll-anchor="false" data-slot="message-scroller-item" class="min-w-0 shrink-0 item-extra" aria-label="First message">Hello<\/div>/u);
-	assert.match(anchored, /data-message-id="m2" data-scroll-anchor="true" data-slot="message-scroller-item" class="min-w-0 shrink-0">World<\/div>/u);
+	assert.match(
+		renderScroller(React.createElement(MessageScrollerItem, { messageId: 'm2', scrollAnchor: true }, 'World')),
+		/data-message-id="m2" data-scroll-anchor="true" data-slot="message-scroller-item" class="min-w-0 shrink-0">World<\/div>/u,
+	);
 });

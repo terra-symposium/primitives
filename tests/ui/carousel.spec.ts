@@ -64,10 +64,12 @@ test('carousel removes its selection listener when the owner unmounts it', async
 	await expect(page.getByTestId('selected-slide')).toHaveText('0');
 	const removedSelect = page.getByTestId('removed-select-listeners');
 	const removedReInit = page.getByTestId('removed-reinit-listeners');
-	const selectBeforeUnmount = Number(await removedSelect.textContent());
-	const reInitBeforeUnmount = Number(await removedReInit.textContent());
+	const beforeUnmount = {
+		select: Number(await removedSelect.textContent()),
+		reInit: Number(await removedReInit.textContent()),
+	};
 	await page.getByRole('button', { name: 'Unmount carousel' }).click();
 	await expect(page.getByRole('region', { name: 'Story carousel' })).toHaveCount(0);
-	await expect(removedSelect).toHaveText(String(selectBeforeUnmount + 1));
-	await expect(removedReInit).toHaveText(String(reInitBeforeUnmount + 1));
+	await expect(removedSelect).toHaveText(String(beforeUnmount.select + 1));
+	await expect(removedReInit).toHaveText(String(beforeUnmount.reInit + 1));
 });

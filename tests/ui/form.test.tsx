@@ -28,49 +28,38 @@ COMPONENTS
  * @returns The observable form-context indicator.
  */
 function CtxProbe(): React.JSX.Element {
-	const ctx = useOptionalFormContext();
-	return <output>{ctx ? 'connected' : 'standalone'}</output>;
+	return <output>{useOptionalFormContext() ? 'connected' : 'standalone'}</output>;
 }
 
 /**
- * Exercises the context probe inside the shared form provider.
+ * Supplies the same form provider for the context probe and the controlled email fixture.
  *
- * @returns A form wrapper and its context indicator.
+ * @param children - Optional probe to render instead of the email field.
+ *
+ * @returns Provider-backed markup for the selected fixture.
  */
-function CtxHarness(): React.JSX.Element {
-	const form = useForm();
+function FormHarness({ children }: { children?: React.ReactNode }): React.JSX.Element {
+	const form = useForm<{ email: string }>(children ? undefined : { defaultValues: { email: 'person@example.com' } });
 	return (
 		<Form {...form}>
-			<CtxProbe />
-		</Form>
-	);
-}
-
-/**
- * Renders a controlled email field with its shared form layout.
- *
- * @returns Form markup with labels, controls, and feedback.
- */
-function FormHarness(): React.JSX.Element {
-	const form = useForm({ defaultValues: { email: 'person@example.com' } });
-	return (
-		<Form {...form}>
-			<form>
-				<FormField
-					control={form.control}
-					name='email'
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Email</FormLabel>
-							<FormControl>
-								<Input {...field} />
-							</FormControl>
-							<FormDescription>Used for account updates.</FormDescription>
-							<FormMessage>Fallback error</FormMessage>
-						</FormItem>
-					)}
-				/>
-			</form>
+			{children ?? (
+				<form>
+					<FormField
+						control={form.control}
+						name='email'
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Email</FormLabel>
+								<FormControl>
+									<Input {...field} />
+								</FormControl>
+								<FormDescription>Used for account updates.</FormDescription>
+								<FormMessage>Fallback error</FormMessage>
+							</FormItem>
+						)}
+					/>
+				</form>
+			)}
 		</Form>
 	);
 }
@@ -82,7 +71,14 @@ TESTS
 // @terra-test-id styling.components.ui.form.optional-context
 test('optional form context reports standalone and provider states', () => {
 	assert.equal(renderToStaticMarkup(<CtxProbe />), '<output>standalone</output>');
-	assert.equal(renderToStaticMarkup(<CtxHarness />), '<output>connected</output>');
+	assert.equal(
+		renderToStaticMarkup(
+			<FormHarness>
+				<CtxProbe />
+			</FormHarness>,
+		),
+		'<output>connected</output>',
+	);
 });
 
 // @terra-test-id styling.components.ui.form.field-context

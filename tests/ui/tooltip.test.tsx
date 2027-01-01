@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { renderForwarded } from '../helpers/element-inspection.js';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
@@ -15,15 +16,6 @@ import test from 'node:test';
 // COMPONENTS
 import React from 'react';
 import { TextTooltip, TooltipContent, TooltipProvider } from '@terra-symposium/styling/ui';
-
-const renderContent = (
-	TooltipContent as unknown as {
-		render: (
-			props: React.ComponentProps<typeof TooltipContent> & { 'data-testid'?: string },
-			ref: React.Ref<HTMLDivElement>,
-		) => React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
-	}
-).render;
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -33,13 +25,14 @@ TESTS
 // @terra-test-id styling.components.ui.tooltip.arrow
 test('TooltipContent applies shared positioning and renders its decorative arrow', () => {
 	const ref = React.createRef<HTMLDivElement>();
-	const content = renderContent(
+	const content = renderForwarded(
+		TooltipContent,
 		{
 			children: 'More information',
 			'data-testid': 'tooltip-content',
 			size: 'lg',
 			className: 'custom-tooltip',
-		},
+		} satisfies React.ComponentProps<typeof TooltipContent> & { 'data-testid'?: string },
 		ref,
 	).props.children as React.ReactElement<{ children?: React.ReactNode; [key: string]: unknown }>;
 	const children = React.Children.toArray(content.props.children);

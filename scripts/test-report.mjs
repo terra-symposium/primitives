@@ -44,7 +44,6 @@ export function filesForDomain(domain) {
 	return (suite.owns ?? suite.files ?? []).flatMap(
 		// @terra-test-source styling.scripts.test-report.domain-pattern
 		p => {
-			const dir = path.dirname(p);
 			const files = [];
 			// @terra-test-source styling.scripts.test-report.visit-owned-tree
 			const visit = currDir => {
@@ -54,7 +53,7 @@ export function filesForDomain(domain) {
 					else if (entry.isFile()) files.push(file);
 				}
 			};
-			visit(dir);
+			visit(path.dirname(p));
 			return files
 				.filter(
 					// @terra-test-source styling.scripts.test-report.domain-filter
@@ -267,8 +266,7 @@ export const writeReports = async (records, outputDir = path.join(root, 'tests/r
 		const stateSheet = oldWorkbook.getWorksheet('_TestState');
 		for (const sheet of oldWorkbook.worksheets) {
 			for (const image of sheet.getImages()) {
-				const row = image.range.tl.nativeRow + 1;
-				const file = sheet.getCell(row, 2).value;
+				const file = sheet.getCell(image.range.tl.nativeRow + 1, 2).value;
 				const media = oldWorkbook.model.media[image.imageId];
 				if (typeof file === 'string' && media?.buffer)
 					visualCaptures.set(file, {

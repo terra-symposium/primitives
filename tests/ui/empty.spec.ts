@@ -37,8 +37,14 @@ test('drop target tracks drag boundaries, uploads the first file, and ignores dr
 			(label, detail) => {
 				const transfer = new DataTransfer();
 				for (const name of detail.names) transfer.items.add(new File(['payload'], name, { type: 'image/png' }));
-				const child = label.querySelector('[data-testid="drop-child"]');
-				label.dispatchEvent(new DragEvent(detail.type, { bubbles: true, cancelable: true, dataTransfer: transfer, relatedTarget: detail.relatedToChild ? child : document.body }));
+				label.dispatchEvent(
+					new DragEvent(detail.type, {
+						bubbles: true,
+						cancelable: true,
+						dataTransfer: transfer,
+						relatedTarget: detail.relatedToChild ? label.querySelector('[data-testid="drop-child"]') : document.body,
+					}),
+				);
 			},
 			{ type, names, relatedToChild },
 		);

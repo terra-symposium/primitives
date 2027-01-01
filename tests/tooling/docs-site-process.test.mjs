@@ -124,8 +124,8 @@ test('child exit propagates normal codes and forwards terminating signals', () =
 test('signal listeners forward the captured signal to the docs child', () => {
 	const processApi = new EventEmitter();
 	const calls = [];
-	const child = { kill: signal => calls.push(signal) };
-	registerSignalForwarder('SIGINT', child, processApi);
+
+	registerSignalForwarder('SIGINT', { kill: signal => calls.push(signal) }, processApi);
 	assert.equal(processApi.listenerCount('SIGINT'), 1);
 	processApi.emit('SIGINT');
 	assert.deepEqual(calls, ['SIGINT']);

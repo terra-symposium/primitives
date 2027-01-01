@@ -22,12 +22,13 @@ TESTS
 // @terra-test-id styling.scripts.hygiene-runner.arguments
 test('Hygiene runner resolves repository scope and forwards non-delimiter arguments', () => {
 	const root = process.cwd();
-	const output = execFileSync(process.execPath, ['scripts/hygiene-runner.mjs', '--', '--warn', '--', '--name=--', 'quality'], {
-		cwd: root,
-		env: { ...process.env, HYGIENE_RUNNER_SCOPE_ONLY: '1' },
-		encoding: 'utf8',
-	});
-	const result = JSON.parse(output);
+	const result = JSON.parse(
+		execFileSync(process.execPath, ['scripts/hygiene-runner.mjs', '--', '--warn', '--', '--name=--', 'quality'], {
+			cwd: root,
+			env: { ...process.env, HYGIENE_RUNNER_SCOPE_ONLY: '1' },
+			encoding: 'utf8',
+		}),
+	);
 	assert.equal(result.root, path.resolve(root));
 	assert.equal(result.scope, 'repository');
 	assert.deepEqual(result.args, ['--warn', '--name=--', 'quality']);

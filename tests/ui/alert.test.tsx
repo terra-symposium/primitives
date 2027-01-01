@@ -106,7 +106,7 @@ test('status alerts honor custom title, explicit description, and caller class',
 
 // @terra-test-id styling.components.ui.alert.description-fallback
 test('status alerts use children when description is omitted and preserve an empty description', () => {
-	const fallback = renderToStaticMarkup(React.createElement(AlertInfo, null, 'Fallback body'));
+	assert.match(renderToStaticMarkup(React.createElement(AlertInfo, null, 'Fallback body')), />Fallback body<\/div>/u);
 	const empty = renderToStaticMarkup(
 		React.createElement(AlertInfo, {
 			description: '',
@@ -114,7 +114,6 @@ test('status alerts use children when description is omitted and preserve an emp
 		}),
 	);
 
-	assert.match(fallback, />Fallback body<\/div>/u);
 	assert.match(empty, /<div class="[^"]*text-sm[^"]*"><\/div>/u);
 	assert.doesNotMatch(empty, /Must not replace/u);
 });

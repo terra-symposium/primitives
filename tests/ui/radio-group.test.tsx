@@ -14,6 +14,8 @@ import { it } from 'node:test';
 
 // COMPONENTS
 import React from 'react';
+import { RadioHarness } from '../harnesses/BrowserHarnesses.js';
+import RadioGroupHarness from '../harnesses/RadioGroupHarness.js';
 import { RadioGroup, RadioGroupCard, RadioGroupIndicator, RadioGroupItem } from '../../src/components/ui/index.js';
 
 /*//////////////////////////////////////////////////
@@ -71,4 +73,12 @@ it('renders radio cards with each treatment, size, and forwarded props', () => {
 	assert.ok(markup.includes('p-2'));
 	assert.ok(markup.includes('ring-rose-700'));
 	assert.match(markup, /Other answer/u);
+});
+
+it('includes all radio scenarios in the browser route before hydration', () => {
+	const markup = renderToStaticMarkup(<RadioHarness />);
+	assert.equal(markup, renderToStaticMarkup(<RadioGroupHarness />));
+	assert.match(markup, /<form aria-label="Clock settings">/u);
+	assert.match(markup, /<form aria-label="Required selection">/u);
+	assert.match(markup, /aria-label="Controlled choice"/u);
 });

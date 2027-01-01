@@ -39,9 +39,10 @@ export function propsOf(element: React.ReactElement): ObservedProps {
  *
  * @param component - The forwardRef component exercised by the fixture.
  * @param props - Fixture inputs forwarded to its real renderer.
+ * @param ref - Optional caller ref for verifying native forwarding.
  *
  * @returns The real React element returned from the renderer.
  */
-export function renderForwarded(component: unknown, props: ObservedProps): React.ReactElement<ObservedProps> {
-	return (component as { render: (props: ObservedProps, ref: React.ForwardedRef<unknown>) => React.ReactElement<ObservedProps> }).render(props, null);
+export function renderForwarded<T = unknown>(component: unknown, props: ObservedProps, ref: React.Ref<T> = null): React.ReactElement<ObservedProps> {
+	return (component as { render: (props: ObservedProps, ref: React.Ref<T>) => React.ReactElement<ObservedProps> }).render(props, ref);
 }
