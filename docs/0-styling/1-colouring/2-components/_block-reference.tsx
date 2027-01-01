@@ -93,7 +93,7 @@ export function BlockReference({ block: slug }: { block: BlockSlug }): JSX.Eleme
 						<DocsMd
 							markdown={blockExample(entry, 'renderedExample').replace(
 								'/_docs/assets/0-consumer/1-authoring/2-blocks/_docs-authoring-ui.png',
-								'/_docs/assets/0-styling/1-colouring/2-components/block/images/assets/docs-authoring-ui.png',
+								`${import.meta.env.BASE_URL}_docs/assets/0-styling/1-colouring/2-components/block/images/assets/docs-authoring-ui.png`,
 							)}
 						/>
 					)}

@@ -48,7 +48,7 @@ function ButtonDemo(): React.JSX.Element {
 				<UI.Button size='sm' disabled>
 					Unavailable
 				</UI.Button>
-				<UI.ButtonLink size='sm' variant='underline' href='/0-styling/1-colouring/2-components/'>
+				<UI.ButtonLink size='sm' variant='underline' href={`${import.meta.env.BASE_URL}0-styling/1-colouring/2-components/`}>
 					Browse components
 				</UI.ButtonLink>
 			</div>
@@ -59,4 +59,4 @@ function ButtonDemo(): React.JSX.Element {
 export default ButtonDemo;
 
 export const exampleCode =
-	"import * as React from 'react';\n\nimport { Button, ButtonLink } from '@terra-symposium/styling/ui';\n\n\n/**\n * Renders the button component example.\n *\n * @return Renders the example and returns its React element.\n */\nfunction ButtonDemo(): React.JSX.Element {\n\tconst [status,setStatus] = React.useState('No action yet.');\n\tconst [loading,setLoading] = React.useState(false);\n\treturn <div className='space-y-3'>\n\t\t<div className='flex flex-wrap items-center gap-2'>\n\t\t\t<Button variant='primary-saturated' size='sm' loading={loading} onClick={async()=>{setLoading(true);await new Promise(res=>setTimeout(res,700));setLoading(false);setStatus('Saved locally.');}}>Save</Button>\n\t\t\t<Button variant='secondary-outline' size='sm' onClick={()=>setStatus('Cancelled.')}>Cancel</Button>\n\t\t\t<Button size='sm' disabled>Unavailable</Button>\n\t\t\t<ButtonLink size='sm' variant='underline' href='/0-styling/1-colouring/2-components/'>Browse components</ButtonLink>\n\t\t</div><p role='status'>{status}</p>\n\t</div>;\n}\nexport default ButtonDemo;";
+	"import * as React from 'react';\n\nimport { Button, ButtonLink } from '@terra-symposium/styling/ui';\n\n\n/**\n * Renders the button component example.\n *\n * @return Renders the example and returns its React element.\n */\nfunction ButtonDemo(): React.JSX.Element {\n\tconst [status,setStatus] = React.useState('No action yet.');\n\tconst [loading,setLoading] = React.useState(false);\n\treturn <div className='space-y-3'>\n\t\t<div className='flex flex-wrap items-center gap-2'>\n\t\t\t<Button variant='primary-saturated' size='sm' loading={loading} onClick={async()=>{setLoading(true);await new Promise(res=>setTimeout(res,700));setLoading(false);setStatus('Saved locally.');}}>Save</Button>\n\t\t\t<Button variant='secondary-outline' size='sm' onClick={()=>setStatus('Cancelled.')}>Cancel</Button>\n\t\t\t<Button size='sm' disabled>Unavailable</Button>\n\t\t\t<ButtonLink size='sm' variant='underline' href={`${import.meta.env.BASE_URL}0-styling/1-colouring/2-components/`}>Browse components</ButtonLink>\n\t\t</div><p role='status'>{status}</p>\n\t</div>;\n}\nexport default ButtonDemo;";

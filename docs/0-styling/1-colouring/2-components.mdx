@@ -9,7 +9,7 @@ import { ComponentCatalog } from './2-components/_components.tsx';
 
 Search components or Docs blocks, then open a reference for its demo and API. Choose documented `variant` and `size` values. For shared contract design and migration, see the [UI skill](/0-styling/0-advice/0-agents/_SKILL/).
 
-<ComponentCatalog client:load />
+<ComponentCatalog client:load base={import.meta.env.BASE_URL} />
 
 For typed data compositions, explore [configured table editing](/0-styling/3-components/5-configured-data-table/) and [lists and metrics](/0-styling/3-components/4-data-list/).
 
