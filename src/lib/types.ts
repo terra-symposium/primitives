@@ -212,7 +212,11 @@ type MappedFormFieldInputType = ComponentProps<'input'>['type'];
 /**
  * Shared options list used by select and radio fields.
  */
-type MappedFormFieldOptsProps = { options: readonly { value: string; disabled?: boolean; label: ReactNode }[] };
+export type MappedSelectOption = { value: string; disabled?: boolean; label: ReactNode };
+/**
+ * Options shared by mapped select and radio controls.
+ */
+type MappedFormFieldOptsProps = { options: readonly MappedSelectOption[] };
 /**
  * Placeholder text shared by editable field variants.
  */

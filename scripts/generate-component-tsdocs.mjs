@@ -65,6 +65,7 @@ addGroup('Actions and forms', [
 	'label',
 	'mapped-form',
 	'mapped-form-fields',
+	'native-select',
 	'password-input',
 	'radio-group',
 	'select',

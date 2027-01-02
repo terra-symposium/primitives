@@ -159,6 +159,7 @@ function registerTailwindVariants({
 	addVariant('hocus', ['&:hover', '&:focus']);
 	addVariant('hocus-visible', ['&:hover', '&:focus-visible']);
 	addVariant('enabled', '&:not(:disabled)');
+	addVariant('not-disabled', '&:not(:disabled)');
 	matchVariant('*', childSelector, { values: { DEFAULT: '*' } });
 }
 

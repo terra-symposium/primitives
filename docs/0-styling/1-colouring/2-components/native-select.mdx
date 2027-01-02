@@ -1,0 +1,14 @@
+---
+title: Use the native option picker
+description: Keep the browser's genuine select control and operating-system picker with Terra visual styling.
+---
+
+import { ComponentReference } from './_components.tsx';
+
+Choose **NativeSelect** when users need the browser or operating system’s own option picker, rather than a composed menu. Use a visible label, provide stable option values and preserve disabled choices.
+
+<ComponentReference client:load component='native-select' />
+
+## Integration decision
+
+Use `defaultValue` when the browser owns selection, or pair `value` with `onChange` for controlled state. Give the control a `name` when its value belongs in a native form submission. Assign `controlSize` rather than the native multiline select size. Use [FormSelect](./form-select/) for composed option content and form-provider integration.

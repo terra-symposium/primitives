@@ -17,6 +17,7 @@ import { Button, Label, Slider, Switch } from '../components/ui/index.js';
 
 // TYPES
 import type { ColorGenOpts, HueDemoOptions, HueDemoPreviewProps, HueDemoProps } from './types.js';
+export type { HueDemoOptions, HueDemoPreviewProps, HueDemoProps } from './types.js';
 
 /*//////////////////////////////////////////////////
 TYPES

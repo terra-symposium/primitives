@@ -114,6 +114,7 @@ test('Tailwind preset registers selector variants and restores spaces in child s
 		['hocus', ['&:hover', '&:focus']],
 		['hocus-visible', ['&:hover', '&:focus-visible']],
 		['enabled', '&:not(:disabled)'],
+		['not-disabled', '&:not(:disabled)'],
 	]);
 	assert.deepEqual(childOpts, { values: { DEFAULT: '*' } });
 	assert.equal(childVariant?.('.child_item'), ':where(& > .child item)');

@@ -44,6 +44,7 @@ export const componentNotes = {
 	message: 'Keep incoming and outgoing messages in a logical reading order.',
 	'message-scroller': 'Use the provider, root, viewport, content, and items together for scroll anchoring.',
 	pagination: 'Mark the current page and label previous and next navigation.',
+	'native-select': 'Use the native picker when browser or operating-system selection behavior matters; associate a visible label with the select id.',
 	'password-input': 'The visibility button is keyboard reachable and announces its current action.',
 	popover: 'Use a trigger with an accessible name and keep content concise.',
 	'portal-container': 'Scope portalled overlays to the intended container when embedding the UI.',

@@ -32,7 +32,7 @@ import { TEXT_VARIANTS } from './ui/variants.js';
 // TYPES
 import type { ChangeEvent, ReactNode } from 'react';
 import type { FormControlVariant, FormLayout, MappedCheckboxFormField, MappedFormField, MappedFormFieldsData, MappedFormFieldOrientation, UiSize } from '../lib/types.js';
-export type { MappedFormField } from '../lib/types.js';
+export type { FormLayout, MappedFormField, MappedFormFieldOrientation, MappedSelectOption, MappedFormFieldGroup, MappedFormFieldsData } from '../lib/types.js';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -127,7 +127,7 @@ export function FormFieldLayout({
 				<span
 					aria-hidden='true'
 					className={cn(
-						'ml-1',
+						'ml-1 leading-none',
 						TEXT_VARIANTS({
 							tone: 'destructive',
 							size: 'sm',

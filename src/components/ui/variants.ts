@@ -137,7 +137,7 @@ ACTION CONTRACTS
 // prettier-ignore
 const ACTION_TREATMENT_VALS = flattenColorTypeGrid({
   primary: {
-    saturated: "not-disabled:hover:bg-primary-10 bg-primary-9 text-white",
+    saturated: "not-disabled:hover:bg-primary-10 bg-primary-9 text-[color:var(--primary-on-9,#fff)] not-disabled:hover:text-[color:var(--primary-on-10,#fff)]",
     outline: "not-disabled:hover:bg-primary-1 border border-primary-5 text-primary-12",
     ghost: "enabled:hover:bg-primary-3",
     tonal: "not-disabled:hover:bg-primary-3 border border-primary-6 bg-primary-2 text-primary-12",
@@ -145,7 +145,7 @@ const ACTION_TREATMENT_VALS = flattenColorTypeGrid({
     glass: "border border-white/15 bg-primary-9/40 text-white/90 shadow-lg backdrop-blur-xl hover:bg-primary-9/50",
   },
   secondary: {
-    saturated: "not-disabled:hover:bg-secondary-10 border border-secondary-10 bg-secondary-9 text-white",
+    saturated: "not-disabled:hover:bg-secondary-10 border border-secondary-10 bg-secondary-9 text-[color:var(--secondary-on-9,#fff)] not-disabled:hover:text-[color:var(--secondary-on-10,#fff)]",
     outline: "not-disabled:hover:bg-secondary-2 border border-secondary-6 text-secondary-12",
     ghost: "enabled:hover:bg-secondary-4 text-secondary-11",
     tonal: "not-disabled:hover:bg-secondary-4 border border-secondary-6 bg-secondary-3 text-secondary-11",
@@ -153,7 +153,7 @@ const ACTION_TREATMENT_VALS = flattenColorTypeGrid({
     glass: "border border-white/15 bg-secondary-9/40 text-white/90 shadow-lg backdrop-blur-xl hover:bg-secondary-9/50",
   },
   gray: {
-    saturated: "not-disabled:hover:bg-gray-10 border border-gray-10 bg-gray-9 text-white",
+    saturated: "not-disabled:hover:bg-gray-10 border border-gray-10 bg-gray-9 text-[color:var(--gray-on-9,#fff)] not-disabled:hover:text-[color:var(--gray-on-10,#fff)]",
     outline: "not-disabled:hover:bg-gray-2 border border-gray-6 text-gray-12",
     ghost: "enabled:hover:bg-gray-3 text-gray-12",
     tonal: "not-disabled:hover:bg-gray-3 border border-gray-6 bg-gray-2 text-gray-12",

@@ -35,6 +35,11 @@ const fieldVariants = cva('', {
 	defaultVariants: { orientation: 'vertical' },
 });
 
+/**
+ * Supported field group layouts, including responsive orientation.
+ */
+export type FieldOrientation = NonNullable<VariantProps<typeof fieldVariants>['orientation']>;
+
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/

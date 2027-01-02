@@ -41,3 +41,15 @@ test('document API exposes template files and resolves every packaged starter', 
 	assert.equal(typeof docs.createPresentationTemplate, 'function');
 	assert.equal(typeof docs.createWordTemplate, 'function');
 });
+
+test('legacy reorder stylesheet is derived from the current shared global rules', async () => {
+	const globalCss = await readFile(path.join(root, 'dist/global.css'), 'utf8');
+	const compat = await readFile(path.join(root, 'dist/data-table-reorder.css'), 'utf8');
+	const selectors = ['.opacity-40', '.cursor-grab', '.active\\:cursor-grabbing:active', '.data-table-drop-before>td', '.data-table-drop-after>td'];
+	for (const selector of selectors) {
+		const start = compat.indexOf(`${selector}{`);
+		assert.ok(start >= 0, selector);
+		const rule = compat.slice(start, compat.indexOf('}', start) + 1);
+		assert.ok(globalCss.includes(rule), `Compatibility rule must match global output: ${selector}`);
+	}
+});

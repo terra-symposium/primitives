@@ -18,6 +18,7 @@ export * from './fieldset.js';
 export * from './input.js';
 export * from './input-otp.js';
 export * from './label.js';
+export * from './native-select.js';
 export * from './password-input.js';
 export * from './radio-group.js';
 export * from './select.js';

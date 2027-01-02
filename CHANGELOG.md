@@ -1,5 +1,21 @@
 # @terra-symposium/styling
 
+## 0.5.0
+
+### Minor Changes
+
+- Standardize optional table Add, inline Search, Sort, Filter and View controls. Table surface variants own inherited tonal action styling; preserve existing default/editor behavior.
+- Export the native single-choice picker and controlled table reordering with a generated compatibility stylesheet.
+- Consolidate the pending shared CodeBlock, configured table, and descriptive menu variant source changes.
+
+### Patch Changes
+
+- Preserve the public type aliases exported by the published 0.4.0 package and existing CSS subpaths.
+- Keep solid-action contrast colors, label associations, non-prose dialog surfaces, compact accessible table cells and server-rendered hue palettes consistent.
+- Allow applications to override the shared display font.
+
+The local source metadata had remained at 0.3.0 while 0.4.0 was already published. This release advances the reconciled source and verified public package contract without inventing an unavailable historical release record.
+
 ## 0.3.0
 
 ### Minor Changes
