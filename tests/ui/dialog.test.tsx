@@ -146,6 +146,7 @@ it('renders accessible heading, description, and layout wrappers with caller ove
 	});
 	assert.equal(title.props.id, 'dialog-title');
 	assert.match(String(title.props.className), /text-lg font-semibold/u);
+	assert.match(String(title.props.className), /(?:^|\s)my-0(?:\s|$)/u);
 	assert.match(String(title.props.className), /title-extra/u);
 
 	const desc = renderForwarded(DialogDescription, {
@@ -155,6 +156,7 @@ it('renders accessible heading, description, and layout wrappers with caller ove
 	assert.equal(desc.props['data-slot'], 'dialog-description');
 	assert.equal(desc.props.id, 'dialog-description');
 	assert.equal(desc.props.children, 'Change the item.');
+	assert.match(String(desc.props.className), /(?:^|\s)text-primary-11(?:\s|$)/u);
 	const withHint = renderForwarded(DialogDescription, {
 		tooltip: 'More detail',
 		children: 'Change the item.',

@@ -1,5 +1,11 @@
 # @terra-symposium/styling
 
+## 0.5.3
+
+### Patch Changes
+
+- Set shared dialog title margin to zero and use the primary-11 description color.
+
 ## 0.5.2
 
 ### Patch Changes

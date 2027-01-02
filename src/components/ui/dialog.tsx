@@ -276,7 +276,7 @@ DialogFooter.displayName = 'DialogFooter';
  */
 function renderDialogTitle(titleProps: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>, ref: React.ForwardedRef<React.ElementRef<typeof DialogPrimitive.Title>>): React.JSX.Element {
 	const { className, ...primitiveProps } = titleProps;
-	return <DialogPrimitive.Title ref={ref} className={cn('text-lg font-semibold leading-none tracking-tight', className)} {...primitiveProps} />;
+	return <DialogPrimitive.Title ref={ref} className={cn('my-0 text-lg font-semibold leading-none tracking-tight', className)} {...primitiveProps} />;
 }
 const DialogTitle = React.forwardRef(renderDialogTitle);
 DialogTitle.displayName = 'DialogTitle';
@@ -300,7 +300,7 @@ function renderDialogDescription(
 ): React.JSX.Element {
 	const { className, tooltip, children, ...primitiveProps } = descriptionProps;
 	const description = (
-		<DialogPrimitive.Description data-slot='dialog-description' ref={ref} className={cn('text-sm text-primary-10', className)} {...primitiveProps}>
+		<DialogPrimitive.Description data-slot='dialog-description' ref={ref} className={cn('text-sm text-primary-11', className)} {...primitiveProps}>
 			{children}
 		</DialogPrimitive.Description>
 	);
