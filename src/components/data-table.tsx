@@ -73,7 +73,7 @@ export type DataTableRowAction = {
  */
 export type DataTableCell = {
 	key: string;
-	content?: ReactNode;
+	content?: ReactNode | Date;
 	field?: MappedFormField;
 	align?: 'left' | 'center' | 'right';
 	width?: 'compact' | 'icon' | 'actions' | 'wide' | 'wide-wrapped' | 'wider-wrapped' | 'numeric' | 'select';
@@ -142,6 +142,25 @@ function tableControlProps(variant: 'primary' | 'primary-ghost', className?: str
 }
 
 /**
+ * Resolves fixed-width numeric/date typography from explicit metadata or safe raw types.
+ *
+ * @param explicit - Optional column or cell declaration; an explicit `text` disables inference.
+ * @param field - Mapped control whose native input type may identify a number or date.
+ * @param val - Unformatted raw cell value used only when its runtime type is unambiguous.
+ *
+ * @return The effective cell value type.
+ */
+function dataTableValType(explicit: DataTableCell['valueType'], field: MappedFormField | undefined, val: unknown): NonNullable<DataTableCell['valueType']> {
+	if (explicit !== undefined) return explicit;
+	const inputType = field && 'inputType' in field && (field.type === 'input' || field.type === 'display') ? field.inputType : undefined;
+	if (inputType === 'number') return 'number';
+	if (inputType === 'date') return 'date';
+	if (typeof val === 'number') return 'number';
+	if (val instanceof Date) return 'date';
+	return 'text';
+}
+
+/**
  * Copies cell presentation after the field has been resolved, so column getters
  * run in the same order for direct cells and generated cells.
  *
@@ -204,14 +223,14 @@ export function DataTableRow({
 			TEXT_COLOR_CLASS[textColor],
 			ALIGN_CLASS[t.align ?? 'left'],
 			t.width && WIDTH_CLASS[t.width],
-			t.valueType && t.valueType !== 'text' && 'font-mono',
+			dataTableValType(t.valueType, t.field, t.content) !== 'text' && 'font-mono',
 			cellContentClass(t, emphasizeFirstCol && i === 0),
 		);
 		const content = t.field ? (
 			<MappedFormFields data={[t.field]} layout='stacked' labelClassName='sr-only' fieldClassName='p-0' />
-		) : typeof t.content === 'string' || typeof t.content === 'number' ? (
+		) : typeof t.content === 'string' || typeof t.content === 'number' || t.content instanceof Date ? (
 			<span className='block min-w-0 truncate' title={String(t.content)}>
-				{t.content}
+				{String(t.content)}
 			</span>
 		) : (
 			t.content
@@ -228,17 +247,14 @@ export function DataTableRow({
 	}
 	return (
 		<TableRow {...rowProps} className={rowClassName}>
-			{cells.map((cell, i) =>
-				renderCell(
-					cellWithField(
-						cell,
-						cell.field && (cell.field.type === 'input' || cell.field.type === 'select')
-							? { ...cell.field, ...tableControlProps(controlVariant, cn(cell.field.controlClassName, cell.valueType && cell.valueType !== 'text' && 'font-mono')) }
-							: cell.field,
-					),
-					i,
-				),
-			)}
+			{cells.map((cell, i) => {
+				const valType = dataTableValType(cell.valueType, cell.field, cell.content);
+				const field =
+					cell.field && (cell.field.type === 'input' || cell.field.type === 'select')
+						? { ...cell.field, ...tableControlProps(controlVariant, cn(cell.field.controlClassName, valType !== 'text' && 'font-mono')) }
+						: cell.field;
+				return renderCell(cellWithField({ ...cell, valueType: valType }, field), i);
+			})}
 		</TableRow>
 	);
 }
@@ -265,6 +281,7 @@ export function DataTableRow({
  * @param pendingRowKey - Row key whose presentation should indicate pending work.
  * @param onReorder - Enables shared drag previews and reports the final row insertion position.
  * @param onDelete - Optional delete action; called only after the user activates the row's destructive control.
+ * @param canDelete - Optional per-row eligibility predicate; false hides that row's delete control.
  * @param rowActions - Optional contextual actions rendered in the row overflow menu.
  * @param textColor - Palette token applied to ordinary cell content.
  *
@@ -288,6 +305,7 @@ export function DataTableContent<Row extends object>({
 	pendingRowKey,
 	onReorder,
 	onDelete,
+	canDelete,
 	rowActions,
 	textColor = 'primary',
 }: {
@@ -308,11 +326,13 @@ export function DataTableContent<Row extends object>({
 	pendingRowKey?: Key | null;
 	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
 	onDelete?: (row: Row, index: number) => void;
+	canDelete?: (row: Row, index: number) => boolean;
 	rowActions?: (row: Row, index: number) => readonly DataTableRowAction[];
 	textColor?: keyof typeof TEXT_COLOR_CLASS;
 }): JSX.Element {
 	const reorder = useDataTableReorder(onReorder);
-	const hasRowActions = !renderRow && Boolean(onReorder || onDelete || rowActions);
+	const deleteEligibility = onDelete ? rows.map((row, i) => canDelete?.(row, i) ?? true) : [];
+	const hasRowActions = !renderRow && Boolean(onReorder || rowActions || deleteEligibility.some(Boolean));
 
 	// @terra-test-source styling.components.data-table.column-header
 	/**
@@ -354,10 +374,11 @@ export function DataTableContent<Row extends object>({
 			cells: Array.from(cols, dataTableColDefinition => {
 				const rowVal = t[dataTableColDefinition.key as keyof Row];
 				const field = dataTableColDefinition.field?.(t, i);
+				const valType = dataTableValType(dataTableColDefinition.valueType, field, rowVal);
 				const cell = cellWithField(
-					dataTableColDefinition,
+					{ ...dataTableColDefinition, valueType: valType },
 					field && controlVariant && (field.type === 'input' || field.type === 'select')
-						? { ...field, ...tableControlProps(controlVariant, cn(field.controlClassName, dataTableColDefinition.valueType && dataTableColDefinition.valueType !== 'text' && 'font-mono')) }
+						? { ...field, ...tableControlProps(controlVariant, cn(field.controlClassName, valType !== 'text' && 'font-mono')) }
 						: field,
 				);
 				cell.content = field ? undefined : dataTableColDefinition.render ? dataTableColDefinition.render(t, i) : rowVal === null || rowVal === undefined ? '—' : String(rowVal);
@@ -402,7 +423,7 @@ export function DataTableContent<Row extends object>({
 															}}
 														/>
 													)}
-													{onDelete && (
+													{onDelete && deleteEligibility[i] && (
 														<Button type='button' size='icon-sm' variant='destructive-ghost' aria-label={`Delete row ${String(key)}`} onClick={() => onDelete(t, i)}>
 															<TrashCan aria-hidden='true' />
 														</Button>
@@ -520,6 +541,7 @@ export { DataTableContent as DataTable };
  * @param pendingRowKey - Stable key of a pending record.
  * @param onReorder - Controlled shared row insertion callback.
  * @param onDelete - Optional consumer-owned delete operation; the table never removes rows itself.
+ * @param canDelete - Optional per-row eligibility guard for the delete control.
  * @param rowActions - Optional consumer-owned contextual row actions.
  * @param children - Custom content when rows and columns are omitted.
  *
@@ -555,6 +577,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	pendingRowKey,
 	onReorder,
 	onDelete,
+	canDelete,
 	rowActions,
 	children,
 	surfaceVariant,
@@ -589,6 +612,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	pendingRowKey?: Key | null;
 	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
 	onDelete?: (row: Row, index: number) => void;
+	canDelete?: (row: Row, index: number) => boolean;
 	rowActions?: (row: Row, index: number) => readonly DataTableRowAction[];
 	children?: ReactNode;
 }): JSX.Element {
@@ -631,6 +655,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 							pendingRowKey={pendingRowKey}
 							onReorder={onReorder}
 							onDelete={onDelete}
+							canDelete={canDelete}
 							rowActions={rowActions}
 						/>
 					) : (

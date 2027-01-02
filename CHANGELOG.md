@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- Add opt-in shared DataTable row operations, explicit numeric and date typography, and a full-width table region in DataTableCard.
+- Add opt-in shared DataTable row operations with per-row delete eligibility, inferred and explicit numeric/date typography, and a full-width table region in DataTableCard.
 
 ## 0.5.3
 

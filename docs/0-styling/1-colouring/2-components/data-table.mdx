@@ -8,7 +8,7 @@ import DataTableDemo from './_demos/data-table.tsx';
 
 A table compares records along shared fields. Choose stable identities and meaningful column labels before adding search, sorting or actions. The renderer does not decide which records belong in the current view.
 
-Columns may set `valueType: 'number'` or `valueType: 'date'` to use monospaced typography for both displayed content and mapped edit controls. The table does not infer data types from values or property names. Ordinary cells use the surface palette's accessible 11 text token. `DataTable` and `DataTableCard` accept optional `onDelete(row, index)` and `rowActions(row, index)` callbacks; these expose consumer-owned operations without mutating the supplied rows. Supplying `onReorder` also renders a keyboard accessible move handle in the shared actions column. The actions column appears only when one of these callbacks is supplied. A custom `renderRow` replaces the default row markup and remains responsible for any actions in its cells.
+Columns use monospaced typography when `valueType` is explicitly `number` or `date`, a mapped input has `inputType: 'number'` or `'date'`, or an unformatted raw cell value is a number or `Date`. Use `valueType` for formatted numeric/date strings; explicit `valueType: 'text'` turns inference off. Ordinary cells use the surface palette's accessible 11 text token. `DataTable` and `DataTableCard` accept optional consumer-owned `onDelete(row, index)` and `rowActions(row, index)` callbacks. `canDelete(row, index)` can hide delete controls for permission or occupancy rules; it defaults to true when `onDelete` is supplied. The table never mutates rows. Supplying `onReorder` also renders an accessible keyboard move handle. The shared actions column appears only if at least one delete is eligible, or reordering/contextual actions are enabled. A custom `renderRow` replaces the default row markup and remains responsible for any actions in its cells.
 
 ## Explore a controlled directory
 
@@ -47,7 +47,7 @@ Use a stable `rowKey`, not the visible index. An index changes when a user sorts
 | Long readable label     | `width: 'wide-wrapped'`              |
 | Actions                 | `width: 'actions'`                   |
 
-For row operations, pass `onDelete={(row) => requestDelete(row.id)}` only where the host has permission to offer deletion. It renders a labelled destructive Carbon trash control and calls the supplied callback when activated; it does not remove a row or bypass a permission guard. Use `rowActions={(row) => [{ label: 'Open', onSelect: () => openRecord(row.id) }]}` for contextual menu entries. Both are optional and may be omitted for read-only rows.
+For row operations, pass `onDelete={(row) => requestDelete(row.id)}` with `canDelete={(row) => !row.occupied}` when eligibility varies by row. Only eligible rows show the labelled destructive Carbon trash control. It calls the supplied callback when activated and does not remove a row or bypass the host's guard. Use `rowActions={(row) => [{ label: 'Open', onSelect: () => openRecord(row.id) }]}` for contextual menu entries. These callbacks are optional and may be omitted for read-only rows.
 
 Mapped fields receive the chosen control variant and compact size. Use `detail` for another row of related information. Use `renderRow` only when the normal cell contract cannot represent the row.
 

@@ -100,6 +100,81 @@ test('data table applies declared numeric/date typography and exposes opt-in row
 	assert.match(markup, /<input[^>]*class="[^"]*font-mono/u);
 });
 
+test('data table infers raw and editable number/date typography while preserving explicit overrides', () => {
+	const markup = renderToStaticMarkup(
+		React.createElement(DataTable, {
+			rows: [{ id: 'r-1', rawAmount: 42, rawDate: new Date('2026-06-01T00:00:00Z'), amount: '9', date: '2026-06-02', formatted: 'Jun 3, 2026', ordinary: 12 }],
+			rowKey: 'id',
+			columns: [
+				{ key: 'rawAmount', label: 'Raw amount' },
+				{ key: 'rawDate', label: 'Raw date' },
+				{ key: 'amount', label: 'Number input', field: (): MappedFormField => ({ type: 'input', id: 'number-input', name: 'number-input', label: 'Number input', inputType: 'number', value: '9' }) },
+				{ key: 'date', label: 'Date input', field: (): MappedFormField => ({ type: 'input', id: 'date-input', name: 'date-input', label: 'Date input', inputType: 'date', value: '2026-06-02' }) },
+				{ key: 'formatted', label: 'Formatted date', valueType: 'date' },
+				{ key: 'ordinary', label: 'Explicit text', valueType: 'text' },
+			],
+		}),
+	);
+	assert.match(markup, /<td[^>]*font-mono[^>]*><span[^>]*title="42">42<\/span>/u, 'raw numeric values infer numeric typography');
+	assert.match(markup, /<td[^>]*font-mono[^>]*><span[^>]*title="Mon Jun 01 2026/u, 'raw Date values infer date typography');
+	assert.match(markup, /<input(?=[^>]*id="number-input")(?=[^>]*class="[^"]*font-mono)[^>]*>/u, 'number inputType infers typography without valueType');
+	assert.match(markup, /<input(?=[^>]*id="date-input")(?=[^>]*class="[^"]*font-mono)[^>]*>/u, 'date inputType infers typography without valueType');
+	assert.match(markup, /<td[^>]*font-mono[^>]*><span[^>]*title="Jun 3, 2026">Jun 3, 2026/u, 'formatted strings use explicit date metadata');
+	const ordinaryCell = markup.match(/<td[^>]*><span[^>]*title="12">12<\/span><\/td>/u)?.[0];
+	assert.ok(ordinaryCell);
+	assert.doesNotMatch(ordinaryCell, /font-mono/u, 'explicit text metadata overrides a raw numeric value');
+
+	const directRow = renderToStaticMarkup(
+		React.createElement(DataTableRow, {
+			cells: [
+				{ key: 'amount', content: 42 },
+				{ key: 'date', content: new Date('2026-06-01T00:00:00Z') },
+				{ key: 'field', field: { type: 'input', id: 'direct-number', label: 'Number', inputType: 'number', value: '5' } },
+			],
+		}),
+	);
+	assert.match(directRow, /<td[^>]*font-mono[^>]*><span[^>]*title="42">42<\/span>/u);
+	assert.match(directRow, /<td[^>]*font-mono[^>]*><span[^>]*title="Mon Jun 01 2026/u);
+	assert.match(directRow, /<input(?=[^>]*id="direct-number")(?=[^>]*class="[^"]*font-mono)[^>]*>/u);
+});
+
+test('data table renders delete controls only for rows that pass canDelete', () => {
+	/**
+	 * Identifies a stage and whether it currently contains an item.
+	 */
+	type Stage = { id: string; occupied: boolean };
+	const rows: readonly Stage[] = [
+		{ id: 'empty-stage', occupied: false },
+		{ id: 'occupied-stage', occupied: true },
+	] as const;
+	const markup = renderToStaticMarkup(
+		React.createElement(DataTableCard<Stage>, {
+			title: 'Pipeline',
+			description: 'Stages',
+			rows,
+			columns: [{ key: 'id', label: 'Stage' }],
+			rowKey: 'id',
+			canDelete: row => !row.occupied,
+			onDelete: () => undefined,
+		}),
+	);
+	assert.match(markup, /aria-label="Delete row empty-stage"/u);
+	assert.doesNotMatch(markup, /aria-label="Delete row occupied-stage"/u);
+	assert.match(markup, /<th[^>]*>Actions<\/th>/u, 'shared actions column remains for at least one eligible row');
+
+	const noneEligible = renderToStaticMarkup(
+		React.createElement(DataTable<Stage>, {
+			rows,
+			columns: [{ key: 'id', label: 'Stage' }],
+			rowKey: 'id',
+			canDelete: () => false,
+			onDelete: () => undefined,
+		}),
+	);
+	assert.doesNotMatch(noneEligible, /aria-label="Delete row/u);
+	assert.doesNotMatch(noneEligible, /<th[^>]*>Actions<\/th>/u, 'no empty shared actions column is added when no row is eligible');
+});
+
 // @terra-test-id styling.components.data-table.content.empty
 test('empty data uses a table row by default and an editor empty state inside its overflow frame', () => {
 	const cols = [{ key: 'name', label: 'Name' }];
