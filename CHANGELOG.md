@@ -16,6 +16,20 @@
 
 The local source metadata had remained at 0.3.0 while 0.4.0 was already published. This release advances the reconciled source and verified public package contract without inventing an unavailable historical release record.
 
+### Published workspace artifacts
+
+Both public npm packages were independently built and published from their original release commits. The registry version and SHA-512 integrity values below were verified after publication.
+
+| Package                                                                   | Version | Verified release source commit             |
+| ------------------------------------------------------------------------- | ------- | ------------------------------------------ |
+| [Styling](https://www.npmjs.com/package/@terra-symposium/styling/v/0.5.0) | 0.5.0   | `3d63765ba174d7b7e92d7f9e9d1eb0b7abe74a56` |
+| [Auth](https://www.npmjs.com/package/@terra-symposium/auth/v/0.5.0)       | 0.5.0   | `ade7b1dfc2ad4ef09fec55c47d61549b7867c842` |
+
+- Styling: `sha512-CChnmT9vHbhhNS9G+KToMCPR6T+PqQe8ocyb79v1Z9+3Xmkka/boLInXtNO8FQoPYAAl7Nd8k2+Pugs1KHxtAg==`
+- Auth: `sha512-ohPZSJ0UUJAOxPed6D64eAcJNCiyymLiNxG5u6bMcrg2DKuc2EmTqw0VArh0HdZ0/JBh6b2wz1lStc8uqdytIg==`
+
+The two independent release histories were combined linearly at `6f17e6e05ba3d2518f28e706a6214414bac4ae10`. All fifty changed package, documentation and test paths match the corresponding original release source blobs; the original release tips are retained under the local provenance tags `styling-v0.5.0` and `auth-v0.5.0`. Synchronising this source record does not republish either package or initiate a Portfolio deployment.
+
 ## 0.3.0
 
 ### Minor Changes
