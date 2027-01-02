@@ -89,8 +89,8 @@ for (const { width, height, name } of VIEWPORTS)
 				await expect.poll(() => dir.evaluate(el => Boolean(el.closest('astro-island[ssr]')))).toBe(false);
 
 				await expect(page.getByRole('heading', { name: 'Explore a controlled directory' })).toBeVisible();
-				await page.getByRole('button', { name: 'Search customers (0 applied)' }).click();
 				const query = page.getByRole('searchbox', { name: 'Search customers' });
+				await expect(query).toBeVisible();
 				await query.fill('impossible');
 				await expect(page.getByText('No matching customers', { exact: true })).toBeVisible();
 				await query.fill('');
@@ -99,8 +99,8 @@ for (const { width, height, name } of VIEWPORTS)
 				await page.getByRole('checkbox', { name: 'Select Dahlia' }).click();
 				await page.getByRole('button', { name: 'Next', exact: true }).click();
 				await expect(page.getByText('6 matching · 1 selected', { exact: true })).toBeVisible();
-				await page.getByRole('combobox', { name: 'Sort customers' }).click();
-				await page.getByRole('option', { name: 'Value: high to low' }).click();
+				await page.getByRole('button', { name: 'Sort', exact: true }).click();
+				await page.getByRole('radio', { name: 'Value: high to low' }).click();
 				await page
 					.getByRole('row', { name: /Banksia/ })
 					.getByRole('button', { name: 'Details' })
