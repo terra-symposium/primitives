@@ -170,3 +170,91 @@ test('shared social sign in reports provider errors as an alert', async ({ page 
 	await page.getByRole('button', { name: 'Continue with Google' }).click();
 	await expect(page.getByRole('alert')).toContainText('Social sign-in is temporarily unavailable.');
 });
+
+test('profile wizard supports required select fields and submits the selected value', async ({ page }) => {
+	await page.goto('/?profile-wizard&profile-select');
+	await page.getByLabel('First name').fill('Ada');
+	await page.getByLabel('Last name').fill('Lovelace');
+	await page.getByRole('combobox', { name: 'Role' }).click();
+	await page.getByRole('option', { name: 'Student' }).click();
+	await page.getByRole('button', { name: 'Complete profile' }).click();
+	await expect(page).toHaveURL(/signed-in\?role=student$/);
+});
+
+test('provider-specific pending state prevents concurrent provider requests', async ({ page }) => {
+	await page.goto('/?provider-loading');
+	const google = page.getByRole('button', { name: 'Continue with Google' });
+	const microsoft = page.getByRole('button', { name: 'Continue with Microsoft' });
+	await google.click();
+	await expect(google).toBeDisabled();
+	await expect(microsoft).toBeDisabled();
+});
+
+test('link confirmation forwards token, type and destination', async ({ page }) => {
+	await page.goto('/?link-confirm');
+	await page.getByRole('button', { name: 'Continue' }).click();
+	await expect(page).toHaveURL(/signed-in$/);
+});
+
+test('password setup rejects mismatch and forwards matching passwords and invite token', async ({ page }) => {
+	await page.goto('/?password-setup');
+	await page.getByLabel('New password', { exact: true }).fill('synthetic-password-123');
+	await page.getByLabel('Confirm new password').fill('mismatch-password-123');
+	await page.getByRole('button', { name: 'Set password' }).click();
+	await expect(page.getByRole('alert')).toContainText('The passwords do not match.');
+	await page.getByLabel('Confirm new password').fill('synthetic-password-123');
+	await page.getByRole('button', { name: 'Set password' }).click();
+	await expect(page).toHaveURL(/signed-in$/);
+});
+
+test('provisional verification reports failure and forwards the token with valid password', async ({ page }) => {
+	await page.goto('/?provisional-verify');
+	await page.getByLabel('Password', { exact: true }).fill('incorrect-password-123');
+	await page.getByRole('button', { name: 'Verify and continue' }).click();
+	await expect(page.getByRole('alert')).toContainText('Incorrect password.');
+	await page.getByLabel('Password', { exact: true }).fill('synthetic-password-123');
+	await page.getByRole('button', { name: 'Verify and continue' }).click();
+	await expect(page).toHaveURL(/signed-in$/);
+});
+
+test('invitation unavailable, continue and licence-required claim states stay explicit', async ({ page }) => {
+	await page.goto('/?invitation&unavailable');
+	await expect(page.getByRole('alert')).toContainText('This invitation is unavailable.');
+	await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+	await page.goto('/?invitation');
+	await page.getByRole('button', { name: 'Continue' }).click();
+	await expect(page).toHaveURL(/signed-in$/);
+	await page.goto('/?invitation&claim');
+	await page.getByRole('button', { name: 'Accept invitation' }).click();
+	await expect(page.getByRole('status')).toContainText('waiting for an active licence');
+	await expect(page.getByRole('link', { name: 'Choose a licence' })).toBeVisible();
+});
+
+test('signup accepts host consent content and custom submit copy', async ({ page }) => {
+	await page.goto('/?flow&mode=signUp&custom-copy');
+	await page.getByLabel('First Name').fill('Ada');
+	await page.getByLabel('Last Name').fill('Lovelace');
+	await page.getByLabel('Email').fill('auth-ui@example.com');
+	await page.getByRole('button', { name: 'Continue', exact: true }).click();
+	await expect(page.getByRole('checkbox', { name: 'Confirm synthetic consent' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Register now' })).toBeVisible();
+});
+
+test('failed reset returns to the recovery code stage and supports retry', async ({ page }) => {
+	await page.goto('/?flow&mode=signIn&reset-retry');
+	await page.getByLabel('Email').fill('auth-ui@example.com');
+	await page.getByRole('button', { name: 'Continue', exact: true }).click();
+	await page.getByRole('button', { name: 'Forgot password?' }).click();
+	await page.getByRole('button', { name: 'Send Reset Code' }).click();
+	await page.locator('#code').fill('123456');
+	await page.getByLabel('New Password').fill('new-password-123');
+	await page.getByLabel('Confirm Password').fill('new-password-123');
+	await page.getByRole('button', { name: 'Reset Password' }).click();
+	await expect(page.getByLabel('Enter the 6-digit reset code sent to your email.')).toBeVisible();
+	await expect(page.getByRole('alert')).toBeVisible();
+	await page.locator('#code').fill('123456');
+	await page.getByLabel('New Password').fill('new-password-123');
+	await page.getByLabel('Confirm Password').fill('new-password-123');
+	await page.getByRole('button', { name: 'Reset Password' }).click();
+	await expect(page).toHaveURL(/signed-in$/);
+});

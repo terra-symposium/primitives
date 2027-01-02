@@ -131,7 +131,7 @@ export type AuthProfileField = {
 	name: string;
 	label: string;
 	step: number;
-	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio';
+	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio' | 'select';
 	required?: boolean;
 	readOnly?: boolean;
 	value?: string;

@@ -85,7 +85,7 @@ import { z } from 'zod';
 
 // COMPONENTS
 import { AuthForm, AuthField as Field, AuthCodeField, AuthMessage, AuthSocialButtons, AuthSubmitButton } from '@terra-symposium/auth/ui';
-import { Button, ButtonLink, Fieldset, Input, Label, Legend, RadioGroup, RadioGroupItem, Textarea } from '@terra-symposium/styling/ui';
+import { Button, ButtonLink, Fieldset, FormSelect, Input, Label, Legend, RadioGroup, RadioGroupItem, Textarea } from '@terra-symposium/styling/ui';
 
 // DATA
 import { AUTH_SUBMIT_CLASS } from '@terra-symposium/auth/ui';
@@ -151,7 +151,7 @@ export type AuthProfileField = {
 	name: string;
 	label: string;
 	step: number;
-	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio';
+	type?: 'text' | 'email' | 'tel' | 'password' | 'textarea' | 'radio' | 'select';
 	required?: boolean;
 	readOnly?: boolean;
 	value?: string;
@@ -1065,6 +1065,23 @@ function AuthProfileFields({ fields, values: vals, onChange }: { fields: readonl
 								maxLength={f.maxLength}
 								value={val}
 								onChange={e => onChange(f.name, e.currentTarget.value)}
+							/>
+						</Label>
+					);
+				if (f.type === 'select')
+					return (
+						<Label key={f.name} htmlFor={id} className='grid gap-1 text-sm font-medium'>
+							{f.label}
+							<FormSelect
+								id={id}
+								name={f.name}
+								ariaLabel={f.label}
+								required={f.required}
+								disabled={f.readOnly}
+								placeholder={f.placeholder}
+								value={val}
+								options={f.options ?? []}
+								onValueChange={next => onChange(f.name, next)}
 							/>
 						</Label>
 					);
