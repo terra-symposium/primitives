@@ -242,7 +242,7 @@ for (const width of [390, 640, 768, 1024, 1280, 1536]) {
 		const toolbar = page.getByRole('group', { name: 'Table controls', exact: true });
 		await expect(toolbar).toHaveCount(1);
 		await expect(page.getByText('Structural records', { exact: true })).toBeVisible();
-		const sort = toolbar.getByRole('button', { name: 'Sort: Original order' });
+		const sort = toolbar.getByRole('button', { name: 'Sort', exact: true });
 		const filter = toolbar.getByRole('button', { name: 'Filter (0 applied)' });
 		const search = toolbar.getByRole('searchbox', { name: 'Search Toolbar records' });
 		const add = toolbar.getByRole('button', { name: 'Add' });
@@ -255,6 +255,8 @@ for (const width of [390, 640, 768, 1024, 1280, 1536]) {
 		expect(controls[1]!.x).toBeGreaterThan(controls[0]!.x);
 		expect(controls[4]!.x).toBeGreaterThan(controls[3]!.x);
 		for (const control of [sort, filter, view, add]) await expect(control).toHaveAttribute('data-variant', 'gray-tonal');
+		await expect(add).toHaveAttribute('data-size', 'icon-sm');
+		await expect(add.locator('span:not(.sr-only)')).toHaveCount(0);
 		for (let i = 1; i < controls.length; i++) {
 			const prev = controls[i - 1]!,
 				next = controls[i]!;
@@ -285,7 +287,9 @@ for (const width of [390, 640, 768, 1024, 1280, 1536]) {
 		await expect(table.getByRole('textbox', { name: 'Name' })).toHaveCount(4);
 		await page.keyboard.press('Escape');
 		await sort.click();
+		await expect(page.getByRole('radio', { name: 'Original order' })).toBeChecked();
 		await page.getByRole('radio', { name: 'Amount descending' }).click();
+		await expect(sort).toHaveText('Sort');
 		await expect(table.getByRole('textbox', { name: 'Name' }).first()).toHaveValue('Beta');
 		await view.click();
 		const viewOpts = page.getByRole('dialog', { name: 'View' });

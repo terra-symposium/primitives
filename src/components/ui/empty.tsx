@@ -14,6 +14,7 @@ import { cn } from '../../lib/cn.js';
 import { useState } from 'react';
 
 // COMPONENTS
+import * as React from 'react';
 import { Spinner } from './spinner.js';
 
 // TYPES

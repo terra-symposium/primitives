@@ -89,7 +89,7 @@ test('toolbar omits every unconfigured control and uses actual applied counts', 
 	const markup = renderToStaticMarkup(
 		<DataTableToolbar
 			add={<Button type='button'>Add</Button>}
-			sort={{ value: 'name', options: [{ value: 'name', label: 'Name' }], onChange: () => undefined }}
+			sort={{ value: 'name', options: [{ value: 'name', label: 'Name' }], onChange: () => undefined, label: 'Sort by task' }}
 			filters={filters}
 			search={{ value: 'Ada', label: 'Search people', onChange: () => undefined }}
 			view={{ value: 'table', options: [{ value: 'table', label: 'Table' }], onChange: () => undefined }}
@@ -98,12 +98,15 @@ test('toolbar omits every unconfigured control and uses actual applied counts', 
 	assert.match(markup, /aria-label="Filter \(1 applied\)"/u);
 	assert.match(markup, /aria-label="Search people"/u);
 	assert.match(markup, /type="search"/u);
-	assert.match(markup, /aria-label="Sort: Name"/u);
+	assert.match(markup, /focus-visible:ring-0[^"]*focus-visible:outline-2[^"]*focus-visible:outline-offset-\[-2px\][^"]*focus-visible:outline-primary-9/u);
+	assert.match(markup, /aria-label="Sort"/u);
+	assert.match(markup, /data-size="icon-sm"[^>]*aria-label="Add"/u);
+	assert.doesNotMatch(markup, /SortAscending[^>]*>[^<]*Name/u);
 	assert.match(markup, /aria-label="View: Table"/u);
-	assert.doesNotMatch(markup, /Search people \(1 applied\)/u);
+	assert.doesNotMatch(markup, /Search people \(1 applied\)|aria-label="Sort: Name"/u);
 	assert.doesNotMatch(markup, /role="combobox"/u);
 	assert.ok(markup.indexOf('>Add<') < markup.indexOf('aria-label="Search people"'));
-	assert.ok(markup.indexOf('aria-label="Search people"') < markup.indexOf('aria-label="Sort: Name"'));
+	assert.ok(markup.indexOf('aria-label="Search people"') < markup.indexOf('aria-label="Sort"'));
 	assert.doesNotMatch(
 		renderToStaticMarkup(<ConfiguredDataTable title='Structural records' rows={rows} rowKey={row => row.id} columns={[{ key: 'name', label: 'Name', kind: 'text' }]} />),
 		/data-slot="data-table-toolbar"|Search Structural records/u,
@@ -136,7 +139,7 @@ test('configured table owns surface and tonal toolbar controls for gray and seco
 			/>,
 		);
 		assert.ok(markup.includes(`data-variant="${variant}"`));
-		for (const label of ['Add record', 'Sort: Name', 'Filter (0 applied)', 'View: Table', 'Previous', 'Next']) {
+		for (const label of ['Add record', 'Sort', 'Filter (0 applied)', 'View: Table', 'Previous', 'Next']) {
 			assert.ok(
 				markup
 					.match(/<button[^>]+>/gu)
@@ -146,4 +149,45 @@ test('configured table owns surface and tonal toolbar controls for gray and seco
 			);
 		}
 	}
+});
+
+test('toolbar preserves meaningful icon-only Add names and slotted native semantics', () => {
+	const disabled = renderToStaticMarkup(
+		<DataTableToolbar
+			add={
+				<Button disabled>
+					<span>Add customer</span>
+				</Button>
+			}
+		/>,
+	);
+	assert.match(disabled, /data-size="icon-sm"[^>]*disabled=""[^>]*aria-label="Add customer"/u);
+	assert.doesNotMatch(disabled, /<span>Add customer<\/span>/u);
+	const linked = renderToStaticMarkup(
+		<DataTableToolbar
+			add={variant => (
+				<Button asChild variant={variant}>
+					<a href='/new-record'>Add record</a>
+				</Button>
+			)}
+		/>,
+	);
+	assert.match(linked, /<a[^>]*href="\/new-record"[^>]*data-size="icon-sm"[^>]*aria-label="Add record"/u);
+	assert.doesNotMatch(linked, /<span>Add record<\/span>/u);
+	const crm = renderToStaticMarkup(
+		<DataTableToolbar
+			add={variant => (
+				<>
+					<span data-testid='dialog-sibling'>Existing dialog content</span>
+					<Button variant={variant} size='sm' aria-label='Add opportunity' title='Configure journey stages before adding opportunities' disabled>
+						<span>Add opportunity</span>
+					</Button>
+				</>
+			)}
+		/>,
+	);
+	assert.match(crm, /data-testid="dialog-sibling">Existing dialog content/u);
+	assert.match(crm, /data-size="icon-sm"[^>]*disabled=""[^>]*aria-label="Add opportunity"/u);
+	assert.match(crm, /title="Configure journey stages before adding opportunities"/u);
+	assert.doesNotMatch(crm, /<span>Add opportunity<\/span>/u);
 });

@@ -8,12 +8,12 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { cn } from '../lib/cn.js';
+import { cn, transformChildrenToString } from '../lib/cn.js';
 import { useId } from 'react';
 
 // COMPONENTS
 import * as React from 'react';
-import { Filter, SortAscending, View } from '@carbon/icons-react';
+import { Add, Filter, SortAscending, View } from '@carbon/icons-react';
 import { Button } from './ui/button.js';
 import { Input } from './ui/input.js';
 import { Label } from './ui/label.js';
@@ -142,6 +142,42 @@ function FilterCriterion({ filter }: { filter: DataTableToolbarFilter }): JSX.El
 }
 
 /**
+ * Normalizes explicit Add buttons without replacing opaque domain-owned dialog
+ * components. Transparent fragments preserve the caller's grouped controls.
+ *
+ * @param control Caller-supplied creation control or fragment.
+ * @param variant Inherited tonal action appearance.
+ *
+ * @return Icon-only Terra buttons with their original accessible names and handlers.
+ */
+function renderAddControl(control: ReactNode, variant: ButtonVariant): ReactNode {
+	if (!React.isValidElement<React.ComponentProps<typeof Button>>(control)) return control;
+	if (control.type === React.Fragment) {
+		return React.cloneElement(
+			control,
+			undefined,
+			React.Children.map(control.props.children, child => renderAddControl(child, variant)),
+		);
+	}
+	if (control.type !== Button) return control;
+	const child = control.props.asChild && React.isValidElement<{ children?: ReactNode; 'aria-label'?: string; title?: string }>(control.props.children) ? control.props.children : null;
+	const label =
+		control.props['aria-label']?.trim() ||
+		child?.props['aria-label']?.trim() ||
+		transformChildrenToString(control.props.children).trim() ||
+		control.props.title?.trim() ||
+		child?.props.title?.trim() ||
+		'Add';
+	return React.cloneElement(control, {
+		variant,
+		size: 'icon-sm',
+		'aria-label': label,
+		title: control.props.title ?? label,
+		children: child ? React.cloneElement(child, undefined, <Add aria-hidden='true' />) : <Add aria-hidden='true' />,
+	});
+}
+
+/**
  * Presents configured Add and inline search first, with optional sort,
  * filter and view popovers grouped on the right.
  *
@@ -160,6 +196,8 @@ function FilterCriterion({ filter }: { filter: DataTableToolbarFilter }): JSX.El
 export function DataTableToolbar({ leading, sort, filters, onClearFilters, search, add, view, toolbarVariant = 'gray-tonal', className }: DataTableToolbarProps): JSX.Element | null {
 	const searchId = useId();
 	const applied = countDataTableFilters(filters ?? []);
+	const addControl = typeof add === 'function' ? add(toolbarVariant) : add;
+
 	if (!hasDataTableToolbarControls({ leading, sort, filters, search, add, view })) return null;
 
 	return (
@@ -169,7 +207,7 @@ export function DataTableToolbar({ leading, sort, filters, onClearFilters, searc
 			aria-label='Table controls'
 			className={cn('flex min-w-0 flex-wrap items-center gap-2 max-[768px]:[&>button]:min-h-11 max-[768px]:[&>button]:min-w-11', className)}
 		>
-			{typeof add === 'function' ? add(toolbarVariant) : React.isValidElement<{ variant?: ButtonVariant }>(add) && add.type === Button ? React.cloneElement(add, { variant: toolbarVariant }) : add}
+			{renderAddControl(addControl, toolbarVariant)}
 			{search && (
 				<div className='min-w-0 flex-1 basis-48 max-w-lg'>
 					<Label htmlFor={searchId} className='sr-only'>
@@ -179,7 +217,7 @@ export function DataTableToolbar({ leading, sort, filters, onClearFilters, searc
 						id={searchId}
 						type='search'
 						aria-label={search.label ?? 'Search table'}
-						className='w-full max-[768px]:min-h-11'
+						className='w-full focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-9 max-[768px]:min-h-11'
 						placeholder={search.placeholder ?? 'Search'}
 						value={search.value}
 						onChange={event => search.onChange(event.target.value)}
@@ -191,14 +229,8 @@ export function DataTableToolbar({ leading, sort, filters, onClearFilters, searc
 				{sort && (
 					<Popover>
 						<PopoverTrigger asChild>
-							<Button
-								type='button'
-								variant={toolbarVariant}
-								size='sm'
-								className='max-[768px]:min-h-11 max-[768px]:min-w-11'
-								aria-label={`${sort.label ?? 'Sort'}: ${sort.options.find(opt => opt.value === sort.value)?.label ?? sort.value}`}
-							>
-								<SortAscending aria-hidden='true' /> {sort.options.find(opt => opt.value === sort.value)?.label ?? sort.label ?? 'Sort'}
+							<Button type='button' variant={toolbarVariant} size='sm' className='max-[768px]:min-h-11 max-[768px]:min-w-11' aria-label='Sort'>
+								<SortAscending aria-hidden='true' /> Sort
 							</Button>
 						</PopoverTrigger>
 						<PopoverContent align='end' aria-label={sort.label ?? 'Sort table'} className={POPOVER_CLASS}>
@@ -209,6 +241,7 @@ export function DataTableToolbar({ leading, sort, filters, onClearFilters, searc
 										<div key={opt.value} className='flex items-center gap-2'>
 											<RadioGroupItem id={optId} value={opt.value} />
 											<Label htmlFor={optId}>{opt.label}</Label>
+											{sort.value === opt.value && <span className='text-primary-11 text-xs font-medium'>Selected</span>}
 										</div>
 									);
 								})}

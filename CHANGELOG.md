@@ -1,5 +1,12 @@
 # @terra-symposium/styling
 
+## 0.5.1
+
+### Patch Changes
+
+- Keep DataTable search focus visible inside scroll-clipped layouts, render Add as an icon-only control, and keep the Sort trigger label stable while marking the selected option in its popover.
+- Preserve the labelled and disabled native creation controls inside transparent fragments, including slotted links and domain-owned siblings. Existing Auth 0.5.0 peer compatibility remains unchanged.
+
 ## 0.5.0
 
 ### Minor Changes
