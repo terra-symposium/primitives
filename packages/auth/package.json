@@ -1,6 +1,6 @@
 {
 	"name": "@terra-symposium/auth",
-	"version": "0.4.3",
+	"version": "0.5.0",
 	"description": "Shared Terra authentication pipeline for Better Auth.",
 	"repository": {
 		"type": "git",
