@@ -42,7 +42,7 @@ async function dragEvent(tgt: import('@playwright/test').Locator, type: 'dragsta
 async function expectInsertionEdge(row: import('@playwright/test').Locator, edge: 'before' | 'after') {
 	await expect(row).toHaveClass(new RegExp(`data-table-drop-${edge}`, 'u'));
 	const cells = await row.locator('td').all();
-	expect(cells).toHaveLength(2);
+	expect(cells).toHaveLength(3);
 	for (const cell of cells) {
 		expect(await cell.evaluate(element => getComputedStyle(element).boxShadow)).toMatch(
 			edge === 'before' ? /^rgb\(\d+, \d+, \d+\) 0px 4px 0px 0px inset$/u : /^rgb\(\d+, \d+, \d+\) 0px -4px 0px 0px inset$/u,
