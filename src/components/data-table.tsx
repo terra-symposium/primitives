@@ -10,10 +10,14 @@ IMPORTS
 
 // API
 import { cn } from '../lib/cn.js';
+import { getUiTonalVariantFromVariant } from './ui/variants.js';
 import { useDataTableReorder } from './data-table-reorder.js';
+import { hasDataTableToolbarControls } from './data-table-toolbar.js';
 
 // COMPONENTS
+import * as React from 'react';
 import { Button } from './ui/button.js';
+import { DataTableToolbar } from './data-table-toolbar.js';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card.js';
 import { Empty } from './ui/empty.js';
 import { Fragment } from 'react';
@@ -22,8 +26,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 
 // TYPES
 import type { ComponentProps, JSX, Key, ReactNode } from 'react';
+import type { DataTableToolbarProps } from './data-table-toolbar.js';
 import type { MappedFormField } from './forms.js';
 import type { TableSize } from './ui/table.js';
+import type { CardVariant } from './ui/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -375,6 +381,7 @@ export { DataTableContent as DataTable };
  * @param action - Optional heading action.
  * @param toolbar - Custom toolbar content.
  * @param toolbarData - Optional mapped toolbar controls.
+ * @param controls - Optional standardized table controls.
  * @param pagination - Pagination controls.
  * @param add - Optional creation control.
  * @param save - Optional asynchronous persistence callback.
@@ -388,6 +395,7 @@ export { DataTableContent as DataTable };
  * @param renderRow - Optional custom row renderer.
  * @param detail - Supplemental row details.
  * @param variant - Table layout behavior.
+ * @param surfaceVariant - Shared card visual variant; toolbar actions inherit its color with tonal treatment.
  * @param tableLayout - Automatic or fixed column sizing.
  * @param tableWidth - Optional minimum width preset.
  * @param size - Cell padding preset.
@@ -407,6 +415,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	action,
 	toolbar,
 	toolbarData,
+	controls,
 	pagination,
 	add,
 	save,
@@ -429,6 +438,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	pendingRowKey,
 	onReorder,
 	children,
+	surfaceVariant,
 }: {
 	title: ReactNode;
 	description: ReactNode;
@@ -436,8 +446,9 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	action?: ReactNode;
 	toolbar?: ReactNode;
 	toolbarData?: readonly MappedFormField[];
+	controls?: DataTableToolbarProps;
 	pagination?: ReactNode;
-	add?: ReactNode;
+	add?: DataTableToolbarProps['add'];
 	save?: () => void | Promise<void>;
 	saving?: boolean;
 	footer?: ReactNode;
@@ -448,7 +459,8 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	rowProps?: (row: Row, index: number) => Omit<ComponentProps<typeof TableRow>, 'children' | 'className' | 'key'>;
 	renderRow?: (row: Row, index: number) => ReactNode;
 	detail?: (row: Row, index: number) => ReactNode;
-	variant?: 'default' | 'editor';
+	variant?: 'default' | 'editor' | CardVariant;
+	surfaceVariant?: CardVariant;
 	tableLayout?: 'auto' | 'fixed';
 	tableWidth?: 'medium' | 'wide' | 'wider';
 	size?: TableSize;
@@ -459,15 +471,18 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
 	children?: ReactNode;
 }): JSX.Element {
+	const tableControls = { ...controls, add: controls?.add ?? add };
+	const tableVariant = surfaceVariant ?? (variant && variant !== 'default' && variant !== 'editor' ? variant : 'gray-tonal');
 	return (
-		<Card variant='gray-tonal' size='sm'>
+		<Card variant={tableVariant} size='sm'>
 			<CardHeader topRight={action}>
 				<CardTitle>{title}</CardTitle>
 				<CardDescription>{description}</CardDescription>
 			</CardHeader>
 			{header && <div className='px-3 pb-3'>{header}</div>}
-			{(toolbar || toolbarData?.length) && (
+			{(toolbar || toolbarData?.length || hasDataTableToolbarControls(tableControls)) && (
 				<div className='px-3 pb-3'>
+					<DataTableToolbar {...tableControls} toolbarVariant={getUiTonalVariantFromVariant(tableVariant)} />
 					{toolbar}
 					{toolbarData && <MappedFormFields data={toolbarData} layout='inline' variant={controlVariant ?? 'primary-ghost'} size='sm' className={toolbar ? 'mt-3' : undefined} />}
 				</div>
@@ -483,7 +498,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 							rowProps={rowProps}
 							renderRow={renderRow}
 							detail={detail}
-							variant={variant}
+							variant={variant === 'editor' ? 'editor' : 'default'}
 							tableLayout={tableLayout}
 							tableWidth={tableWidth}
 							size={size ?? 'xs'}
@@ -498,11 +513,10 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 					)}
 				</div>
 			</CardContent>
-			{Boolean(pagination || add || save || footer) && (
+			{Boolean(pagination || save || footer) && (
 				<CardFooter className='flex-wrap justify-between gap-3'>
 					<div className='flex items-center gap-2'>{pagination}</div>
 					<div className='flex flex-wrap items-center justify-end gap-3'>
-						{add}
 						{footer}
 						{save && (
 							<Button variant='primary' size='sm' loading={saving} onClick={save}>

@@ -15,7 +15,7 @@ import { cn } from '../../lib/cn.js';
 import { cva } from 'class-variance-authority';
 
 // TYPES
-import type { FormControlVariant, UiColor, UiSize, UiType } from './types.js';
+import type { ButtonVariant, FormControlVariant, UiColor, UiSize, UiType } from './types.js';
 
 /*//////////////////////////////////////////////////
 MATRIX HELPERS
@@ -37,6 +37,34 @@ function flattenColorTypeGrid<T extends Record<string, Record<string, string>>>(
 		}
 	}
 	return flattened;
+}
+
+const UI_COLORS: readonly UiColor[] = ['primary', 'secondary', 'gray', 'destructive', 'success', 'caution'];
+
+/**
+ * Resolves the shared palette color from a color/treatment variant.
+ *
+ * @param variant A supported shared variant such as `gray-ghost`.
+ * @param fallback Color used for neutral or unknown semantic variants.
+ * @return The color family inherited by related controls.
+ */
+export function getUiColorFromVariant(variant: string | undefined, fallback: UiColor = 'gray'): UiColor {
+	if (variant === 'ghost-destructive' || variant === 'error') return 'destructive';
+	if (variant === 'correct') return 'success';
+	if (variant === 'warning') return 'caution';
+	if (variant === 'info') return 'primary';
+	return UI_COLORS.find(color => variant === color || variant?.startsWith(`${color}-`)) ?? fallback;
+}
+
+/**
+ * Resolves the tonal action treatment that matches a shared visual variant.
+ *
+ * @param variant A supported shared variant such as `gray-ghost`.
+ * @param fallback Color used for neutral or unknown semantic variants.
+ * @return The same palette family with tonal treatment.
+ */
+export function getUiTonalVariantFromVariant(variant: string | undefined, fallback: UiColor = 'gray'): ButtonVariant {
+	return `${getUiColorFromVariant(variant, fallback)}-tonal` as ButtonVariant;
 }
 
 /*//////////////////////////////////////////////////

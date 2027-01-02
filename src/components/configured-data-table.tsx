@@ -9,11 +9,13 @@ IMPORTS
 
 // API
 import { cn } from '../lib/cn.js';
+import { getUiTonalVariantFromVariant } from './ui/variants.js';
 
 // COMPONENTS
 import * as React from 'react';
 import { Add, ChevronLeft, ChevronRight, OverflowMenuVertical, Redo, TrashCan, Undo } from '@carbon/icons-react';
 import { DataTableContent } from './data-table.js';
+import { DataTableToolbar } from './data-table-toolbar.js';
 import { DataTableReorderHandle } from './data-table-reorder.js';
 import { Button } from './ui/button.js';
 import { Input } from './ui/input.js';
@@ -23,6 +25,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 // TYPES
 import type { DataTableColumn } from './data-table.js';
+import type { CardVariant } from './ui/types.js';
+import type { DataTableToolbarProps, DataTableToolbarFilter, DataTableToolbarSort, DataTableToolbarView } from './data-table-toolbar.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -80,6 +84,7 @@ export type ConfiguredDataTableProps<Row extends object> = {
 	title: string;
 	description?: string;
 	bare?: boolean;
+	variant?: CardVariant;
 	tableWidth?: 'medium' | 'wide' | 'wider';
 	emptyState?: { title: string; description?: string };
 	detail?: (row: Row) => React.ReactNode;
@@ -87,7 +92,7 @@ export type ConfiguredDataTableProps<Row extends object> = {
 	rowKey: (row: Row) => RowKey;
 	columns: readonly TableColumn<Row>[];
 	create?: () => Row;
-	createDialog?: React.ReactNode;
+	createDialog?: DataTableToolbarProps['add'];
 	header?: React.ReactNode;
 	rowActions?: (row: Row) => React.ReactNode;
 	rowDelete?: (row: Row) => React.ReactNode;
@@ -98,6 +103,11 @@ export type ConfiguredDataTableProps<Row extends object> = {
 	confirmRemove?: (row: Row) => boolean | Promise<boolean>;
 	serverPagination?: TablePagination<Row>;
 	searchText?: (row: Row) => string;
+	search?: boolean;
+	view?: DataTableToolbarView;
+	sort?: DataTableToolbarSort & { defaultValue?: string; compareRows?: (left: Row, right: Row, val: string) => number };
+	filters?: readonly (DataTableToolbarFilter & { matchesRow?: (row: Row, val: string) => boolean })[];
+	onClearFilters?: () => void;
 };
 
 /*//////////////////////////////////////////////////
@@ -156,6 +166,7 @@ const RowActions = {
  *
  * @param title - Display and accessible search title.
  * @param description - Optional card description.
+ * @param variant - Surface appearance; all toolbar controls inherit its color.
  * @param bare - Renders controls and table without a wrapping card.
  * @param tableWidth - Optional minimum width preset for contained horizontal overflow.
  * @param emptyState - Optional message for an empty directory.
@@ -174,7 +185,12 @@ const RowActions = {
  * @param reorderLabel - Optional human-readable name for each row reorder handle.
  * @param confirmRemove - Optional user confirmation before staging removal.
  * @param serverPagination - Optional externally paginated rows and callbacks.
- * @param searchText - Optional searchable text accessor.
+ * @param searchText - Optional searchable text accessor enabling search.
+ * @param search - Explicitly enables or disables search; defaults to a configured accessor or server search capability.
+ * @param view - Optional controlled presentation choices.
+ * @param sort - Optional controlled sort choices.
+ * @param filters - Optional controlled filter criteria.
+ * @param onClearFilters - Optional atomic filter reset callback.
  *
  * @return The configured, editable data directory.
  */
@@ -182,6 +198,7 @@ export function ConfiguredDataTable<Row extends object>({
 	title,
 	description,
 	bare,
+	variant = 'gray-tonal',
 	tableWidth,
 	emptyState,
 	detail,
@@ -200,6 +217,11 @@ export function ConfiguredDataTable<Row extends object>({
 	confirmRemove,
 	serverPagination,
 	searchText,
+	search,
+	view,
+	sort,
+	filters,
+	onClearFilters,
 }: ConfiguredDataTableProps<Row>): React.JSX.Element {
 	const [baseline, setBaseline] = React.useState<readonly Row[]>(rows);
 	const [draft, setDraft] = React.useState<readonly Row[]>(rows);
@@ -242,14 +264,29 @@ export function ConfiguredDataTable<Row extends object>({
 		setErrs(prev => ({ ...prev, fields: { ...prev.fields, [id]: { ...prev.fields?.[id], [key]: undefined } } }));
 	};
 	const draftById = new Map(draft.map(row => [rowKey(row), row]));
-	const filtered = serverPagination
+	const searched = serverPagination
 		? serverPagination.rows.filter(row => !removedIds.includes(rowKey(row))).map(row => draftById.get(rowKey(row)) ?? row)
 		: draft.filter(row => (searchText?.(row) ?? Object.values(row).join(' ')).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+	const filtered = serverPagination
+		? searched
+		: searched.filter(row => (filters ?? []).every(filter => filter.value === filter.defaultValue || !filter.matchesRow || filter.matchesRow(row, filter.value)));
+	const ordered = !serverPagination && sort?.compareRows ? [...filtered].sort((left, right) => sort.compareRows!(left, right, sort.value)) : filtered;
 	const currPage = serverPagination?.page ?? page;
 	const pages = Math.max(1, Math.ceil((serverPagination?.total ?? filtered.length) / 10));
 	const serverDraftRow = focusId === null ? undefined : draft.find(row => rowKey(row) === focusId && !serverPagination?.rows.some(item => rowKey(item) === focusId));
-	const visible = serverPagination ? (serverDraftRow ? [serverDraftRow, ...filtered] : filtered) : filtered.slice(currPage * 10, currPage * 10 + 10);
-	const reorderEnabled = Boolean(save && canReorder && !saving && !serverPagination && !query.trim() && visible.length === draft.length && currPage === 0);
+	const visible = serverPagination ? (serverDraftRow ? [serverDraftRow, ...filtered] : filtered) : ordered.slice(currPage * 10, currPage * 10 + 10);
+	const reorderEnabled = Boolean(
+		save &&
+		canReorder &&
+		!saving &&
+		!serverPagination &&
+		!query &&
+		!filters?.some(filter => filter.value !== filter.defaultValue) &&
+		(!sort || sort.value === sort.defaultValue) &&
+		visible.length === draft.length &&
+		visible.every((row, i) => rowKey(row) === rowKey(draft[i]!)) &&
+		currPage === 0,
+	);
 	/**
 	 * Stages a valid stable-key insertion and discards redo history for the new edit.
 	 *
@@ -505,28 +542,60 @@ export function ConfiguredDataTable<Row extends object>({
 			)}
 		</div>
 	);
+	const tableToolbar = (
+		<DataTableToolbar
+			toolbarVariant={getUiTonalVariantFromVariant(variant)}
+			sort={
+				sort && {
+					...sort,
+					onChange(val) {
+						setPage(0);
+						sort.onChange(val);
+					},
+				}
+			}
+			filters={filters?.map(filter => ({
+				...filter,
+				onChange(val) {
+					setPage(0);
+					filter.onChange(val);
+				},
+			}))}
+			onClearFilters={
+				onClearFilters &&
+				(() => {
+					setPage(0);
+					onClearFilters();
+				})
+			}
+			search={
+				(search ?? Boolean(searchText || serverPagination?.search)) && (!serverPagination || serverPagination.search)
+					? {
+							value: query,
+							label: `Search ${title}`,
+							onChange(val) {
+								setQuery(val);
+								setPage(0);
+								serverPagination?.search?.(val);
+							},
+						}
+					: undefined
+			}
+			view={view}
+			add={
+				createDialog ??
+				(create ? (
+					<Button type='button' variant={getUiTonalVariantFromVariant(variant)} size='icon-sm' aria-label='Add' title='Add' onClick={draftActions.add}>
+						<Add aria-hidden='true' />
+					</Button>
+				) : undefined)
+			}
+		/>
+	);
 	if (bare)
 		return (
 			<div className='min-w-0'>
-				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
-					{create && !createDialog && (
-						<Button variant='primary-tonal' size='icon-sm' aria-label='Add' title='Add' onClick={draftActions.add}>
-							<Add aria-hidden='true' />
-						</Button>
-					)}
-					{createDialog}
-					<Input
-						type='search'
-						aria-label={`Search ${title}`}
-						placeholder='Search'
-						value={query}
-						onChange={event => {
-							setQuery(event.target.value);
-							setPage(0);
-							serverPagination?.search?.(event.target.value);
-						}}
-					/>
-				</div>
+				{tableToolbar}
 				{errs.table && (
 					<p role='alert' className='text-destructive'>
 						{errs.table}
@@ -548,7 +617,7 @@ export function ConfiguredDataTable<Row extends object>({
 				<div className='flex flex-wrap items-center justify-between gap-3 py-3'>
 					<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 						<Button
-							variant='gray-ghost'
+							variant={getUiTonalVariantFromVariant(variant)}
 							size='icon-sm'
 							aria-label='Previous'
 							title='Previous'
@@ -561,7 +630,7 @@ export function ConfiguredDataTable<Row extends object>({
 							{currPage + 1} / {pages}
 						</span>
 						<Button
-							variant='gray-ghost'
+							variant={getUiTonalVariantFromVariant(variant)}
 							size='icon-sm'
 							aria-label='Next'
 							title='Next'
@@ -576,32 +645,14 @@ export function ConfiguredDataTable<Row extends object>({
 			</div>
 		);
 	return (
-		<Card className='not-prose [&_:where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,hr,pre,img,video)]:m-0' variant='gray-tonal' size='sm'>
+		<Card className='not-prose [&_:where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,hr,pre,img,video)]:m-0' variant={variant} size='sm'>
 			<CardHeader>
 				<CardTitle>{title}</CardTitle>
 				{description && <CardDescription>{description}</CardDescription>}
 				{header}
 			</CardHeader>
 			<CardContent>
-				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
-					{create && !createDialog && (
-						<Button variant='primary-tonal' size='icon-sm' aria-label='Add' title='Add' onClick={draftActions.add}>
-							<Add aria-hidden='true' />
-						</Button>
-					)}
-					{createDialog}
-					<Input
-						type='search'
-						aria-label={`Search ${title}`}
-						placeholder='Search'
-						value={query}
-						onChange={event => {
-							setQuery(event.target.value);
-							setPage(0);
-							serverPagination?.search?.(event.target.value);
-						}}
-					/>
-				</div>
+				{tableToolbar}
 				{errs.table && (
 					<p role='alert' className='text-destructive'>
 						{errs.table}
@@ -624,7 +675,7 @@ export function ConfiguredDataTable<Row extends object>({
 			<CardFooter className='flex flex-wrap items-center justify-between gap-3'>
 				<div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
 					<Button
-						variant='gray-ghost'
+						variant={getUiTonalVariantFromVariant(variant)}
 						size='icon-sm'
 						aria-label='Previous'
 						title='Previous'
@@ -637,7 +688,7 @@ export function ConfiguredDataTable<Row extends object>({
 						{currPage + 1} / {pages}
 					</span>
 					<Button
-						variant='gray-ghost'
+						variant={getUiTonalVariantFromVariant(variant)}
 						size='icon-sm'
 						aria-label='Next'
 						title='Next'

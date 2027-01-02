@@ -14,7 +14,7 @@ import test from 'node:test';
 
 // COMPONENTS
 import React from 'react';
-import { DataTable, DataTableContent, DataTableRow } from '../../src/components/data-table.tsx';
+import { DataTable, DataTableCard, DataTableContent, DataTableRow } from '../../src/components/data-table.tsx';
 
 // TYPES
 import type { DataTableColumn, MappedFormField } from '@terra-symposium/styling/ui';
@@ -30,6 +30,7 @@ test('data table maps columns, missing values, custom renderers, detail rows, an
 				{ key: 'custom', label: 'Position', render: (_row, i) => i },
 			],
 			rowKey: 'id',
+			tableLayout: 'fixed',
 			rowClassName: () => 'student-row',
 			pendingRowKey: 'student-1',
 			detail: () => React.createElement('span', null, 'Student detail'),
@@ -39,11 +40,20 @@ test('data table maps columns, missing values, custom renderers, detail rows, an
 	assert.strictEqual(DataTable, DataTableContent, 'the public component alias preserves the tested renderer');
 	assert.match(markup, /<table[^>]*class="[^"]*table-fixed/u, 'table content uses constrained columns so cell text can truncate');
 	assert.match(markup, /<th[^>]*>Student<\/th>/u);
-	assert.match(markup, /<th[^>]*scope="row"[^>]*class="[^"]*max-w-0 overflow-hidden[^"]*"[^>]*><span[^>]*max-w-full truncate[^>]*title="Ada">Ada<\/span><\/th>/u);
+	assert.match(
+		markup,
+		/<th[^>]*class="[^"]*min-w-56[^"]*"[^>]*scope="row"[^>]*><span[^>]*block min-w-0 truncate[^>]*title="Ada">Ada<\/span><\/th>/u,
+		'fixed rows retain the configured column width and truncation',
+	);
 	assert.match(markup, /title="—">—<\/span>/u, 'null values use the visible missing-value marker');
 	assert.match(markup, /title="0">0<\/span>/u, 'custom renderers receive the row index');
 	assert.match(markup, /class="[^"]*opacity-60[^"]*student-row/u);
 	assert.match(markup, /<td[^>]*colSpan="3"[^>]*><span>Student detail<\/span><\/td>/u);
+	assert.doesNotMatch(
+		renderToStaticMarkup(React.createElement(DataTable, { rows: [{ id: 'a' }], columns: [{ key: 'id', label: 'ID' }], rowKey: 'id' })),
+		/<table[^>]*class="[^"]*table-fixed/u,
+		'automatic sizing is the default; fixed sizing is opt-in',
+	);
 });
 
 // @terra-test-id styling.components.data-table.row.presentation
@@ -113,4 +123,30 @@ test('public DataTable renders typed mapped field controls with their validation
 	assert.match(markup, /<label[^>]*class="[^"]*sr-only"[^>]*for="student-name">Student name<\/label>/u);
 	assert.match(markup, /id="student-name-description"[^>]*>Name shown in the student directory\.<\/p>/u);
 	assert.match(markup, /id="student-name-error" role="alert"[^>]*>Enter a student name\.<\/p>/u);
+});
+
+test('data table card separates layout mode from its visual surface and inherits tonal controls', () => {
+	const markup = renderToStaticMarkup(
+		React.createElement(DataTableCard, {
+			title: 'Secondary directory',
+			description: 'A secondary surface',
+			variant: 'secondary-ghost',
+			controls: { sort: { value: 'name', options: [{ value: 'name', label: 'Name' }], onChange: () => undefined } },
+		}),
+	);
+	assert.match(markup, /data-variant="secondary-ghost"/u);
+	assert.match(markup, /data-variant="secondary-tonal"/u);
+	const editor = renderToStaticMarkup(
+		React.createElement(DataTableCard, {
+			title: 'Editor',
+			description: 'Editor mode',
+			variant: 'editor',
+			surfaceVariant: 'gray-ghost',
+			rows: [],
+			columns: [],
+			emptyState: { title: 'Nothing to edit' },
+		}),
+	);
+	assert.match(editor, /data-variant="gray-ghost"/u);
+	assert.match(editor, /Nothing to edit/u);
 });

@@ -10,6 +10,7 @@ import {
 	CheckboxHarness,
 	ComboboxHarness,
 	DataTableHarness,
+	DataTableToolbarHarness,
 	ConfiguredTableHarness,
 	ServerTableHarness,
 	EmptyHarness,
@@ -33,6 +34,7 @@ export function getStaticPaths() {
 		'checkbox',
 		'combobox',
 		'data-table',
+		'data-table-toolbar',
 		'configured-data-table',
 		'reorder-table',
 		'reorder-table-bare',
@@ -58,6 +60,7 @@ export function getStaticPaths() {
 		{n === 'checkbox' && <CheckboxHarness client:load />}
 		{n === 'combobox' && <ComboboxHarness client:load />}
 		{n === 'data-table' && <DataTableHarness client:load />}
+		{n === 'data-table-toolbar' && <DataTableToolbarHarness client:load />}
 		{n === 'configured-data-table' && <ConfiguredTableHarness client:load />}
 		{n === 'reorder-table' && <ConfiguredTableHarness reorder count={5} client:load />}
 		{n === 'reorder-table-bare' && <ConfiguredTableHarness reorder bare count={5} client:load />}

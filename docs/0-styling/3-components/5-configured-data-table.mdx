@@ -44,7 +44,7 @@ const columns: TableColumn<Stage>[] = [
 
 ## Choose the record controls
 
-The table supports the following optional composition points. Keep authorization in the host; hiding an action is not authorization.
+The table supports the following optional composition points. Set `variant='gray-ghost'` to select a card surface; Add, Filter, Sort, View and pagination use the inherited colour with tonal styling. For a custom creation dialog, pass a render callback that receives the derived button variant. Keep authorization in the host; hiding an action is not authorization.
 
 | Prop            | Result                              |
 | --------------- | ----------------------------------- |
@@ -102,7 +102,7 @@ The host action must check authorization, expected record versions, field constr
 
 |||[Local data]
 
-Search and ten-row client pagination are automatic. Reordering requires the complete unfiltered list on one page. Set `canReorder` with `save` and use `reorderLabel` for human-readable grip names. Edits and selection of the current page do not replace the full draft.
+Ten-row client pagination is automatic. Search is optional: use `search`, a `searchText` accessor or server search callback. The Search popover displays whether a query is applied; sort and filter can be configured independently. Reordering requires the complete unfiltered list in its original order on one page. Set `canReorder` with `save` and use `reorderLabel` for human-readable grip names. Edits and selection of the current page do not replace the full draft.
 
 |||
 

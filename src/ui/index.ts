@@ -18,6 +18,7 @@ export * from '../components/ui/index.js';
 export * from '../components/data-list.js';
 export * from '../components/data-table.js';
 export * from '../components/data-table-reorder.js';
+export * from '../components/data-table-toolbar.js';
 export { actionResultFailed, MappedForm } from '../components/mapped-form.js';
 export type { MappedFormFieldFor, MappedFormSchema } from '../components/mapped-form.js';
 export type { MappedFormField } from '../components/forms.js';

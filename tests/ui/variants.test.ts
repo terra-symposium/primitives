@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { menuItemVariants } from '../../src/components/ui/variants.ts';
+import { menuItemVariants, getUiColorFromVariant, getUiTonalVariantFromVariant } from '../../src/components/ui/variants.ts';
 
 // DATA
 import {
@@ -44,6 +44,20 @@ const actionTypes = ['saturated', 'outline', 'ghost', 'tonal', 'glass', 'underli
 const surfaceTypes = ['outline', 'ghost', 'tonal', 'saturated', 'glass'] as const;
 const formTypes = ['default', 'outline', 'ghost', 'tonal'] as const;
 const toggleTypes = ['default', 'outline', 'ghost', 'tonal'] as const;
+
+test('shared variant color inheritance resolves the family and neutral fallback', () => {
+	assert.equal(getUiColorFromVariant('gray-ghost'), 'gray');
+	assert.equal(getUiColorFromVariant('secondary-glass'), 'secondary');
+	assert.equal(getUiColorFromVariant('ghost-destructive'), 'destructive');
+	assert.equal(getUiColorFromVariant('transparent'), 'gray');
+	assert.equal(getUiColorFromVariant(undefined, 'primary'), 'primary');
+	assert.equal(getUiTonalVariantFromVariant('gray-ghost'), 'gray-tonal');
+	assert.equal(getUiTonalVariantFromVariant('secondary-ghost'), 'secondary-tonal');
+	assert.equal(getUiTonalVariantFromVariant('success-outline'), 'success-tonal');
+	assert.equal(getUiTonalVariantFromVariant('error'), 'destructive-tonal');
+	assert.equal(getUiTonalVariantFromVariant('warning'), 'caution-tonal');
+	assert.equal(getUiTonalVariantFromVariant('correct'), 'success-tonal');
+});
 
 /*//////////////////////////////////////////////////
 HELPERS

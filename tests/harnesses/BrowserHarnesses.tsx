@@ -305,6 +305,7 @@ export function ConfiguredTableHarness({ reorder = false, bare = false, count = 
 		<>
 			<ConfiguredDataTable
 				title='Test records'
+				search
 				bare={bare}
 				canReorder={reorder}
 				reorderLabel={bare ? row => row.name : undefined}
@@ -366,5 +367,98 @@ export function ServerTableHarness() {
 			/>
 			<Output name='server-saved' value={saved} />
 		</>
+	);
+}
+
+/**
+ * Exercises the standard toolbar with independently controlled sort, filter and
+ * search choices, plus a directory that deliberately has no toolbar controls.
+ *
+ * @return An interactive synthetic directory with two filter criteria.
+ */
+export function DataTableToolbarHarness() {
+	/**
+	 * Synthetic record used to exercise all directory controls.
+	 */
+	type Row = { id: string; name: string; status: string; kind: string; amount: number };
+	const rows: Row[] = [
+		{ id: 'a', name: 'Alpha', status: 'open', kind: 'local', amount: 20 },
+		{ id: 'b', name: 'Beta', status: 'closed', kind: 'local', amount: 40 },
+		{ id: 'c', name: 'Gamma', status: 'open', kind: 'remote', amount: 30 },
+		{ id: 'd', name: 'Delta', status: 'open', kind: 'local', amount: 10 },
+	];
+	const [order, setOrder] = React.useState('original');
+	const [view, setView] = React.useState('table');
+	const [status, setStatus] = React.useState('all');
+	const [kind, setKind] = React.useState('all');
+	return (
+		<div className='grid gap-4'>
+			<ConfiguredDataTable
+				title='Toolbar records'
+				variant='gray-ghost'
+				rows={rows}
+				rowKey={row => row.id}
+				columns={[
+					{ key: 'name', label: 'Name', kind: 'text', editable: true },
+					{ key: 'amount', label: 'Amount', kind: 'number' },
+				]}
+				search
+				view={{
+					value: view,
+					options: [
+						{ value: 'table', label: 'Table' },
+						{ value: 'kanban', label: 'Kanban' },
+					],
+					onChange: setView,
+				}}
+				sort={{
+					value: order,
+					defaultValue: 'original',
+					options: [
+						{ value: 'original', label: 'Original order' },
+						{ value: 'asc', label: 'Amount ascending' },
+						{ value: 'desc', label: 'Amount descending' },
+					],
+					onChange: setOrder,
+					compareRows: (left, right, val) => (val === 'asc' ? left.amount - right.amount : val === 'desc' ? right.amount - left.amount : 0),
+				}}
+				filters={[
+					{
+						id: 'status',
+						label: 'Status',
+						value: status,
+						defaultValue: 'all',
+						options: [
+							{ value: 'all', label: 'All statuses' },
+							{ value: 'open', label: 'Open' },
+							{ value: 'closed', label: 'Closed' },
+						],
+						onChange: setStatus,
+						matchesRow: (row, val) => row.status === val,
+					},
+					{
+						id: 'kind',
+						label: 'Kind',
+						value: kind,
+						defaultValue: 'all',
+						options: [
+							{ value: 'all', label: 'All kinds' },
+							{ value: 'local', label: 'Local' },
+							{ value: 'remote', label: 'Remote' },
+						],
+						onChange: setKind,
+						matchesRow: (row, val) => row.kind === val,
+					},
+				]}
+				onClearFilters={() => {
+					setStatus('all');
+					setKind('all');
+				}}
+				create={() => ({ id: 'new', name: '', status: 'open', kind: 'local', amount: 0 })}
+				save={async ({ rows: next }) => ({ rows: next })}
+			/>
+			<ConfiguredDataTable title='Structural records' rows={[rows[0]!]} rowKey={row => row.id} columns={[{ key: 'name', label: 'Name', kind: 'text' }]} />
+			<output data-testid='toolbar-view'>{view}</output>
+		</div>
 	);
 }

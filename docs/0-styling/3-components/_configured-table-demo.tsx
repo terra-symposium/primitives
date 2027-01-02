@@ -85,6 +85,7 @@ export function ConfiguredTableDemo(): React.JSX.Element {
 			<ConfiguredDataTable
 				key={String(long)}
 				title='Journey stages'
+				search={long}
 				tableWidth='wider'
 				description={`A fictional, editable workflow. Columns: ${COLS.map(col => col.label).join(', ')}.`}
 				rows={rows}

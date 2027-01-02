@@ -43,7 +43,7 @@ test('drafts persist across pages and search, undo removal, and failed save', as
 	await expect(save).toBeDisabled();
 });
 
-test('icon Add sits beside default search and focuses an inline row', async ({ page }) => {
+test('icon Add shares the optional search toolbar and focuses an inline row', async ({ page }) => {
 	await page.goto('/browser-test/configured-data-table/');
 	const add = page.getByRole('button', { name: 'Add' });
 	const save = page.getByRole('button', { name: 'Save' });
@@ -61,7 +61,7 @@ test('icon Add sits beside default search and focuses an inline row', async ({ p
 		),
 	).toBe('');
 	expect(await add.locator('svg').count()).toBe(1);
-	await expect(search).not.toHaveAttribute('data-variant', 'ghost');
+	await expect(add).toHaveAttribute('data-variant', 'gray-tonal');
 	await add.click();
 	await expect(page.getByRole('textbox', { name: 'Name' }).first()).toBeFocused();
 	await expect(save).toBeEnabled();
@@ -234,3 +234,64 @@ test('keyboard opens, dismisses and selects non-drag ordering controls', async (
 	await expect(choices).toBeHidden();
 	await expect(page.getByRole('button', { name: /^Move r[1-5]$/u }).first()).toHaveAttribute('aria-label', 'Move r2');
 });
+
+for (const width of [390, 640, 768, 1024, 1280, 1536]) {
+	test(`standard toolbar applies optional controls, counts and keyboard focus at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/browser-test/data-table-toolbar/');
+		const toolbar = page.getByRole('group', { name: 'Table controls', exact: true });
+		await expect(toolbar).toHaveCount(1);
+		await expect(page.getByText('Structural records', { exact: true })).toBeVisible();
+		const sort = toolbar.getByRole('button', { name: 'Sort: Original order' });
+		const filter = toolbar.getByRole('button', { name: 'Filter (0 applied)' });
+		const search = toolbar.getByRole('searchbox', { name: 'Search Toolbar records' });
+		const add = toolbar.getByRole('button', { name: 'Add' });
+		const view = toolbar.getByRole('button', { name: 'View: Table' });
+		for (const control of [add, search, sort, filter, view]) await expect(control).toBeInViewport();
+		const controls = await Promise.all([add, search, sort, filter, view].map(control => control.boundingBox()));
+		expect(controls.every(Boolean)).toBe(true);
+		if (width < 768) expect(controls.filter((_, i) => i !== 1).every(control => control!.height >= 44 && control!.width >= 44)).toBe(true);
+		expect(controls[1]!.width).toBeLessThanOrEqual(512);
+		expect(controls[1]!.x).toBeGreaterThan(controls[0]!.x);
+		expect(controls[4]!.x).toBeGreaterThan(controls[3]!.x);
+		for (const control of [sort, filter, view, add]) await expect(control).toHaveAttribute('data-variant', 'gray-tonal');
+		for (let i = 1; i < controls.length; i++) {
+			const prev = controls[i - 1]!,
+				next = controls[i]!;
+			expect(next.y > prev.y + 4 || next.x > prev.x).toBe(true);
+		}
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		await filter.focus();
+		await page.keyboard.press('Enter');
+		const filters = page.getByRole('dialog', { name: 'Filter table' });
+		await expect(filters).toBeVisible();
+		await filters.getByRole('radio', { name: 'Open', exact: true }).click();
+		await filters.getByRole('radio', { name: 'Local', exact: true }).click();
+		await expect(toolbar.getByRole('button', { name: 'Filter (2 applied)' })).toBeVisible();
+		const table = page.getByRole('table').first();
+		await expect(table.getByRole('textbox', { name: 'Name' })).toHaveCount(2);
+		await page.keyboard.press('Escape');
+		await expect(filters).toBeHidden();
+		await expect(toolbar.getByRole('button', { name: 'Filter (2 applied)' })).toBeFocused();
+		const query = page.getByRole('searchbox', { name: 'Search Toolbar records' });
+		await query.fill('Delta');
+		await expect(table.getByRole('textbox', { name: 'Name' })).toHaveCount(1);
+		await expect(table.getByRole('textbox', { name: 'Name' })).toHaveValue('Delta');
+		await query.fill('');
+		await expect(query).toHaveValue('');
+		await toolbar.getByRole('button', { name: 'Filter (2 applied)' }).click();
+		await filters.getByRole('button', { name: 'Clear filters' }).click();
+		await expect(filter).toBeVisible();
+		await expect(table.getByRole('textbox', { name: 'Name' })).toHaveCount(4);
+		await page.keyboard.press('Escape');
+		await sort.click();
+		await page.getByRole('radio', { name: 'Amount descending' }).click();
+		await expect(table.getByRole('textbox', { name: 'Name' }).first()).toHaveValue('Beta');
+		await view.click();
+		const viewOpts = page.getByRole('dialog', { name: 'View' });
+		await viewOpts.getByRole('radio', { name: 'Kanban' }).click();
+		await expect(page.getByTestId('toolbar-view')).toHaveText('kanban');
+		await add.click();
+		await expect(table.getByRole('textbox', { name: 'Name' }).last()).toBeFocused();
+	});
+}

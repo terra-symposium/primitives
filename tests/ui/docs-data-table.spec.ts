@@ -89,15 +89,18 @@ for (const { width, height, name } of VIEWPORTS)
 				await expect.poll(() => dir.evaluate(el => Boolean(el.closest('astro-island[ssr]')))).toBe(false);
 
 				await expect(page.getByRole('heading', { name: 'Explore a controlled directory' })).toBeVisible();
-				const query = page.getByRole('textbox', { name: 'Search customers' });
+				await page.getByRole('button', { name: 'Search customers (0 applied)' }).click();
+				const query = page.getByRole('searchbox', { name: 'Search customers' });
 				await query.fill('impossible');
 				await expect(page.getByText('No matching customers', { exact: true })).toBeVisible();
 				await query.fill('');
+				await page.keyboard.press('Escape');
 				await expect(page.getByText('6 matching · 0 selected', { exact: true })).toBeVisible();
 				await page.getByRole('checkbox', { name: 'Select Dahlia' }).click();
 				await page.getByRole('button', { name: 'Next', exact: true }).click();
 				await expect(page.getByText('6 matching · 1 selected', { exact: true })).toBeVisible();
-				await page.getByRole('button', { name: 'Value: low to high' }).click();
+				await page.getByRole('combobox', { name: 'Sort customers' }).click();
+				await page.getByRole('option', { name: 'Value: high to low' }).click();
 				await page
 					.getByRole('row', { name: /Banksia/ })
 					.getByRole('button', { name: 'Details' })
@@ -113,8 +116,10 @@ for (const { width, height, name } of VIEWPORTS)
 				await page.getByRole('button', { name: 'Table view' }).click();
 				await page.getByRole('button', { name: 'Mark first row pending' }).click();
 				await expect(page.getByRole('button', { name: 'Clear pending' })).toBeVisible();
-				await page.getByRole('combobox', { name: 'Filter stage' }).click();
-				await page.getByRole('option', { name: 'Won', exact: true }).click();
+				await page.getByRole('button', { name: 'Filter (0 applied)' }).click();
+				await page.getByRole('radio', { name: 'Won', exact: true }).click();
+				await expect(page.getByRole('button', { name: 'Filter (1 applied)' })).toBeVisible();
+				await page.keyboard.press('Escape');
 				await expect(page.getByText('2 matching · 1 selected', { exact: true })).toBeVisible();
 				for (const label of ['Search and sort', 'Pagination', 'Grouped view']) {
 					await openAuthoredView(page, label);

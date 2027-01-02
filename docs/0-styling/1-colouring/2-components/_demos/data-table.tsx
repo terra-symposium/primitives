@@ -96,45 +96,43 @@ export default function DataTableDemo({ variant }: { variant?: string }): React.
 	];
 	return (
 		<div className='min-w-0 space-y-3'>
+			<UI.DataTableToolbar
+				sort={{
+					label: 'Sort customers',
+					value: descending ? 'desc' : 'asc',
+					options: [
+						{ value: 'asc', label: 'Value: low to high' },
+						{ value: 'desc', label: 'Value: high to low' },
+					],
+					onChange(val) {
+						setDescending(val === 'desc');
+						setPage(0);
+					},
+				}}
+				filters={[
+					{
+						id: 'stage',
+						label: 'Filter stage',
+						value: stage,
+						defaultValue: 'all',
+						options: [{ value: 'all', label: 'All stages' }, ...STAGES.map(val => ({ value: val, label: val }))],
+						onChange(val) {
+							setStage(val);
+							setPage(0);
+						},
+					},
+				]}
+				search={{
+					value: query,
+					label: 'Search customers',
+					placeholder: 'Search customers',
+					onChange(val) {
+						setQuery(val);
+						setPage(0);
+					},
+				}}
+			/>
 			<div className='flex flex-wrap items-center gap-2'>
-				<UI.Input
-					size='sm'
-					aria-label='Search customers'
-					placeholder='Search customers'
-					value={query}
-					onChange={e => {
-						setQuery(e.target.value);
-						setPage(0);
-					}}
-				/>
-				<UI.Select
-					value={stage}
-					onValueChange={v => {
-						setStage(v);
-						setPage(0);
-					}}
-				>
-					<UI.SelectTrigger aria-label='Filter stage'>
-						<UI.SelectValue />
-					</UI.SelectTrigger>
-					<UI.SelectContent>
-						{['all', ...STAGES].map(val => (
-							<UI.SelectItem key={val} value={val}>
-								{val === 'all' ? 'All stages' : val}
-							</UI.SelectItem>
-						))}
-					</UI.SelectContent>
-				</UI.Select>
-				<UI.Button
-					size='sm'
-					variant='gray-outline'
-					onClick={() => {
-						setDescending(v => !v);
-						setPage(0);
-					}}
-				>
-					{descending ? 'Value: high to low' : 'Value: low to high'}
-				</UI.Button>
 				<UI.Button
 					size='sm'
 					variant='gray-outline'
