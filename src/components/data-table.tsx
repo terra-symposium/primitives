@@ -10,15 +10,18 @@ IMPORTS
 
 // API
 import { cn } from '../lib/cn.js';
-import { getUiTonalVariantFromVariant } from './ui/variants.js';
+import { getUiColorFromVariant, getUiTonalVariantFromVariant } from './ui/variants.js';
 import { useDataTableReorder } from './data-table-reorder.js';
 import { hasDataTableToolbarControls } from './data-table-toolbar.js';
 
 // COMPONENTS
 import * as React from 'react';
+import { OverflowMenuVertical, TrashCan } from '@carbon/icons-react';
 import { Button } from './ui/button.js';
-import { DataTableToolbar } from './data-table-toolbar.js';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card.js';
+import { DataTableReorderHandle } from './data-table-reorder.js';
+import { DataTableToolbar } from './data-table-toolbar.js';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu.js';
 import { Empty } from './ui/empty.js';
 import { Fragment } from 'react';
 import { MappedFormFields } from './forms.js';
@@ -49,8 +52,20 @@ export type DataTableColumn<Row extends object> = {
 	height?: 'auto';
 	textSize?: 'sm';
 	fontWeight?: 'semibold';
+	// Explicit semantic type used for fixed-width numeric/date typography.
+	valueType?: 'text' | 'number' | 'date';
 	render?: (row: Row, index: number) => ReactNode;
 	field?: (row: Row, index: number) => MappedFormField | undefined;
+};
+
+/**
+ * A contextual action shown in a row's overflow menu.
+ */
+export type DataTableRowAction = {
+	label: string;
+	onSelect: () => void;
+	destructive?: boolean;
+	disabled?: boolean;
 };
 
 /**
@@ -67,6 +82,7 @@ export type DataTableCell = {
 	height?: 'auto';
 	textSize?: 'sm';
 	fontWeight?: 'semibold';
+	valueType?: 'text' | 'number' | 'date';
 };
 
 /*//////////////////////////////////////////////////
@@ -85,6 +101,14 @@ const WIDTH_CLASS = {
 	numeric: 'w-20 min-w-20 max-w-20 whitespace-nowrap',
 	select: 'w-52 min-w-52 max-w-52 whitespace-nowrap',
 };
+const TEXT_COLOR_CLASS = {
+	primary: 'text-primary-11',
+	secondary: 'text-secondary-11',
+	gray: 'text-gray-11',
+	destructive: 'text-red-900 dark:text-red-300',
+	success: 'text-emerald-900 dark:text-emerald-300',
+	caution: 'text-amber-900 dark:text-amber-300',
+} as const;
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -145,6 +169,7 @@ COMPONENTS
  * @param emphasizeFirstCol - Whether the first cell receives the stronger text weight.
  * @param size - Cell padding preset.
  * @param controlVariant - Variant applied to mapped field controls.
+ * @param textColor - Palette token applied to ordinary cell content.
  *
  * @return A shared table row containing the defined cells.
  */
@@ -155,6 +180,7 @@ export function DataTableRow({
 	emphasizeFirstColumn: emphasizeFirstCol = false,
 	size = 'default',
 	controlVariant = 'primary-ghost',
+	textColor = 'primary',
 }: {
 	cells: readonly DataTableCell[];
 	rowClassName?: string;
@@ -162,6 +188,7 @@ export function DataTableRow({
 	emphasizeFirstColumn?: boolean;
 	size?: TableSize;
 	controlVariant?: 'primary' | 'primary-ghost';
+	textColor?: keyof typeof TEXT_COLOR_CLASS;
 }): JSX.Element {
 	// @terra-test-source styling.components.data-table.cell
 	/**
@@ -173,7 +200,13 @@ export function DataTableRow({
 	 * @return A row header or data cell containing the mapped control or content.
 	 */
 	function renderCell(t: DataTableCell, i: number): JSX.Element {
-		const className = cn(ALIGN_CLASS[t.align ?? 'left'], t.width && WIDTH_CLASS[t.width], cellContentClass(t, emphasizeFirstCol && i === 0));
+		const className = cn(
+			TEXT_COLOR_CLASS[textColor],
+			ALIGN_CLASS[t.align ?? 'left'],
+			t.width && WIDTH_CLASS[t.width],
+			t.valueType && t.valueType !== 'text' && 'font-mono',
+			cellContentClass(t, emphasizeFirstCol && i === 0),
+		);
 		const content = t.field ? (
 			<MappedFormFields data={[t.field]} layout='stacked' labelClassName='sr-only' fieldClassName='p-0' />
 		) : typeof t.content === 'string' || typeof t.content === 'number' ? (
@@ -199,7 +232,9 @@ export function DataTableRow({
 				renderCell(
 					cellWithField(
 						cell,
-						cell.field && (cell.field.type === 'input' || cell.field.type === 'select') ? { ...cell.field, ...tableControlProps(controlVariant, cell.field.controlClassName) } : cell.field,
+						cell.field && (cell.field.type === 'input' || cell.field.type === 'select')
+							? { ...cell.field, ...tableControlProps(controlVariant, cn(cell.field.controlClassName, cell.valueType && cell.valueType !== 'text' && 'font-mono')) }
+							: cell.field,
 					),
 					i,
 				),
@@ -229,6 +264,9 @@ export function DataTableRow({
  * @param emphasizeFirstCol - Gives the first table cell stronger text weight.
  * @param pendingRowKey - Row key whose presentation should indicate pending work.
  * @param onReorder - Enables shared drag previews and reports the final row insertion position.
+ * @param onDelete - Optional delete action; called only after the user activates the row's destructive control.
+ * @param rowActions - Optional contextual actions rendered in the row overflow menu.
+ * @param textColor - Palette token applied to ordinary cell content.
  *
  * @return Table content or the configured editor empty state, with overflow framing in editor mode.
  */
@@ -249,6 +287,9 @@ export function DataTableContent<Row extends object>({
 	emphasizeFirstColumn: emphasizeFirstCol = false,
 	pendingRowKey,
 	onReorder,
+	onDelete,
+	rowActions,
+	textColor = 'primary',
 }: {
 	rows: readonly Row[];
 	columns: readonly DataTableColumn<Row>[];
@@ -266,8 +307,12 @@ export function DataTableContent<Row extends object>({
 	emphasizeFirstColumn?: boolean;
 	pendingRowKey?: Key | null;
 	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
+	onDelete?: (row: Row, index: number) => void;
+	rowActions?: (row: Row, index: number) => readonly DataTableRowAction[];
+	textColor?: keyof typeof TEXT_COLOR_CLASS;
 }): JSX.Element {
 	const reorder = useDataTableReorder(onReorder);
+	const hasRowActions = !renderRow && Boolean(onReorder || onDelete || rowActions);
 
 	// @terra-test-source styling.components.data-table.column-header
 	/**
@@ -280,7 +325,11 @@ export function DataTableContent<Row extends object>({
 	 */
 	function renderColHeader(d: DataTableColumn<Row>, i: number): JSX.Element {
 		return (
-			<TableHead key={d.key || i} style={size === 'xs' ? { height: 'auto', padding: 0 } : undefined} className={cn(ALIGN_CLASS[d.align ?? 'left'], d.width && WIDTH_CLASS[d.width])}>
+			<TableHead
+				key={d.key || i}
+				style={size === 'xs' ? { height: 'auto', padding: 0 } : undefined}
+				className={cn(TEXT_COLOR_CLASS[textColor], ALIGN_CLASS[d.align ?? 'left'], d.width && WIDTH_CLASS[d.width])}
+			>
 				{d.label}
 			</TableHead>
 		);
@@ -299,6 +348,7 @@ export function DataTableContent<Row extends object>({
 		const id = typeof rowKey === 'function' ? rowKey(t, i) : rowKey ? t[rowKey as keyof Row] : i;
 		const key = typeof id === 'string' || typeof id === 'number' ? id : i;
 		const rowDetail = detail?.(t, i);
+		const actions = rowActions?.(t, i) ?? [];
 		// Resolve every cell before the row callback, even when renderRow supplies the markup.
 		const row = {
 			cells: Array.from(cols, dataTableColDefinition => {
@@ -306,7 +356,9 @@ export function DataTableContent<Row extends object>({
 				const field = dataTableColDefinition.field?.(t, i);
 				const cell = cellWithField(
 					dataTableColDefinition,
-					field && controlVariant && (field.type === 'input' || field.type === 'select') ? { ...field, ...tableControlProps(controlVariant, field.controlClassName) } : field,
+					field && controlVariant && (field.type === 'input' || field.type === 'select')
+						? { ...field, ...tableControlProps(controlVariant, cn(field.controlClassName, dataTableColDefinition.valueType && dataTableColDefinition.valueType !== 'text' && 'font-mono')) }
+						: field,
 				);
 				cell.content = field ? undefined : dataTableColDefinition.render ? dataTableColDefinition.render(t, i) : rowVal === null || rowVal === undefined ? '—' : String(rowVal);
 				return cell;
@@ -323,14 +375,68 @@ export function DataTableContent<Row extends object>({
 						rowProps={{ ...row.props, ...reorder.rowProps(key) }}
 						size={size}
 						controlVariant={controlVariant}
+						textColor={textColor}
 						rowClassName={cn(pendingRowKey !== undefined && pendingRowKey === key && 'opacity-60', reorder.rowClassName(key), rowClassName?.(t, i))}
 						emphasizeFirstColumn={emphasizeFirstCol}
-						cells={row.cells}
+						cells={[
+							...row.cells,
+							...(hasRowActions
+								? [
+										{
+											key: '__row_actions',
+											align: 'right' as const,
+											width: 'actions' as const,
+											content: (
+												<div className='flex items-center justify-end gap-1'>
+													{onReorder && (
+														<DataTableReorderHandle
+															rowKey={key}
+															label={`row ${String(key)}`}
+															onMove={direction => {
+																const tgt = rows[i + direction];
+																if (tgt === undefined) return;
+																const tgtId = typeof rowKey === 'function' ? rowKey(tgt, i + direction) : rowKey ? tgt[rowKey as keyof Row] : i + direction;
+																onReorder(key, typeof tgtId === 'string' || typeof tgtId === 'number' ? tgtId : i + direction, direction < 0 ? 'before' : 'after');
+															}}
+														/>
+													)}
+													{onDelete && (
+														<Button type='button' size='icon-sm' variant='destructive-ghost' aria-label={`Delete row ${String(key)}`} onClick={() => onDelete(t, i)}>
+															<TrashCan aria-hidden='true' />
+														</Button>
+													)}
+													{actions.length > 0 && (
+														<DropdownMenu>
+															<DropdownMenuTrigger asChild>
+																<Button type='button' size='icon-sm' variant='gray-ghost' aria-label={`More actions for row ${String(key)}`}>
+																	<OverflowMenuVertical aria-hidden='true' />
+																</Button>
+															</DropdownMenuTrigger>
+															<DropdownMenuContent align='end'>
+																{actions.map(action => (
+																	<DropdownMenuItem
+																		key={action.label}
+																		disabled={action.disabled}
+																		className={action.destructive ? 'text-red-700 focus:text-red-700' : undefined}
+																		onSelect={action.onSelect}
+																	>
+																		{action.label}
+																	</DropdownMenuItem>
+																))}
+															</DropdownMenuContent>
+														</DropdownMenu>
+													)}
+												</div>
+											),
+										},
+									]
+								: []),
+						]}
 					/>
 				)}
 				{rowDetail != null && (
 					<TableRow>
-						<TableCell colSpan={cols.length}>{rowDetail}</TableCell>
+						<TableCell colSpan={cols.length + (hasRowActions ? 1 : 0)}>{rowDetail}</TableCell>
 					</TableRow>
 				)}
 			</Fragment>
@@ -346,13 +452,20 @@ export function DataTableContent<Row extends object>({
 				className={cn(tableLayout === 'fixed' && 'table-fixed', tableWidth === 'medium' && 'min-w-[680px]', tableWidth === 'wide' && 'min-w-[52rem]', tableWidth === 'wider' && 'min-w-[78rem]')}
 			>
 				<TableHeader>
-					<TableRow>{cols.map(renderColHeader)}</TableRow>
+					<TableRow>
+						{cols.map(renderColHeader)}
+						{hasRowActions && (
+							<TableHead scope='col' className={cn(TEXT_COLOR_CLASS[textColor], 'text-right')}>
+								Actions
+							</TableHead>
+						)}
+					</TableRow>
 				</TableHeader>
 				<TableBody>
 					{rows.map(renderTableRow)}
 					{variant !== 'editor' && rows.length === 0 && emptyState && (
 						<TableRow>
-							<TableCell colSpan={cols.length} className='p-0'>
+							<TableCell colSpan={cols.length + (hasRowActions ? 1 : 0)} className='p-0'>
 								<Empty title={emptyState.title} description={emptyState.description} variant='padded' />
 							</TableCell>
 						</TableRow>
@@ -404,6 +517,8 @@ export { DataTableContent as DataTable };
  * @param emphasizeFirstCol - Highlights the first cell in a row.
  * @param pendingRowKey - Stable key of a pending record.
  * @param onReorder - Controlled shared row insertion callback.
+ * @param onDelete - Optional consumer-owned delete operation; the table never removes rows itself.
+ * @param rowActions - Optional consumer-owned contextual row actions.
  * @param children - Custom content when rows and columns are omitted.
  *
  * @return A card containing its directory header, toolbar, table, and actions.
@@ -437,6 +552,8 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	emphasizeFirstColumn: emphasizeFirstCol,
 	pendingRowKey,
 	onReorder,
+	onDelete,
+	rowActions,
 	children,
 	surfaceVariant,
 }: {
@@ -469,6 +586,8 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 	emphasizeFirstColumn?: boolean;
 	pendingRowKey?: Key | null;
 	onReorder?: (draggedKey: Key, tgtKey: Key, position: 'before' | 'after') => void;
+	onDelete?: (row: Row, index: number) => void;
+	rowActions?: (row: Row, index: number) => readonly DataTableRowAction[];
 	children?: ReactNode;
 }): JSX.Element {
 	const tableControls = { ...controls, add: controls?.add ?? add };
@@ -488,8 +607,8 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 					{toolbarData && <MappedFormFields data={toolbarData} layout='inline' variant={controlVariant ?? 'primary-ghost'} size='sm' className={toolbar ? 'mt-3' : undefined} />}
 				</div>
 			)}
-			<CardContent className={isGhostSurface ? 'p-0' : 'pt-0'}>
-				<div data-slot='data-table' className='border-gray-6 border-t'>
+			<CardContent className='p-0'>
+				<div data-slot='data-table'>
 					{rows && cols ? (
 						<DataTableContent
 							rows={rows}
@@ -504,10 +623,13 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 							tableWidth={tableWidth}
 							size={size ?? 'xs'}
 							controlVariant={controlVariant ?? 'primary-ghost'}
+							textColor={getUiColorFromVariant(tableVariant, 'primary')}
 							emptyState={emptyState}
 							emphasizeFirstColumn={emphasizeFirstCol}
 							pendingRowKey={pendingRowKey}
 							onReorder={onReorder}
+							onDelete={onDelete}
+							rowActions={rowActions}
 						/>
 					) : (
 						children

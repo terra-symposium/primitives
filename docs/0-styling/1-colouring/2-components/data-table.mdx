@@ -8,6 +8,8 @@ import DataTableDemo from './_demos/data-table.tsx';
 
 A table compares records along shared fields. Choose stable identities and meaningful column labels before adding search, sorting or actions. The renderer does not decide which records belong in the current view.
 
+Columns may set `valueType: 'number'` or `valueType: 'date'` to use monospaced typography for both displayed content and mapped edit controls. The table does not infer data types from values or property names. Ordinary cells use the surface palette's accessible 11 text token. `DataTable` and `DataTableCard` accept optional `onDelete(row, index)` and `rowActions(row, index)` callbacks; these expose consumer-owned operations without mutating the supplied rows. Supplying `onReorder` also renders a keyboard accessible move handle in the shared actions column. The actions column appears only when one of these callbacks is supplied. A custom `renderRow` replaces the default row markup and remains responsible for any actions in its cells.
+
 ## Explore a controlled directory
 
 Try filtering by stage, changing value order, selecting customers across pages and opening row details. Mark a row pending to see its styling, or search for a name that is absent. Show loading and Show load error demonstrate distinct states; Retry loading and Complete loading return to the same records.
@@ -39,10 +41,13 @@ Use a stable `rowKey`, not the visible index. An index changes when a user sorts
 | ----------------------- | ------------------------------------ |
 | Row label               | `rowHeader`                          |
 | Numeric alignment       | `align: 'right'`, `width: 'numeric'` |
+| Numeric/date typography | `valueType: 'number'` or `'date'`    |
 | Custom cell             | `render(row, index)`                 |
 | Editable mapped control | `field(row, index)`                  |
 | Long readable label     | `width: 'wide-wrapped'`              |
 | Actions                 | `width: 'actions'`                   |
+
+For row operations, pass `onDelete={(row) => requestDelete(row.id)}` only where the host has permission to offer deletion. It renders a labelled destructive Carbon trash control and calls the supplied callback when activated; it does not remove a row or bypass a permission guard. Use `rowActions={(row) => [{ label: 'Open', onSelect: () => openRecord(row.id) }]}` for contextual menu entries. Both are optional and may be omitted for read-only rows.
 
 Mapped fields receive the chosen control variant and compact size. Use `detail` for another row of related information. Use `renderRow` only when the normal cell contract cannot represent the row.
 

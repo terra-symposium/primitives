@@ -76,6 +76,30 @@ test('data table row applies alignment, width, emphasis, and native row properti
 	assert.match(markup, /<td[^>]*class="[^"]*text-right[^"]*w-px[^"]*h-auto[^"]*text-sm[^"]*"[^>]*><span[^>]*title="9">9<\/span><\/td>/u);
 });
 
+test('data table applies declared numeric/date typography and exposes opt-in row actions', () => {
+	const markup = renderToStaticMarkup(
+		React.createElement(DataTable, {
+			rows: [{ id: 'r-1', amount: 42, date: '2026-06-01', target: 9 }],
+			rowKey: 'id',
+			columns: [
+				{ key: 'amount', label: 'Amount', valueType: 'number' },
+				{ key: 'date', label: 'Date', valueType: 'date' },
+				{ key: 'target', label: 'Target', valueType: 'number', field: (): MappedFormField => ({ type: 'input', id: 'target', name: 'target', label: 'Target', value: '9' }) },
+			],
+			onDelete: () => undefined,
+			rowActions: () => [{ label: 'Open', onSelect: () => undefined }],
+			onReorder: () => undefined,
+		}),
+	);
+	assert.match(markup, /<td[^>]*text-primary-11[^>]*font-mono/u);
+	assert.match(markup, /aria-label="Delete row r-1"/u);
+	assert.match(markup, /aria-label="More actions for row r-1"/u);
+	assert.match(markup, /aria-label="Move row r-1"/u);
+	assert.match(markup, /<th[^>]*>Actions<\/th>/u);
+	assert.match(markup, /<td[^>]*text-primary-11[^>]*font-mono[^>]*><span[^>]*>42<\/span>/u);
+	assert.match(markup, /<input[^>]*class="[^"]*font-mono/u);
+});
+
 // @terra-test-id styling.components.data-table.content.empty
 test('empty data uses a table row by default and an editor empty state inside its overflow frame', () => {
 	const cols = [{ key: 'name', label: 'Name' }];
@@ -151,6 +175,34 @@ test('data table card separates layout mode from its visual surface and inherits
 	assert.match(editor, /Nothing to edit/u);
 });
 
+test('data table card gives the table region full width without adding a header divider', () => {
+	const markup = renderToStaticMarkup(
+		React.createElement(DataTableCard, {
+			title: 'Directory',
+			description: 'Records',
+			rows: [{ id: 'a' }],
+			columns: [{ key: 'id', label: 'ID' }],
+			rowKey: 'id',
+		}),
+	);
+	const region = markup.match(/<div data-slot="data-table"[^>]*class="([^"]*)"/u)?.[1] ?? '';
+	assert.equal(region, '');
+	assert.match(region, /^$/u);
+	assert.doesNotMatch(markup, /data-slot="data-table" class="border-gray-6 border-t"/u);
+	const gray = renderToStaticMarkup(
+		React.createElement(DataTableCard, {
+			title: 'Directory',
+			description: 'Records',
+			variant: 'gray-tonal',
+			rows: [{ id: 'a' }],
+			columns: [{ key: 'id', label: 'ID' }],
+			rowKey: 'id',
+		}),
+	);
+	assert.match(gray, /<td[^>]*text-gray-11/u);
+	assert.match(gray, /data-variant="gray-tonal"/u);
+});
+
 test('data table ghost surfaces remove card chrome and padding without changing their readable color treatment', () => {
 	const variants = [
 		['primary-ghost', 'text-primary-12'],
@@ -179,7 +231,8 @@ test('data table ghost surfaces remove card chrome and padding without changing 
 		const header = markup.match(/<div data-slot="card-header"[^>]*class="([^"]*)"/u)?.[1];
 		const content = markup.match(/<div data-slot="card-content"[^>]*class="([^"]*)"/u)?.[1];
 		const footer = markup.match(/<div data-slot="card-footer"[^>]*class="([^"]*)"/u)?.[1];
-		assert.ok(card?.includes('border-0') && card.includes('bg-transparent') && card.includes('shadow-none'), `${variant} removes card chrome`);
+		assert.ok(card);
+		assert.ok(card.includes('border-0') && card.includes('bg-transparent') && card.includes('shadow-none'), `${variant} removes card chrome`);
 		assert.ok(card.includes(readableText), `${variant} preserves readable text`);
 		assert.match(header ?? '', /(?:^|\s)p-0(?:\s|$)/u, `${variant} removes header padding`);
 		assert.match(content ?? '', /(?:^|\s)p-0(?:\s|$)/u, `${variant} removes content padding`);

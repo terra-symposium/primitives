@@ -8,10 +8,11 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { useState } from 'react';
 import { cn } from '../lib/cn.js';
+import { useState } from 'react';
 
 // COMPONENTS
+import * as React from 'react';
 import { ArrowDown, ArrowUp, Draggable } from '@carbon/icons-react';
 import { Button } from './ui/button.js';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover.js';
