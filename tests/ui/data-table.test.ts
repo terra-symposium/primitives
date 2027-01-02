@@ -150,3 +150,59 @@ test('data table card separates layout mode from its visual surface and inherits
 	assert.match(editor, /data-variant="gray-ghost"/u);
 	assert.match(editor, /Nothing to edit/u);
 });
+
+test('data table ghost surfaces remove card chrome and padding without changing their readable color treatment', () => {
+	const variants = [
+		['primary-ghost', 'text-primary-12'],
+		['secondary-ghost', 'text-secondary-12'],
+		['gray-ghost', 'text-gray-12'],
+		['destructive-ghost', 'text-red-900'],
+		['success-ghost', 'text-emerald-900'],
+		['caution-ghost', 'text-amber-950'],
+	] as const;
+
+	for (const [variant, readableText] of variants) {
+		const markup = renderToStaticMarkup(
+			React.createElement(DataTableCard, {
+				title: 'Directory',
+				description: 'Ghost surface',
+				variant,
+				header: React.createElement('p', null, 'Additional heading'),
+				toolbar: React.createElement('button', { type: 'button' }, 'Export'),
+				pagination: React.createElement('span', null, 'Page 1'),
+				rows: [{ id: 'row-1', name: 'Ada' }],
+				columns: [{ key: 'name', label: 'Name' }],
+				rowKey: 'id',
+			}),
+		);
+		const card = markup.match(/<div data-slot="card"[^>]*class="([^"]*)"/u)?.[1];
+		const header = markup.match(/<div data-slot="card-header"[^>]*class="([^"]*)"/u)?.[1];
+		const content = markup.match(/<div data-slot="card-content"[^>]*class="([^"]*)"/u)?.[1];
+		const footer = markup.match(/<div data-slot="card-footer"[^>]*class="([^"]*)"/u)?.[1];
+		assert.ok(card?.includes('border-0') && card.includes('bg-transparent') && card.includes('shadow-none'), `${variant} removes card chrome`);
+		assert.ok(card.includes(readableText), `${variant} preserves readable text`);
+		assert.match(header ?? '', /(?:^|\s)p-0(?:\s|$)/u, `${variant} removes header padding`);
+		assert.match(content ?? '', /(?:^|\s)p-0(?:\s|$)/u, `${variant} removes content padding`);
+		assert.ok(footer?.includes('border-0') && footer.includes('bg-transparent') && footer.includes('p-0'), `${variant} removes footer chrome and padding`);
+		assert.match(markup, /class="p-0"><p>Additional heading<\/p>/u, `${variant} removes custom header padding`);
+		assert.match(markup, /class="p-0"><button/u, `${variant} keeps toolbar rendering without card padding`);
+		assert.match(markup, />Export<\/button>/u, `${variant} preserves toolbar content`);
+		assert.match(markup, /<table/u, `${variant} preserves table content`);
+	}
+});
+
+test('data table outline, tonal, and saturated surfaces retain their card padding and variant classes', () => {
+	for (const [variant, surfaceClass] of [
+		['secondary-outline', 'bg-secondary-1'],
+		['primary-tonal', 'bg-primary-2'],
+		['gray-saturated', 'bg-gray-9'],
+	] as const) {
+		const markup = renderToStaticMarkup(React.createElement(DataTableCard, { title: 'Directory', description: 'Styled surface', variant }));
+		const card = markup.match(/<div data-slot="card"[^>]*class="([^"]*)"/u)?.[1];
+		const header = markup.match(/<div data-slot="card-header"[^>]*class="([^"]*)"/u)?.[1];
+		assert.match(markup, new RegExp(`data-variant="${variant}"`, 'u'));
+		assert.ok(card?.includes(surfaceClass), `${variant} keeps its surface color`);
+		assert.match(header ?? '', /p-3 pt-2/u, `${variant} keeps standard card padding`);
+		assert.match(card ?? '', /(?:^|\s)shadow-sm(?:\s|$)/u, `${variant} keeps the standard card surface`);
+	}
+});

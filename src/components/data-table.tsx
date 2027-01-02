@@ -473,21 +473,22 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 }): JSX.Element {
 	const tableControls = { ...controls, add: controls?.add ?? add };
 	const tableVariant = surfaceVariant ?? (variant && variant !== 'default' && variant !== 'editor' ? variant : 'gray-tonal');
+	const isGhostSurface = tableVariant.endsWith('-ghost');
 	return (
-		<Card variant={tableVariant} size='sm'>
-			<CardHeader topRight={action}>
+		<Card variant={tableVariant} size='sm' className={isGhostSurface ? 'border-0 bg-transparent shadow-none' : undefined}>
+			<CardHeader topRight={action} className={isGhostSurface ? 'p-0' : undefined}>
 				<CardTitle>{title}</CardTitle>
 				<CardDescription>{description}</CardDescription>
 			</CardHeader>
-			{header && <div className='px-3 pb-3'>{header}</div>}
+			{header && <div className={isGhostSurface ? 'p-0' : 'px-3 pb-3'}>{header}</div>}
 			{(toolbar || toolbarData?.length || hasDataTableToolbarControls(tableControls)) && (
-				<div className='px-3 pb-3'>
+				<div className={isGhostSurface ? 'p-0' : 'px-3 pb-3'}>
 					<DataTableToolbar {...tableControls} toolbarVariant={getUiTonalVariantFromVariant(tableVariant)} />
 					{toolbar}
 					{toolbarData && <MappedFormFields data={toolbarData} layout='inline' variant={controlVariant ?? 'primary-ghost'} size='sm' className={toolbar ? 'mt-3' : undefined} />}
 				</div>
 			)}
-			<CardContent className='pt-0'>
+			<CardContent className={isGhostSurface ? 'p-0' : 'pt-0'}>
 				<div data-slot='data-table' className='border-gray-6 border-t'>
 					{rows && cols ? (
 						<DataTableContent
@@ -514,7 +515,7 @@ export function DataTableCard<Row extends object = Record<string, unknown>>({
 				</div>
 			</CardContent>
 			{Boolean(pagination || save || footer) && (
-				<CardFooter className='flex-wrap justify-between gap-3'>
+				<CardFooter className={cn('flex-wrap justify-between gap-3', isGhostSurface && 'border-0 bg-transparent p-0 rounded-none')}>
 					<div className='flex items-center gap-2'>{pagination}</div>
 					<div className='flex flex-wrap items-center justify-end gap-3'>
 						{footer}
