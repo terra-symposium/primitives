@@ -94,7 +94,7 @@ test('data table applies declared numeric/date typography and exposes opt-in row
 	assert.match(markup, /<td[^>]*text-primary-11[^>]*font-mono/u);
 	assert.match(markup, /aria-label="Delete row r-1"/u);
 	assert.match(markup, /aria-label="More actions for row r-1"/u);
-	assert.match(markup, /aria-label="Move row r-1"/u);
+	assert.match(markup, /<button[^>]*disabled=""[^>]*aria-label="Move row r-1"/u);
 	assert.match(markup, /<th[^>]*>Actions<\/th>/u);
 	assert.match(markup, /<td[^>]*text-primary-11[^>]*font-mono[^>]*><span[^>]*>42<\/span>/u);
 	assert.match(markup, /<input[^>]*class="[^"]*font-mono/u);

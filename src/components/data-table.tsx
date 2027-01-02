@@ -392,6 +392,8 @@ export function DataTableContent<Row extends object>({
 														<DataTableReorderHandle
 															rowKey={key}
 															label={`row ${String(key)}`}
+															canMoveUp={i > 0}
+															canMoveDown={i < rows.length - 1}
 															onMove={direction => {
 																const tgt = rows[i + direction];
 																if (tgt === undefined) return;
