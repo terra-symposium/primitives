@@ -1,5 +1,11 @@
 # @terra-symposium/styling
 
+## 0.5.2
+
+### Patch Changes
+
+- Explicitly render a solid inset DataTable search focus outline in both the legacy packaged stylesheet and Tailwind 4 hosts, preventing inherited outline resets from hiding keyboard focus and removing the inherited external ring offset.
+
 ## 0.5.1
 
 ### Patch Changes

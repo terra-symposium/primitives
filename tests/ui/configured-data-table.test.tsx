@@ -98,7 +98,11 @@ test('toolbar omits every unconfigured control and uses actual applied counts', 
 	assert.match(markup, /aria-label="Filter \(1 applied\)"/u);
 	assert.match(markup, /aria-label="Search people"/u);
 	assert.match(markup, /type="search"/u);
-	assert.match(markup, /focus-visible:ring-0[^"]*focus-visible:outline-2[^"]*focus-visible:outline-offset-\[-2px\][^"]*focus-visible:outline-primary-9/u);
+	assert.match(
+		markup,
+		/focus-visible:ring-0[^"]*focus-visible:ring-offset-0[^"]*focus-visible:outline-solid[^"]*focus-visible:\[outline-style:solid\][^"]*focus-visible:outline-2[^"]*focus-visible:outline-offset-\[-2px\][^"]*focus-visible:outline-primary-9/u,
+	);
+	assert.doesNotMatch(markup.match(/<input[^>]*type="search"[^>]*>/u)?.[0] ?? '', /focus-visible:outline-none|focus-visible:ring-offset-4/u);
 	assert.match(markup, /aria-label="Sort"/u);
 	assert.match(markup, /data-size="icon-sm"[^>]*aria-label="Add"/u);
 	assert.doesNotMatch(markup, /SortAscending[^>]*>[^<]*Name/u);

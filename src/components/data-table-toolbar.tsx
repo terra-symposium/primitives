@@ -217,7 +217,7 @@ export function DataTableToolbar({ leading, sort, filters, onClearFilters, searc
 						id={searchId}
 						type='search'
 						aria-label={search.label ?? 'Search table'}
-						className='w-full focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-9 max-[768px]:min-h-11'
+						className='w-full focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-solid focus-visible:[outline-style:solid] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-9 max-[768px]:min-h-11'
 						placeholder={search.placeholder ?? 'Search'}
 						value={search.value}
 						onChange={event => search.onChange(event.target.value)}
